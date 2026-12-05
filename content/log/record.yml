@@ -1,0 +1,105 @@
+# The Record: every act signed on chain with this DRep's credentials.
+#
+# Chain fields (act … outcome) are filled and refreshed by _build/record_sync.py from Koios.
+# Maintainer fields (framework, note, rationale, postures, moments) are yours; the sync never
+# changes them. Acts Koios does not index (CIP-179 surveys, Ekklesia votes) are added by hand,
+# with act: survey or act: ekklesia and an id of your choosing.
+#
+# Row ids are permanent: other pages link to record/#<id>. Never change or reuse one.
+
+- id: cardano-prime
+  act: null
+  credential: null
+  action: gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7
+  title: null
+  action_type: null
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: null
+  framework: true
+  note: null
+  rationale: cardano-prime
+  postures: []
+  moments: []
+- id: ncl-500m-increase
+  act: null
+  credential: null
+  action: gov_action15atytcy8ru7mkcs8m7r8mx7k5x36t0h6grtgmak6v5wmf4nq07lsqhakceq
+  title: null
+  action_type: null
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: null
+  framework: true
+  note: null
+  rationale: ncl-500m-increase
+  postures: []
+  moments: []
+- id: scalus-2026
+  act: null
+  credential: null
+  action: gov_action1xg69v73lfzkwyhhuz583x6geyc2ewn3r96sxuqj3wqvrrk0yfpksqqa63yc
+  title: null
+  action_type: null
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: null
+  framework: true
+  note: null
+  rationale: scalus-2026
+  postures: []
+  moments: []
+- id: constitution-v2-4
+  act: null
+  credential: null
+  action: gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p
+  title: null
+  action_type: null
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: null
+  framework: true
+  note: null
+  rationale: constitution-v2-4
+  postures: []
+  moments: []
+- id: constitution-v1
+  act: null
+  credential: null
+  action: gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf
+  title: null
+  action_type: null
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: null
+  framework: true
+  note: null
+  rationale: constitution-v1
+  postures: []
+  moments: []
+- id: treasury-tax-tau
+  act: null
+  credential: null
+  action: gov_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7
+  title: null
+  action_type: null
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: null
+  framework: true
+  note: null
+  rationale: treasury-tax-tau
+  postures: []
+  moments: []

@@ -22,6 +22,9 @@ jobs:
       - name: Install build dependency
         run: pip install -r _build/requirements.txt
 
+      - name: Check the Record sync's merge rules
+        run: python _build/test_record_sync.py
+
       - name: Build
         run: python _build/build.py --out _site
 
