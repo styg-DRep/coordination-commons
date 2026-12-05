@@ -1,0 +1,20 @@
+---
+# content/moments/2027-01-xx-seam-review.md  — skeleton
+id: SR-2027-01
+kind: moment
+type: seam-review
+title: "Seam review, January 2027"
+date: 2027-01-xx
+status: draft
+period: { from: 2026-09-09, to: 2027-01-xx }   # previous review resolved 2026-09-09 (pipeline coherence pass)
+next_review: null            # required before publishing — the validator fails without it
+ledger_counts: {}            # filled by the build: votes cast, framework runs, tokens, outcomes recorded
+calibration_read: [CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-07, CAL-08]
+threads_changed: []          # filled by the build
+postures_lapsed: []          # filled by the build
+---
+
+<!--
+The agent prepares the counts and lists above. The author writes the readings.
+Each calibration item read here gets a reading entry pointing back to this ID.
+-->
