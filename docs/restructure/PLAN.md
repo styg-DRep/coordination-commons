@@ -2,6 +2,7 @@
 title: Coordination Commons — Restructure Plan
 status: proposal for review (nothing in this branch changes the live site)
 date: 2026-12-04
+revised: 2026-12-04 — §11 decisions resolved; Claude GitHub workflows folded into §10
 scope: repository layout, content model, build and deploy, the trajectory log, moments, the rationale archive, and the agentic maintenance layer
 ---
 
@@ -9,7 +10,7 @@ scope: repository layout, content model, build and deploy, the trajectory log, m
 
 ## 1. What the repository is for, after the change
 
-The site stays what it already is: a public reference space whose pages are cited, section by section, from rationales on chain. The change is in what sits beside the corpus and in how the whole thing is kept up. Three new kinds of content join the corpus. A **trajectory log** makes the practice's standing positions, cross-proposal threads, reflexive obligations and instrument-calibration items visible and current. A **moments** section holds dated, frozen analysis pieces that can be pulled forward into later ones. And the **rationales** stop being rendered as pages: they move into an archive in the repository, with their appendices intact, as the record of how the framework has been used, while the site carries a ledger that points to the on-chain anchor and to the archived file.
+The site stays what it already is: a public reference space whose pages are cited, section by section, from rationales on chain. The change is in what sits beside the corpus and in how the whole thing is kept up. Three new kinds of content join the corpus. A **trajectory log** makes the practice's standing positions, cross-proposal threads, reflexive obligations and instrument-calibration items visible and current. A **Moments** section holds dated, frozen analysis pieces that can be pulled forward into later ones. And the **rationales** stop being rendered as pages: they move into an archive in the repository, with their appendices intact, as the record of how the framework has been used, while the site carries a Record of every on-chain act that points to the anchor and to the archived file.
 
 The corpus and the moments are deliberately opposite in how they age. Corpus documents re-version: they carry current understanding, and the path to it is not kept on the page. Moments are frozen at publication: they carry the path. The log sits between them, with four different rules for four different kinds of entry. Holding those three disciplines apart is most of what this plan does.
 
@@ -65,7 +66,8 @@ content/
     threads/            TL-01-ceiling-counts-withdrawals.md, …      (one file each; append-only instances)
     reflexive.md        RX-01 … RX-nn                               (one living file; never closed)
     calibration/        CAL-01-unasked-questions.md, …              (read at seam reviews)
-    votes.yml           every vote cast, framework-run or not       (the ledger)
+    record.yml          every on-chain act under the DRep credential (the Record)
+    entities.yml        every entity the log names, and why it is in scope
   moments/
     2026-12-xx-constitution-v1-revisited.md, …                      (dated; frozen on publish)
   archive/
@@ -84,15 +86,18 @@ _build/
   __main__.py           python -m _build {validate|build|new|sweep}
 assets/                 site.css, site.js (unchanged)
 .github/workflows/
+  claude.yml            (exists) @claude in issues and PR comments
+  claude-code-review.yml (exists) automatic review on every PR — reconfigured in §10
   pr.yml                validate + build preview on every pull request
   deploy.yml            build + publish to Pages on merge to main
-  sweep.yml             weekly: postures due, seam review due → one tracking issue
-.claude/skills/commons-maintainer/SKILL.md
+  sweep.yml             weekly: runs the sweep verb through the Claude action
+.claude/skills/commons-maintainer/SKILL.md   the verbs, shared by local sessions and the Actions
+REVIEW.md               the adversarial review brief
 CLAUDE.md
 README.md
 ```
 
-The public site's sections become: Foundations, The Seam, Instruments, Notes (unchanged, from `content/corpus/`), **Log** (new), **Moments** (new), and **Record** (the vote ledger, replacing the Rationales section). The existing URLs under `rationales/` become redirect stubs (§8).
+The public site's sections become: Foundations, The Seam, Instruments, Notes (unchanged, from `content/corpus/`), **Log** (new), **Moments** (new), and **Record** (every on-chain act under the DRep credential, replacing the Rationales section). The existing URLs under `rationales/` become redirect stubs (§8).
 
 ---
 
@@ -132,13 +137,17 @@ One file per item, with a `readings` list, each reading tied to a seam review by
 
 The seam review itself is a moment of type `seam-review` (§6). It reads every open calibration item, records a reading against each, and must name the date of the next seam review. The validator fails if the latest published seam review has no `next_review` date, and the sweep flags it when that date passes. This is what finally gives "the next seam review," cited by nine standing positions, a date.
 
-### 5.5 The vote ledger (`content/log/votes.yml`)
+### 5.5 The Record (`content/log/record.yml`)
 
-Every vote cast, one row each: action ID, title, date, token, whether the framework was run, an optional one-line note, and links to the archived rationale and any moment that discusses it. A vote cast without the framework, without a rationale, or for reasons that are nobody's business is a row with `framework: false` and an empty note. The ledger is what makes the calibration readings honest, because it is the denominator.
+Everything signed on chain with the DRep credential is recorded, with a note: votes on governance actions, CIP-179 survey responses, Ekklesia votes where the key is required, and registration or metadata updates. One row per act, with an `act` type, the action or survey ID, date, token or response, whether the framework was run, the note, and links to the archived rationale, any standing position, and any moment that discusses it. Every row is shown on the public Record page. A vote cast without the framework carries `framework: false` and its note says as much as the maintainer wants it to say. The Record is the base number for every calibration reading.
 
-Whether the ledger rows for votes cast outside the framework appear on the public site is a decision for the maintainer (§11, decision 1). The file records them either way.
+A later step fills dates, tokens and transaction hashes from chain data in CI (Koios `drep_votes` for governance votes; the survey and Ekklesia metadata labels once confirmed), so what was signed is derived rather than typed. The maintainer adds the note and the links, which the chain cannot know. A row the chain shows but the file lacks is flagged in the sweep.
 
-A later, optional step can fill the ledger's token and date fields from chain data (Koios `drep_votes` for the DRep ID) in CI, so the record of what was voted is derived rather than typed. The maintainer adds only what the chain cannot know.
+### 5.6 Entities: one rule for naming
+
+The log names entities, and it names them the same way whatever their size. An entity is in scope when it carries, or tries to carry, macro-level validity for the ecosystem: a foundation administering withdrawals, a committee drafting objectives, a survey whose results will be cited as what DReps think, a DRep whose readings are cited as the reading, and this practice itself once its log is public. Size, sector and reputation are not the test. The claim to speak for the whole is.
+
+`content/log/entities.yml` holds one entry per named entity: its name, the macro-level claim that brought it into scope (with the source where that claim was read), and the entries that reference it. Each entity gets a generated page listing every instance across threads, positions and calibration items, in date order, each linked to the reading it came from. There is no aggregate, no score and no colour coding; the page is a calibration record, not a scorecard, and says so at the top. The practice's own entry is in the same file and renders on the same template. See `templates/entities.yml`.
 
 ---
 
@@ -170,7 +179,7 @@ Rationales are reproduced across governance tooling from their on-chain anchors,
 
 Each archived rationale is one directory under `content/archive/rationales/`, named by date and slug, holding the document as anchored. Frontmatter records the action ID, token, voting epoch, anchor URL and hash, and the instrument versions used. See `templates/archived-rationale.md`.
 
-The archive is not rendered as pages. The ledger links each row to the archived file on GitHub and to the anchor. The validator checks that every archived rationale has a ledger row and that every ledger row with `framework: true` has an archive entry.
+The archive is not rendered as pages. The Record links each row to the archived file on GitHub and to the anchor. The validator checks that every archived rationale has a Record row and that every Record row with `framework: true` has an archive entry.
 
 Migration brings in the three currently published rationales, the three unpublished ones in `_source/` (Scalus 2026, NCL increase, PRIME), and the framework-era rationales now held only in project knowledge.
 
@@ -182,7 +191,7 @@ Migration brings in the three currently published rationales, the three unpublis
 
 GitHub Pages has no server-side redirects, so redirects are stub pages: a minimal HTML file with a canonical link, a meta refresh and a plain link, so that readers without JavaScript and crawlers both resolve correctly.
 
-The three current rationale pages redirect to their ledger rows on the Record page (or, once one is written, to the moment that discusses them). The three broken targets on the live site are resolved during stabilisation: `instruments/field-fitness-audit/` redirects to `instruments/finishing-verifiable-reflexivity/`, and `seam/audit/` and `notes/concept-graph-schema/` are either published or have their links removed (§11, decision 6).
+The three current rationale pages redirect to their rows on the Record page. Where a moment discusses a rationale, the Record row links to it as well; the row stays the primary pointer. The three broken targets on the live site are resolved during stabilisation: `instruments/field-fitness-audit/` redirects to `instruments/finishing-verifiable-reflexivity/` (the build still treats that document as "the diagnostic"), and the seam audit and the concept graph schema are removed from the site, together with the links to them from the About page, the legibility page and the reciprocity note. Neither path was ever served, so neither enters `urls.lock`.
 
 `site/anchors.lock` is seeded with every heading `id` on the current corpus pages. If a locked anchor disappears, the build warns and names the page. The fix is the one the README already describes: keep the old id on the renamed heading.
 
@@ -192,7 +201,7 @@ The three current rationale pages redirect to their ledger rows on the Record pa
 
 The build stays in Python with the `markdown` package, and adds `PyYAML` for structured frontmatter (the hand-written frontmatter parser cannot carry nested fields such as instance lists). `build.py` is split into a small package so that loading, validating and rendering can be read and changed separately. Page templates move out of Python f-strings into plain HTML partials.
 
-GitHub Actions take over building and publishing. On every pull request, `pr.yml` runs validation and a full build and uploads the built site as a downloadable preview. On merge to `main`, `deploy.yml` builds and publishes with the standard Pages actions. Weekly, `sweep.yml` lists positions past `review_by`, the seam review if overdue, and archived rationales whose actions have closed without an outcome recorded, and keeps them in one tracking issue that it opens, updates and closes.
+GitHub Actions take over building and publishing. On every pull request, `pr.yml` runs validation and a full build and uploads the built site as a downloadable preview. On merge to `main`, `deploy.yml` builds and publishes with the standard Pages actions. Weekly, `sweep.yml` runs the sweep verb through the Claude action (§10): positions past `review_by`, the seam review if overdue, closed actions with no outcome recorded, and chain acts missing from the Record, kept in one tracking issue with draft edits attached.
 
 One manual step: the repository's Pages source setting must be switched from "Deploy from a branch" to "GitHub Actions." After that, the generated HTML is removed from `main`.
 
@@ -210,35 +219,47 @@ python -m _build sweep         # what the weekly workflow reports, locally
 
 ## 10. The agentic layer
 
-`CLAUDE.md` at the root states what the repository is, the content kinds and their rules, the invariants (never edit a published moment's body; never remove a thread instance; never drop a locked URL; rationales are archived, not rendered), and the commands above.
+The repository already has two Claude workflows: `claude.yml`, which answers `@claude` in issues and pull-request comments, and `claude-code-review.yml`, which reviews every pull request automatically. The plan's maintainer skill and these workflows overlap, so they share one set of instructions instead of two. `CLAUDE.md` states what the repository is, the content kinds and their rules, the invariants (never edit a published moment's body; never remove a thread instance; never drop a locked URL; never defer a review date without a reason from the maintainer; rationales are archived, not rendered), and the commands. `.claude/skills/commons-maintainer/SKILL.md` defines the verbs. The Action reads both, and so does any local or claude.ai session working in a clone, so behaviour is the same wherever the work starts.
 
-`.claude/skills/commons-maintainer/SKILL.md` gives an agent working in the repository a set of verbs, each of which ends in a pull request:
+### 10.1 Which surface does what
 
-**Archive a rationale.** Add the anchored document to the archive with its frontmatter, add the ledger row, then read its A.6 section and propose log changes: new instances on existing threads, a new posture file, new reflexive annotations. The proposals go into the same pull request for review, never straight to `main`.
+| Verb | Started from | Ends in |
+| :-- | :-- | :-- |
+| **Archive a rationale** — fetch the anchor by GAID, add it to the archive with frontmatter, add the Record row, read A.6 and propose new thread instances, positions and reflexive annotations | An issue: `@claude archive <GAID>`; or a local session | A pull request |
+| **Record an act** — a vote outside the framework, a survey response, an Ekklesia vote | An issue: `@claude record <GAID or survey> <token> — <note>` | A pull request |
+| **Record an outcome** — after a voting window closes | The weekly sweep, or an issue | Draft edits in the sweep issue, then a pull request |
+| **Sweep** — what is due | `sweep.yml` on a schedule | One tracking issue |
+| **Prepare a seam review** — counts, changed threads, lapsed positions, calibration items to read | An issue, or the sweep when the date nears | A draft seam-review moment; the readings are left to the author |
+| **Scaffold a moment** — file, references, recall candidates | An issue or a local session | A draft moment; the agent does not write the body |
+| **Build changes, refactors, phases** | Local sessions | Pull requests |
+| **Adversarial review** | Every pull request, automatically | Review comments (§10.2) |
 
-**Record a vote outside the framework.** A ledger row and, if the maintainer wants one, a one-line note.
+Two technical notes. An issue opened by a workflow using the default `GITHUB_TOKEN` does not trigger other workflows, so the sweep cannot hand off to `@claude` by opening an issue. `sweep.yml` therefore runs the Claude action directly with the sweep verb as its prompt. And both existing workflows grant only read permissions to the workflow token; whether the Claude app's own token covers pushing branches and commenting is checked in Phase 1 before any verb depends on it.
 
-**Record an outcome.** Fill the outcome block of a position after its action closes, and update its status.
+### 10.2 Adversarial review
 
-**Draft a moment.** Scaffold the file, gather the references and recall candidates, and leave the writing to the author. The agent does not write moments.
+With the repository as canon, the review workflow becomes the practice's standing antagonist. The generic code-review plugin stays for changes under `_build/` and `.github/`. Changes under `content/` are reviewed against `REVIEW.md`, a brief that asks the reviewer to argue against the change, not to polish it:
 
-**Run a sweep.** Report what is due and draft the review edits for each position.
+- Check every invariant in `CLAUDE.md`.
+- For each new thread instance or position, state the strongest reading on which the entry is wrong or unfair to the entity it names, and say whether the source reading actually supports the entry as worded.
+- Flag any entry that reads an entity more harshly than the rationale it came from.
+- Flag entries whose only support is this practice's own corpus, where an outside source was available.
+- Flag the same standard applied unevenly: a finding made against one entity and missed or softened for a comparable one, including this practice's own entity.
+- For a seam review, ask whether any calibration reading was written to fit the framework rather than the record.
 
-**Prepare a seam review.** Collect the calibration items, the ledger counts since the last review, and the threads that changed, into a draft seam-review moment for the author to write.
-
-The project knowledge on claude.ai remains the drafting workspace for rationales and instruments. The repository is the published record and, once the log lives there, the canonical home of the log. For the intake to read the log (phase 5), the build also emits a compact `log-digest.md` (threads with their current reading and instance counts, live positions with dates) that can be placed into project knowledge or fetched directly.
+The reviewer is the same kind of agent working from the same framework, so the diversity is of role, not of mind. A different model for the reviewer (set through `claude_args`) is a cheap way to widen it, and is worth trying once there is a body of reviews to compare.
 
 ---
 
-## 11. Decisions for the maintainer
+## 11. Decisions (resolved 4 December 2026)
 
-1. **Votes outside the framework on the public Record.** All votes shown, with an optional note; or framework-run votes only, with the others kept in the file.
-2. **The name of the moments section.** "Moments" is a working name. It needs to stay distinct from Notes, which holds candidate findings and re-versions.
-3. **How the log presents threads that name institutions.** Linking every instance back to the reading it came from is the minimum. A short standing note on the Log page about what the log is and is not (a calibration record, not a scorecard) would go further.
-4. **Where the log is canonical.** This plan proposes the repository, with a digest flowing back to project knowledge.
-5. **Where old rationale URLs redirect.** To the ledger row, or to a moment where one exists.
-6. **The two missing corpus documents.** Publish `Seam_Legibility_Audit_and_Coherence_Plan.md` (it is in project knowledge) and decide whether `concept_graph_schema.md` belongs on the public site; or remove both from navigation.
-7. **The first seam review date.** The trimester rhythm (about 25 epochs) suggests early in the new year, after the holiday lull and the strategic NCL submission.
+1. **What the Record shows.** Everything signed on chain with the DRep credential, shown publicly, each with a note: votes, CIP-179 survey responses, Ekklesia votes where the key is required (§5.5).
+2. **Section name.** Moments.
+3. **Naming institutions.** The calibration record, applied consistently. Any entity that carries or tries to carry macro-level validity for the ecosystem is treated the same way, this practice included (§5.6).
+4. **Canonical home of the log.** The repository. One benefit is that it can be reviewed adversarially, even by the same agent and framework that develop it (§10.2).
+5. **Old rationale URLs.** Redirect to the Record row; moments are linked from the row in addition (§8).
+6. **The two missing corpus documents.** The seam audit and the concept graph schema are removed from the site, with their inbound links (§8, Phase 0).
+7. **First seam review.** After the holiday lull and soon enough not to drift: proposed for the week of 11 January 2027, with **15 January 2027** as the date the first seam-review moment carries until it is written.
 
 ---
 
@@ -248,10 +269,10 @@ Each phase is one pull request and leaves the site working.
 
 | Phase | What changes | What it gives | Rough size |
 | :-- | :-- | :-- | :-- |
-| **0 · Stabilise** | Fix the two slugs, the base URL and the broken aliases; resolve the missing sources; add `.nojekyll`; add `urls.lock` and a validator that checks it | A build that reproduces the live site and cannot move a cited URL | Small |
-| **1 · One source of truth** | Actions build and deploy; Pages switched to Actions; generated HTML removed from `main`; `CLAUDE.md` added | No more local builds or HTML edits | Small |
+| **0 · Stabilise** | Fix the two slugs, the base URL and the field-fitness alias; remove the seam audit and the concept graph schema and their inbound links; add `.nojekyll`; add `urls.lock` and a validator that checks it | A build that reproduces the live site and cannot move a cited URL | Small |
+| **1 · One source of truth** | Actions build and deploy; Pages switched to Actions; generated HTML removed from `main`; `CLAUDE.md` and `REVIEW.md` added; review workflow split by path; Claude app write access confirmed | No more local builds or HTML edits | Small |
 | **2 · Content model** | Metadata into frontmatter; `site.yml` and `sections.yml`; `build.py` split; corpus moved to `content/corpus/`; rationales archived; Record page; redirect stubs | Adding a document is one file | Medium |
-| **3 · The log** | Positions, threads, reflexive register and calibration seeded from the consolidated draft; Log pages; append-only and date checks; weekly sweep | A visible, current log | Medium |
+| **3 · The log** | Positions, threads, reflexive register, calibration, Record and entities seeded from the consolidated draft; Log and entity pages; append-only and date checks; weekly sweep through the Claude action; `@claude` verbs live | A visible, current log | Medium |
 | **4 · Moments** | Moment pages, recall directive and backlinks, freezing; seam-review type | The dated analysis stream | Medium |
 | **5 · Intake** | Log digest; proposed change to the rationale skill so intake reads threads and positions | Each new reading tags into existing threads | Small, and separate |
 
@@ -266,5 +287,7 @@ Phases 0 and 1 are worth doing even if nothing else is.
 **Automation and the date that is not a feeling.** A weekly sweep makes review dates hard to miss. It also makes it easy to defer them by habit, which would turn the practice's own register into the disclosure-and-continuation pattern the relational limb reads in others. Visible deferral counts are the only guard proposed here, and that may not be enough.
 
 **Visibility and interpretive weight.** A public log is part of the outside the practice currently lacks: the place where outcomes can show whether the readings were right. It also gives the practice's readings more standing. Publishing the instruments and keeping exchanges in the open remain the cure the spines name.
+
+**Adversarial review by the same mind.** A reviewer working from the framework that produced the entry will share its blind spots. Role separation and an occasional different model help; they do not substitute for readers outside the practice, whom a public log at least makes possible.
 
 **Convenience and a single source.** Removing direct HTML edits closes a quick path for fixing typos. Editing the markdown in GitHub's web editor triggers the same rebuild, so the cost is small, but it is a cost.
