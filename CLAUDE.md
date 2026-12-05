@@ -13,6 +13,11 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   published when its frontmatter ends with a `site:` block; that block (and only that block) is
   metadata you may edit.
 - `content/archive/rationales/<slug>/rationale.md` — rationales as written, appendices included.
+- `content/log/record.yml` — the Record: every act signed on chain with the DRep's credentials
+  (listed under `credentials` in `site/site.yml`). Chain fields are filled by
+  `_build/record_sync.py`, run weekly by `.github/workflows/record-sync.yml`; the maintainer
+  fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's. Do not type
+  chain fields by hand, and never change or reuse a row `id`.
 - `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order.
 - `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`.
 - `_build/validate.py` — checks a built site against the locks.
@@ -27,6 +32,7 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
 pip install -r _build/requirements.txt
 python3 _build/build.py          # writes _site/ (never commit it)
 python3 _build/validate.py       # must print OK before a PR is opened
+python3 _build/test_record_sync.py   # when touching the Record sync
 ```
 
 ## Invariants

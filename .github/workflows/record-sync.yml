@@ -1,0 +1,91 @@
+name: Record sync
+
+# Reads this DRep's on-chain acts from Koios and proposes them as a pull request against
+# content/log/record.yml. It fills chain fields only (act, date, tx, token, anchor, outcome…);
+# notes, framework, links and postures are the maintainer's and are never touched.
+#
+# Runs weekly and on demand (Actions → Record sync → Run workflow). If nothing changed on chain,
+# it does nothing. If a sync pull request is already open, it is updated in place.
+#
+# One-time setting: Settings → Actions → General → Workflow permissions →
+# "Allow GitHub Actions to create and approve pull requests".
+#
+# A pull request opened with the workflow token does not start other workflows, so this job runs
+# the build and the validator itself and puts the validator's last line in the description. To run
+# Validate and the content review on the pull request as well, close it and reopen it.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"     # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: record-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependency
+        run: pip install -r _build/requirements.txt
+
+      - name: Check the sync's merge rules
+        run: python _build/test_record_sync.py
+
+      - name: Read the chain
+        id: sync
+        run: |
+          python _build/record_sync.py | tee sync.txt
+          if git diff --quiet -- content/log/record.yml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and validate
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          python _build/build.py --out _site
+          python _build/validate.py --site _site | tee validate.txt
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C record-sync
+          git add content/log/record.yml
+          git commit -q -m "Record: sync from chain ($(date -u +%Y-%m-%d))"
+          git push -f origin record-sync
+          {
+            echo "Chain acts read from Koios for the credentials in \`site/site.yml\`."
+            echo
+            echo '```'
+            cat sync.txt
+            echo '```'
+            echo
+            echo "Only chain fields were written. New rows arrive with \`framework\`, \`note\` and the links"
+            echo "empty: those are yours to fill, or to leave empty. A vote without a note is not a gap."
+            echo
+            echo "Validator: \`$(tail -n 1 validate.txt)\`"
+            echo
+            echo "To run Validate and the content review here too, close this pull request and reopen it."
+          } > body.md
+          if gh pr view record-sync --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit record-sync --body-file body.md
+          else
+            gh pr create --head record-sync --base main --title "Record: sync from chain" --body-file body.md
+          fi

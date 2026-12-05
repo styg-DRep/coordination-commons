@@ -127,6 +127,20 @@ def check_anchors():
                             f'{{#{anchor}}} to it in the markdown so cited links keep working.')
 
 
+def check_record():
+    """The Record's own consistency: ids, duplicates, and rationale links that match their action."""
+    import record_sync
+    path = ROOT / "content" / "log" / "record.yml"
+    if not path.exists():
+        return
+    try:
+        rows = record_sync.load_record()
+    except Exception as e:  # noqa: BLE001 — report any parse failure in plain language
+        errors.append(f"content/log/record.yml could not be read: {e}")
+        return
+    errors.extend(record_sync.record_problems(rows))
+
+
 def main():
     global SITE_DIR
     if "--site" in sys.argv:
@@ -139,6 +153,7 @@ def main():
     check_urls(served)
     check_links(served)
     check_anchors()
+    check_record()
     for w in sorted(set(warnings)):
         print("warning:", w)
     for e in sorted(set(errors)):
@@ -146,7 +161,7 @@ def main():
     if errors:
         print(f"\n{len(set(errors))} error(s). Nothing should be published until these are fixed.")
         sys.exit(1)
-    print(f"OK — {len(served)} pages served, every locked URL present, no broken internal links.")
+    print(f"OK — {len(served)} pages served, every locked URL present, no broken internal links, Record consistent.")
 
 
 if __name__ == "__main__":
