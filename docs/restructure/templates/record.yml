@@ -1,0 +1,55 @@
+# content/log/record.yml  — excerpt
+# One row per act signed on chain with the DRep credential. Every row is shown publicly, with a note.
+# act: vote | survey | ekklesia | registration | metadata
+# Dates, tokens and tx hashes can later be filled from chain data in CI; notes and links are local knowledge.
+
+- act: vote
+  action: gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt
+  title: "Republic Integration: Wallet & Token Management"
+  date: null
+  tx: null
+  token: "NO"
+  species: remediable
+  framework: true
+  note: "Run through the framework; the commitment question carries the No."
+  rationale: 2026-12-02-republic-integration
+  postures: [ER-05]
+  moments: []
+  outcome: null
+
+- act: vote
+  action: null
+  title: "Constitutional Committee update (Ekklesia election result)"
+  date: null
+  tx: null
+  token: null
+  framework: false
+  note: "Housekeeping to enact the election result."
+
+- act: vote
+  action: null
+  title: "Reimburse Ikigai TWD"
+  date: null
+  tx: null
+  token: null
+  framework: false
+  note: "Third submission; voted to get it done. Failed again on participation."
+  outcome: expired-below-threshold
+
+- act: vote
+  action: null
+  title: "Developer Ecosystem Survey"
+  date: null
+  tx: null
+  token: "ABSTAIN"
+  framework: false
+  note: null
+
+- act: survey              # CIP-179
+  survey: null
+  title: null
+  date: null
+  tx: null
+  response: null
+  framework: false
+  note: null
