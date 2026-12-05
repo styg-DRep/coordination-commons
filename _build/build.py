@@ -2,12 +2,15 @@
 """
 Build the Coordination Commons reference space.
 
-Reads the markdown corpus in _source/ and emits plain static HTML at the
-repository root. There is no runtime dependency: the emitted site is HTML +
-one CSS file + one small JS file, servable by GitHub Pages as-is.
+Reads the markdown corpus in _source/ and emits plain static HTML into _site/
+(or the directory given with --out). There is no runtime dependency: the emitted
+site is HTML + one CSS file + one small JS file, servable by GitHub Pages as-is.
+GitHub Actions runs this on every pull request and on every merge to main; the
+generated HTML is never committed.
 
     pip install markdown
-    python3 _build/build.py
+    python3 _build/build.py            # writes _site/
+    python3 _build/validate.py         # checks _site/
 
 Everything about the site's shape lives in the MANIFEST below.
 """
@@ -23,6 +26,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "_source"
+OUT = ROOT / "_site"   # replaced by --out
 
 # --------------------------------------------------------------------------
 # Site configuration
@@ -532,6 +536,11 @@ def esc(s):
 
 
 def rel(depth):
+    """Prefix that reaches the site root from a page `depth` levels down.
+    depth=None means the page can be served at any address (the 404 page),
+    so every link must be absolute."""
+    if depth is None:
+        return SITE["base"].rstrip("/") + "/"
     return "../" * depth if depth else "./"
 
 
@@ -672,7 +681,7 @@ def parse_edges(fm, depth, own_path):
 # --------------------------------------------------------------------------
 
 def write(path_parts, content):
-    out = ROOT.joinpath(*path_parts)
+    out = OUT.joinpath(*path_parts)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content, encoding="utf-8")
     return out
@@ -1101,18 +1110,19 @@ def build_about():
 
 
 def build_extras():
-    body = """<div class="shell">
+    base = SITE["base"].rstrip("/")
+    body = f"""<div class="shell">
   <div class="page-head"><div class="headwrap">
     <p class="eyebrow">404</p>
     <h1>No page at this address</h1>
     <p class="standfirst">Pages here are meant to be permanent, so this is more likely my mistake than
     yours. The full index of work will have what you were pointed at.</p>
-    <p><a href="/index-of-work/">Index of all work</a> &nbsp;·&nbsp; <a href="/">Return to the space</a></p>
+    <p><a href="{base}/index-of-work/">Index of all work</a> &nbsp;·&nbsp; <a href="{base}/">Return to the space</a></p>
   </div></div>
 </div>
 """
     write(["404.html"], shell(title="Not found", description="No page at this address.",
-                              body=body, depth=0, canonical=None))
+                              body=body, depth=None, canonical=None))
 
     base = SITE["base"].rstrip("/")
     urls = [""] + [f"{f['slug']}/" for f in FUNNELS] + [f"{n['path']}/" for n in MANIFEST] \
@@ -1131,8 +1141,13 @@ def main():
     if missing:
         sys.exit("Missing source files:\n  " + "\n  ".join(missing))
 
-    for f in FUNNELS:
-        shutil.rmtree(ROOT / f["slug"], ignore_errors=True)
+    global OUT
+    if "--out" in sys.argv:
+        OUT = Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
+    # The output directory is generated in full on every build.
+    shutil.rmtree(OUT, ignore_errors=True)
+    OUT.mkdir(parents=True)
+    shutil.copytree(ROOT / "assets", OUT / "assets")
 
     # Resolve every title up front, so cross-references (prev/next, cards,
     # the index) never fall back to a slug.
@@ -1157,9 +1172,9 @@ def main():
     build_index_of_work(rendered)
     build_about()
     build_extras()
-    (ROOT / ".nojekyll").write_text("", encoding="utf-8")
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
-    print(f"Built {len(MANIFEST)} node pages, {len(FUNNELS)} funnels, 3 top-level pages.")
+    print(f"Built {len(MANIFEST)} node pages, {len(FUNNELS)} funnels, 3 top-level pages into {OUT}.")
 
 
 if __name__ == "__main__":

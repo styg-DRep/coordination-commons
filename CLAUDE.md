@@ -1,0 +1,52 @@
+# CLAUDE.md — working in the Coordination Commons
+
+This repository is the public reference space behind the voting rationales of a Cardano DRep
+(@styg50). Rationales on chain cite its pages and sections by URL. Most of what follows exists to
+keep those citations working and to keep the maintainer's voice and judgment where they belong.
+
+Procedures, written for the human maintainer, are in `MAINTAINING.md`; follow them rather than
+inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
+
+## Layout
+
+- `_source/` — the corpus, in markdown. The maintainer's writing.
+- `_build/build.py` — generates the site into `_site/`. `MANIFEST` and `FUNNELS` define the
+  site's shape (moving into per-file frontmatter in Phase 2).
+- `_build/validate.py` — checks a built site against the locks.
+- `site/urls.lock`, `site/anchors.lock` — every published path and section anchor.
+- `assets/` — the stylesheet and script.
+- `.github/workflows/` — validate (PRs), deploy (main), claude, claude-code-review (code),
+  claude-content-review (content, against `REVIEW.md`).
+
+## Commands
+
+```
+pip install markdown
+python3 _build/build.py          # writes _site/ (never commit it)
+python3 _build/validate.py       # must print OK before a PR is opened
+```
+
+## Invariants
+
+1. Never commit generated HTML. The site is built in CI.
+2. Never delete a line from `site/urls.lock` or `site/anchors.lock`.
+3. Never change the slug of a published page, or `SITE["base"]`.
+4. When renaming a heading on a published page, keep the old anchor with `{#old-id}`.
+5. Every change goes on a branch and arrives as a pull request. Never push to `main`.
+6. Run the build and the validator before opening a pull request, and include the validator's
+   final line in the PR description.
+7. Do not write or rewrite the corpus's arguments, the maintainer's prose, or Moments. Structure,
+   metadata, links, checks and drafts for review are in scope. If asked to edit prose, keep the
+   maintainer's register and change only what was asked.
+8. Never move a review date, close a reflexive entry, or remove a thread instance (Phase 3
+   onward). These are the maintainer's decisions; draft them for review with the reason left blank.
+9. Record what the chain shows. Do not infer a vote, a token or an outcome; leave the field empty
+   and say so.
+10. A vote is the maintainer's to cast however they choose, with or without the framework or a
+    rationale. Never treat a vote cast without one as a gap to be filled.
+
+## When asked to do something via `@claude`
+
+Read this file and `MAINTAINING.md`, do the work on a new branch, run the commands above, and open
+a pull request whose description says what changed and what was left for the maintainer to decide.
+If a request would break an invariant, say so in the reply instead of doing it.

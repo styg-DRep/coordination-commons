@@ -1,0 +1,49 @@
+name: Claude Content Review
+
+# The standing antagonist. Reviews changes to the corpus, the log and the repository's own
+# documentation against REVIEW.md: it argues against the change rather than polishing it.
+# Code changes are reviewed separately by claude-code-review.yml.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    paths:
+      - "_source/**"
+      - "content/**"
+      - "site/**"
+      - "docs/**"
+      - "README.md"
+      - "MAINTAINING.md"
+      - "CLAUDE.md"
+      - "REVIEW.md"
+
+jobs:
+  content-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run adversarial content review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are the adversarial reviewer for this repository. The PR branch is checked out
+            in the working directory. Read REVIEW.md and CLAUDE.md first and follow REVIEW.md
+            exactly. Use `gh pr diff` and `gh pr view` to see the change.
+
+            Post one top-level comment with `gh pr comment`, structured as REVIEW.md specifies.
+            Use `mcp__github_inline_comment__create_inline_comment` (with `confirmed: true`) for
+            findings tied to a specific line. Only post GitHub comments; do not reply with text.
+          claude_args: |
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

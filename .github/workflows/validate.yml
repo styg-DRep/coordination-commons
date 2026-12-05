@@ -1,0 +1,36 @@
+name: Validate
+
+# Runs on every pull request: builds the site from source, checks it against the
+# URL and anchor locks, and uploads the built site so it can be previewed before merge.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependency
+        run: pip install markdown
+
+      - name: Build
+        run: python _build/build.py --out _site
+
+      - name: Validate
+        run: python _build/validate.py --site _site
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: _site
+          retention-days: 14

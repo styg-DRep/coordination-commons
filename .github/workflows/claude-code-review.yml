@@ -1,14 +1,14 @@
 name: Claude Code Review
 
+# Code review for changes to the build, the workflows and the site assets.
+# Content changes are reviewed adversarially by claude-content-review.yml against REVIEW.md.
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
+    paths:
+      - "_build/**"
+      - ".github/**"
+      - "assets/**"
 
 jobs:
   claude-review:

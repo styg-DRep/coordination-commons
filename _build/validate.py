@@ -2,7 +2,8 @@
 """
 Check the built site against the commitments it makes to people who cite it.
 
-    python3 _build/build.py && python3 _build/validate.py
+    python3 _build/build.py && python3 _build/validate.py            # checks _site/
+    python3 _build/validate.py --site DIR                           # checks another build
 
 Errors (exit 1):
   - a MANIFEST source file is missing
@@ -25,13 +26,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SITE_DIR = ROOT / "_site"   # replaced by --site
 sys.path.insert(0, str(ROOT / "_build"))
 import build  # noqa: E402  (module-level code only defines configuration)
 
 URLS_LOCK = ROOT / "site" / "urls.lock"
 ANCHORS_LOCK = ROOT / "site" / "anchors.lock"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SKIP_DIRS = {".git", "_build", "_source", "assets", "site", "docs", ".github", ".claude"}
+SKIP_DIRS = {"assets"}
 
 errors, warnings = [], []
 
@@ -47,10 +49,18 @@ def read_lock(path):
     return out
 
 
+def html_pages():
+    for p in sorted(SITE_DIR.rglob("*.html")):
+        rel = p.relative_to(SITE_DIR)
+        if rel.parts and rel.parts[0] in SKIP_DIRS:
+            continue
+        yield p, rel
+
+
 def served_paths():
     paths = set()
-    for p in ROOT.rglob("index.html"):
-        rel = p.relative_to(ROOT)
+    for p in SITE_DIR.rglob("index.html"):
+        rel = p.relative_to(SITE_DIR)
         if rel.parts and rel.parts[0] in SKIP_DIRS:
             continue
         d = rel.parent.as_posix()
@@ -85,36 +95,50 @@ def check_urls(served):
 
 
 def check_links(served):
-    for p in ROOT.rglob("index.html"):
-        rel = p.relative_to(ROOT)
-        if rel.parts and rel.parts[0] in SKIP_DIRS:
-            continue
+    base = build.SITE["base"].rstrip("/") + "/"
+    for p, rel in html_pages():
+        where = rel.as_posix()
         text = p.read_text(encoding="utf-8")
-        for href in re.findall(r'href="([^"]+)"', text):
-            href = html.unescape(href)
-            if re.match(r"^(https?:|mailto:|#)", href) or href.endswith((".css", ".js", ".xml", ".txt")):
+        for href in re.findall(r'(?:href|src)="([^"]+)"', text):
+            href = html.unescape(href).split("#", 1)[0]
+            if href.startswith(base):                      # absolute link to this site
+                target = (SITE_DIR / href[len(base):]).resolve()
+            elif re.match(r"^(https?:|mailto:)", href) or not href:
                 continue
-            target = (p.parent / href.split("#", 1)[0]).resolve()
+            elif href.startswith("/"):
+                errors.append(f'{where} links to "{href}", which leaves the project path on GitHub Pages. '
+                              f'Use a relative link, or the full {base} address.')
+                continue
+            else:
+                target = (p.parent / href).resolve()
             try:
-                t = target.relative_to(ROOT).as_posix()
+                t = target.relative_to(SITE_DIR).as_posix()
             except ValueError:
-                errors.append(f"{rel.parent}/ links outside the site: {href}")
+                errors.append(f"{where} links outside the site: {href}")
+                continue
+            if (SITE_DIR / t).is_file():
                 continue
             t = "/" if t in (".", "") else t.rstrip("/") + "/"
             if t not in served:
-                errors.append(f'{rel.parent.as_posix()}/ links to "{t}", which the build does not produce.')
+                errors.append(f'{where} links to "{t}", which the build does not produce.')
 
 
 def check_anchors():
     for entry in read_lock(ANCHORS_LOCK):
         path, _, anchor = entry.partition("#")
-        page = ROOT / path / "index.html" if path != "/" else ROOT / "index.html"
+        page = SITE_DIR / path / "index.html" if path != "/" else SITE_DIR / "index.html"
         if not page.exists() or f'id="{anchor}"' not in page.read_text(encoding="utf-8"):
             warnings.append(f'Anchor "{path}#{anchor}" has disappeared. If a heading was renamed, add '
                             f'{{#{anchor}}} to it in the markdown so cited links keep working.')
 
 
 def main():
+    global SITE_DIR
+    if "--site" in sys.argv:
+        SITE_DIR = Path(sys.argv[sys.argv.index("--site") + 1]).resolve()
+    if not (SITE_DIR / "index.html").exists():
+        print(f"error:   No built site at {SITE_DIR}. Run python3 _build/build.py first.")
+        sys.exit(1)
     check_config()
     served = served_paths()
     check_urls(served)
