@@ -269,8 +269,8 @@ Each phase is one pull request and leaves the site working.
 
 | Phase | What changes | What it gives | Rough size |
 | :-- | :-- | :-- | :-- |
-| **0 · Stabilise** | Fix the two slugs, the base URL and the field-fitness alias; remove the seam audit and the concept graph schema and their inbound links; add `.nojekyll`; add `urls.lock` and a validator that checks it | A build that reproduces the live site and cannot move a cited URL | Small |
-| **1 · One source of truth** | Actions build and deploy; Pages switched to Actions; generated HTML removed from `main`; `CLAUDE.md` and `REVIEW.md` added; review workflow split by path; Claude app write access confirmed | No more local builds or HTML edits | Small |
+| **0 · Stabilise** | Fix the two slugs, the base URL and the field-fitness alias; remove the seam audit and the concept graph schema and their inbound links; add `.nojekyll`; add `urls.lock` and a validator that checks it | A build that reproduces the live site and cannot move a cited URL. Done 5 December 2026 | Small |
+| **1 · One source of truth** | Actions build and deploy; Pages switched to Actions; generated HTML removed from `main`; `CLAUDE.md` and `REVIEW.md` added; review workflow split by path; Claude app write access confirmed | No more local builds or HTML edits. Done 5 December 2026 | Small |
 | **2 · Content model** | Metadata into frontmatter; `site.yml` and `sections.yml`; `build.py` split; corpus moved to `content/corpus/`; rationales archived; Record page; redirect stubs | Adding a document is one file | Medium |
 | **3 · The log** | Positions, threads, reflexive register, calibration, Record and entities seeded from the consolidated draft; Log and entity pages; append-only and date checks; weekly sweep through the Claude action; `@claude` verbs live | A visible, current log | Medium |
 | **4 · Moments** | Moment pages, recall directive and backlinks, freezing; seam-review type | The dated analysis stream | Medium |
