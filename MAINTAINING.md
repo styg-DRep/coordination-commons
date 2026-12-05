@@ -24,8 +24,8 @@ You never need to run Python or touch HTML.
 
 ## Everyday edits
 
-**Correct or revise a page.** Edit its markdown in `_source/`. Find the file from the page's
-citation block or from the `MANIFEST` list in `_build/build.py`.
+**Correct or revise a page.** Edit its file in `content/corpus/<section>/<slug>.md`. The path
+matches the page's URL: `foundations/rights/` is `content/corpus/foundations/rights.md`.
 
 **Rename a heading.** Section anchors come from heading text, and rationales on chain may cite them.
 Keep the old anchor by adding it in braces to the end of the renamed heading:
@@ -36,29 +36,62 @@ Keep the old anchor by adding it in braces to the end of the renamed heading:
 
 `site/anchors.lock` lists every anchor ever published; Validate warns if one disappears.
 
-**Add a page.** Put the markdown in `_source/` and add one entry to `MANIFEST` in
-`_build/build.py` (funnel, slug, card text, and any typed edges). The slug becomes the permanent
-URL, so it must be lowercase words joined by hyphens. Once merged, add the new path to
-`site/urls.lock`; Validate's warning will name it.
+**Add a page.** Create `content/corpus/<section>/<slug>.md`. Write your own frontmatter as you
+always have, and end it with a `site:` block:
 
-**Add a rationale.** For now, as before: markdown in `_source/` plus a `MANIFEST` entry in the
-`rationales` funnel with a `vote` block (see existing entries). The three cleanup flags
-(`strip_contents`, `strip_meta_table`, `demote`) are for documents exported from Google Docs.
-Phase 2 replaces this: rationales will be archived in the repository with their appendices and
-not rendered as pages, and the site will carry the Record of every on-chain act instead.
+```yaml
+---
+title: The Good Is Not Its Measure
+type: note
+# … your own fields …
+# Site metadata: how this document is published. The prose above and below is the author's.
+site:
+  section: notes                 # foundations | seam | instruments | rationales | notes
+  slug: the-good-is-not-its-measure   # the permanent URL; lowercase words and hyphens
+  order: 25                      # reading order within the section; existing pages use 10, 20, 30…
+  kicker: Note · Measure         # the small label above the title
+  card: One or two sentences for the section page and the index of work.
+  aliases:                       # names other documents use for this one in their edges
+  - the good is not its measure
+---
+```
 
-**Never** delete a line from `site/urls.lock` or `site/anchors.lock`, and never change the slug of
-a published page.
+Once merged, add the new path to `site/urls.lock`; Validate's warning will name it.
+
+Optional `site:` keys, for when a page needs them:
+
+| Key | Does |
+| :-- | :-- |
+| `title`, `subtitle` | Override the title and subtitle from your frontmatter |
+| `description` | The search and link-preview summary, when the card is too short or too long |
+| `meta` | The metadata strip under the title (`type`, `version`, `status`, …) |
+| `index_kicker` | A different kicker on the section page |
+| `seam_note: true` | The standard marker that the page inherits the seam; `seam_note_html` for a custom one |
+| `ends_at_seam: true` | Close the page with a pointer to the seam |
+| `edges_extra` | Lineage links not in your `edges`: a list of `rel`, `label`, `target` (a page path, or empty) |
+| `strip_contents`, `strip_meta_table`, `demote`, `strip_lead_h2` | Cleanup for documents exported from Google Docs |
+| `vote` | The verdict block on a rationale (`verdict`, `gaid`, `ga_type`, `submitted`, `expires`) |
+
+**Add a rationale.** Until the Record replaces the Rationales section, a published rationale lives
+at `content/archive/rationales/<slug>/rationale.md` with a `site:` block in section `rationales`
+and a `vote` block (copy an existing one). A rationale with no `site:` block is archived but not
+shown on the site.
+
+**Never** delete a line from `site/urls.lock` or `site/anchors.lock`, and never change the `slug`
+or `section` of a published page.
 
 ## When Validate fails
 
 | Message begins | Meaning | Fix |
 | :-- | :-- | :-- |
 | `"…/" was published … but the build no longer serves it` | A page that has been public would vanish | Restore the page, or keep its slug. (From Phase 2, a redirect is also possible.) |
-| `MANIFEST lists "…" but it is not in _source/` | A listed file is missing | Add the file, or remove the entry |
-| `Slug "…" must be lowercase words joined by hyphens` | A slug would make a bad URL | Change the slug before the page is ever published |
-| `SITE["base"] is …` | The site's own address is wrong in `_build/build.py` | Set it to `https://styg-DRep.github.io/coordination-commons` |
-| `… links to "…", which the build does not produce` | A broken internal link | Fix the link or the edge alias |
+| `… the site block is missing …` | A required key (`section`, `slug`, `order`, `kicker`, `card`) is absent | Add it |
+| `… section "…" is not in site/sections.yml` | A typo in `section` | Use one of the sections listed in `site/sections.yml` |
+| `… slug "…" must be lowercase words joined by hyphens` | A slug would make a bad URL | Change the slug before the page is ever published |
+| `… is not valid YAML` | Usually a value with a colon in it | Put the value in double quotes |
+| `… both publish to …` / `Alias "…" is claimed by both …` | Two files claim the same URL or name | Change one of them |
+| `SITE["base"] is …` | The site's own address is wrong in `site/site.yml` | Set `base` to `https://styg-DRep.github.io/coordination-commons` |
+| `… links to "…", which the build does not produce` | A broken internal link | Fix the link, or add the missing name to the target page's `aliases` |
 | `… leaves the project path on GitHub Pages` | A link starting with `/` | Use a relative link or the full site address |
 | `warning: Anchor "…" has disappeared` | A heading was renamed or removed | Add `{#old-id}` to the renamed heading |
 
@@ -83,6 +116,5 @@ metadata, checks and drafts for your review.
 
 ## What changes in later phases
 
-The restructure plan (`docs/restructure/PLAN.md`, §12) moves the corpus to `content/`, moves page
-metadata out of `build.py` into each file, and adds the Log, the Record and Moments, each with
-its own recipes here. This file is updated in the same pull request as each phase.
+The restructure plan (`docs/restructure/PLAN.md`, §12) next archives the rationales behind the
+Record of every on-chain act, then adds the Log and Moments, each with its own recipes here. This file is updated in the same pull request as each phase.

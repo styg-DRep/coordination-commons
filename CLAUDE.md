@@ -9,9 +9,12 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
 
 ## Layout
 
-- `_source/` — the corpus, in markdown. The maintainer's writing.
-- `_build/build.py` — generates the site into `_site/`. `MANIFEST` and `FUNNELS` define the
-  site's shape (moving into per-file frontmatter in Phase 2).
+- `content/corpus/<section>/<slug>.md` — the corpus. The maintainer's writing. A document is
+  published when its frontmatter ends with a `site:` block; that block (and only that block) is
+  metadata you may edit.
+- `content/archive/rationales/<slug>/rationale.md` — rationales as written, appendices included.
+- `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order.
+- `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`.
 - `_build/validate.py` — checks a built site against the locks.
 - `site/urls.lock`, `site/anchors.lock` — every published path and section anchor.
 - `assets/` — the stylesheet and script.
@@ -21,7 +24,7 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
 ## Commands
 
 ```
-pip install markdown
+pip install -r _build/requirements.txt
 python3 _build/build.py          # writes _site/ (never commit it)
 python3 _build/validate.py       # must print OK before a PR is opened
 ```
@@ -30,7 +33,7 @@ python3 _build/validate.py       # must print OK before a PR is opened
 
 1. Never commit generated HTML. The site is built in CI.
 2. Never delete a line from `site/urls.lock` or `site/anchors.lock`.
-3. Never change the slug of a published page, or `SITE["base"]`.
+3. Never change the `slug` or `section` of a published page, or `base` in `site/site.yml`.
 4. When renaming a heading on a published page, keep the old anchor with `{#old-id}`.
 5. Every change goes on a branch and arrives as a pull request. Never push to `main`.
 6. Run the build and the validator before opening a pull request, and include the validator's

@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install build dependency
-        run: pip install markdown
+        run: pip install -r _build/requirements.txt
 
       - name: Build
         run: python _build/build.py --out _site

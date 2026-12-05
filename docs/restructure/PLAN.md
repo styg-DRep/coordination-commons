@@ -177,7 +177,7 @@ See `templates/moment.md` and `templates/seam-review.md`.
 
 Rationales are reproduced across governance tooling from their on-chain anchors, so the site does not need to re-render them. The repository still needs them, with their appendices, as the record of how the instruments were applied.
 
-Each archived rationale is one directory under `content/archive/rationales/`, named by date and slug, holding the document as anchored. Frontmatter records the action ID, token, voting epoch, anchor URL and hash, and the instrument versions used. See `templates/archived-rationale.md`.
+Each archived rationale is one directory under `content/archive/rationales/`, named by slug (dates live in its frontmatter, where they can be filled from chain data), holding the document as anchored. Frontmatter records the action ID, token, voting epoch, anchor URL and hash, and the instrument versions used. See `templates/archived-rationale.md`.
 
 The archive is not rendered as pages. The Record links each row to the archived file on GitHub and to the anchor. The validator checks that every archived rationale has a Record row and that every Record row with `framework: true` has an archive entry.
 
@@ -271,7 +271,9 @@ Each phase is one pull request and leaves the site working.
 | :-- | :-- | :-- | :-- |
 | **0 · Stabilise** | Fix the two slugs, the base URL and the field-fitness alias; remove the seam audit and the concept graph schema and their inbound links; add `.nojekyll`; add `urls.lock` and a validator that checks it | A build that reproduces the live site and cannot move a cited URL. Done 5 December 2026 | Small |
 | **1 · One source of truth** | Actions build and deploy; Pages switched to Actions; generated HTML removed from `main`; `CLAUDE.md` and `REVIEW.md` added; review workflow split by path; Claude app write access confirmed | No more local builds or HTML edits. Done 5 December 2026 | Small |
-| **2 · Content model** | Metadata into frontmatter; `site.yml` and `sections.yml`; `build.py` split; corpus moved to `content/corpus/`; rationales archived; Record page; redirect stubs | Adding a document is one file | Medium |
+| **2a · Content model** | Metadata into each file's `site:` block; `site.yml` and `sections.yml`; corpus moved to `content/corpus/`; all rationales into `content/archive/`; build output byte-identical | Adding a document is one file | Medium |
+| **2b · Record** | Archived rationales stop rendering; Record page of every on-chain act; redirect stubs for the old rationale URLs | The site carries the Record | Medium |
+| **2c · Build split** | `build.py` split into a package; page templates and the home and About copy moved out of Python | Templates and copy editable without touching code | Medium |
 | **3 · The log** | Positions, threads, reflexive register, calibration, Record and entities seeded from the consolidated draft; Log and entity pages; append-only and date checks; weekly sweep through the Claude action; `@claude` verbs live | A visible, current log | Medium |
 | **4 · Moments** | Moment pages, recall directive and backlinks, freezing; seam-review type | The dated analysis stream | Medium |
 | **5 · Intake** | Log digest; proposed change to the rationale skill so intake reads threads and positions | Each new reading tags into existing threads | Small, and separate |
