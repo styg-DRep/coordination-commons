@@ -5,20 +5,22 @@ The public reference space behind the Cardano DRep voting rationales of @styg50.
 
 ## Editing
 
-Two ways:
+Edit the markdown in `_source/` (or the configuration in `_build/build.py`), then rebuild and
+validate. Do not edit the generated HTML: the next build overwrites it, and hand edits are how the
+site and its sources drifted apart before December 2026. Requires Python and one dependency:
 
-- **Edit the HTML directly.** The output is plain semantic HTML with one stylesheet. Nothing will
-  break. This is best for a typo or a quick correction.
-- **Edit the markdown and rebuild.** Source documents live in `_source/`. Requires Python and one
-  dependency:
+```
+pip install markdown
+python3 _build/build.py
+python3 _build/validate.py
+```
 
-  ```
-  pip install markdown
-  python3 _build/build.py
-  ```
+The build wipes and regenerates the five funnel directories only. It never touches `assets/`,
+so hand edits to CSS and JS are safe.
 
-  The build wipes and regenerates the five funnel directories only. It never touches `assets/`,
-  so hand edits to CSS and JS are safe.
+`validate.py` fails if a published URL (listed in `site/urls.lock`) is no longer served, if a slug
+is not a clean URL, if the base address is wrong, or if any internal link is broken. It warns if a
+heading anchor listed in `site/anchors.lock` has disappeared. Never delete lines from either lock.
 
 Everything about the site's shape, which documents are published, which funnel they sit in,
 reading order, card copy, typed edges, and which pages carry the seam marker, lives in the

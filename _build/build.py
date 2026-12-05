@@ -33,7 +33,7 @@ SITE = {
     "tagline": "A DRep reference space",
     "author": "Styg",
     "handle": "styg50",
-    "base": "https://github.com/styg-DRep/coordination-commons.git",
+    "base": "https://styg-DRep.github.io/coordination-commons",
     "drep_id": "drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q",  
 }
 
@@ -53,7 +53,7 @@ FUNNELS = [
         "slug": "seam",
         "name": "The Seam",
         "kicker": "The marked joint",
-        "blurb": "The single place where description becomes prescription — stated openly so it can be "
+        "blurb": "The single place where description becomes prescription. Stated openly so it can be "
                  "inspected and contested, rather than distributed invisibly through the argument.",
         "lede": "Every path through this work crosses one joint: the crossing from what this chain <em>is</em> "
                 "to what its governance <em>owes</em>. That crossing is real. It is not a deduction, and it is "
@@ -77,7 +77,9 @@ FUNNELS = [
         "name": "Rationales",
         "kicker": "The record",
         "blurb": "The votes themselves, with their full reasoning. Each one is permanently addressable "
-                 "and links back to the instruments and foundations it invoked.",
+                 "and links back to the instruments and foundations it invoked.  Because we are committed to "
+                 "evaluating this governance experiment as a trajectory over time, this area will be updated "
+                 "to reflect what is learned, long after the vote has passed.",
         "lede": "A vote without a published reason is an assertion of authority. Each rationale here states "
                 "the verdict, shows the working, and names which parts of the corpus it leaned on — so a "
                 "disagreement can be taken up at the place it actually starts.",
@@ -140,7 +142,7 @@ MANIFEST = [
         "edges_extra": [
             ("derives_from", "The Coordination Commons (money ontology)", "foundations/money-ontology"),
             ("deepened_by", "The Transaction as Constitutional Moment", "foundations/transaction-as-constitutional-moment"),
-            ("read_by", "Finishing Verifiable Reflexivity (the diagnostic)", "instruments/field-fitness-audit"),
+            ("read_by", "Finishing Verifiable Reflexivity (the diagnostic)", "instruments/finishing-verifiable-reflexivity"),
         ],
         "seam_note": True,
         "ends_at_seam": True,
@@ -199,17 +201,13 @@ MANIFEST = [
                 "epistemic commitment that obliges every document here to carry the question alongside "
                 "the conclusion.",
     },
-    {
-        "slug": "audit", "funnel": "seam", "src": "Seam_Legibility_Audit_and_Coherence_Plan.md",
-        "kicker": "Audit · Layer 2 · The corpus checked against its own standard",
-        "card": "Does every statement of the foundation actually mark the crossing? Findings, diffs, and a "
-                "coherence plan — marked VERIFIED or CANDIDATE, because claiming coverage not performed "
-                "would be the exact failure under audit.",
-    },
     # ---------------------------------------------------------- instruments
     {
-        "slug": "Finishing Verifiable Reflexivity", "funnel": "instruments", "src": "finishing-verifiable-reflexivity.md",
+        "slug": "finishing-verifiable-reflexivity", "funnel": "instruments", "src": "finishing-verifiable-reflexivity.md",
         "kicker": "Instrument · Layer 3 · The diagnostic",
+        "description": "The engine the ecosystem built to abolish trusted third parties stops at the transaction layer — "
+                       "by its nature, not by oversight. This is about the layer it can't see, the debt the ecosystem "
+                       "already named there, and a way to begin paying it down together.",
         "card": "The engine the ecosystem built to abolish trusted third parties stops at the transaction layer — by its nature, not by oversight. This is about the layer it can't see, the debt the ecosystem already named there, and a way to begin paying it down together.",
         "edges_extra": [
             ("derives_from", "The Rights of Participants", "foundations/rights"),
@@ -224,9 +222,26 @@ MANIFEST = [
                 "exit-remediability, and epistemic-dependency depth. On-chain action type is not one of them.",
     },
     {
-        "slug": "Constitutional Rights Audit", "funnel": "instruments", "src": "constitutional-rights-audit.md",
-        "kicker": "Instrument · Layer 3 · The Sensor",
-        "card": "The constitutional sensor — the six-rights battery and the reciprocity axis, assembled as one runnable instrument",
+        "slug": "constitutional-rights-audit", "funnel": "instruments", "src": "constitutional-rights-audit.md",
+        "title": "The Constitutional Rights Audit",
+        "kicker": "Instrument · Layer 3 · The constitutional sensor",
+        "index_kicker": "Instrument · Layer 3 · The sensor",
+        "meta": {"type": "instrument", "version": "v1.1", "status": "operational; provisional pending the reflexivity workout"},
+        "card": "The constitutional sensor — the six-rights battery and the reciprocity axis, assembled as one runnable instrument.",
+        "description": "This is the constitutional sensor the process reaches for when a governance action presses on the "
+                       "rights of participants. It answers one question in two registers: is this action abridging a "
+                       "right, and is the field's power over participants symmetric with its accountability to them, or "
+                       "has that symmetry inverted?",
+        "seam_note_html": (
+            '<aside class="seam-note">\n<h3>The seam</h3>\n<p>This instrument inherits a crossing. The six rights it '
+            'tests are derived rather than declared, and the derivation runs from <em>what this chain is</em> to '
+            '<em>what its governance owes participants</em> — a move that is not a deduction. The Coherence frame '
+            'test in <a href="#2-frame-tests-tier-0-the-gate">§2</a> is the place this audit asks whether that '
+            'traceability holds, and the Reification test names the same crossing in miniature when a growth claim '
+            'smuggles an <em>ought</em> inside an <em>is</em>. The joint itself is held in one place, marked, so it '
+            'can be inspected and attacked rather than distributed invisibly through the reasoning: '
+            '<a href="{seam}">it is over here</a>.</p>\n</aside>\n'
+        ),
     },
     {
         "slug": "abstention-spines", "funnel": "instruments", "src": "abstention-spines.md",
@@ -335,14 +350,6 @@ MANIFEST = [
         "card": "An external empirical anchor: expectations of reciprocal generosity are specific to equal "
                 "relationships — a candidate distal sensor for relational capture.",
     },
-    {
-        "slug": "concept-graph-schema", "funnel": "notes", "src": "concept_graph_schema.md",
-        "title": "Concept Graph Schema",
-        "subtitle": "The frontmatter schema and typed-edge vocabulary the corpus is authored against",
-        "kicker": "Infrastructure · Working draft",
-        "card": "How the corpus is wired: node types, the nine edge relations, and the deliberate gap "
-                "where the most important edge on the site is left untyped.",
-    },
 ]
 
 MANIFEST_BY_SLUG = {}
@@ -371,11 +378,10 @@ ALIASES = {
     "the verification gap": "seam/verification-gap",
     "the_legibility_of_the_seam": "seam/legibility",
     "the legibility of the seam": "seam/legibility",
-    "seam_legibility_audit_and_coherence_plan": "seam/audit",
     "the-half-we-havent-built-yet": "seam/the-half-we-havent-built-yet",
     "what-the-second-sensor-reads": "seam/what-the-second-sensor-reads",
-    "field-fitness-audit": "instruments/field-fitness-audit",
-    "finishing verifiable reflexivity": "instruments/field-fitness-audit",
+    "field-fitness-audit": "instruments/finishing-verifiable-reflexivity",
+    "finishing verifiable reflexivity": "instruments/finishing-verifiable-reflexivity",
     "proposal-intake-and-sort": "instruments/intake-and-sort",
     "proposal intake and sort": "instruments/intake-and-sort",
     "abstention-spines": "instruments/abstention-spines",
@@ -390,7 +396,6 @@ ALIASES = {
     "the freedom that is not a balance": "notes/the-freedom-that-is-not-a-balance",
     "the_anti-impermanence_root": "notes/anti-impermanence-root",
     "reciprocity_is_equality_contingent": "notes/reciprocity-is-equality-contingent",
-    "concept_graph_schema": "notes/concept-graph-schema",
 }
 
 SEAM_NOTE_HTML = (
@@ -558,7 +563,7 @@ def footer(depth):
         <h4>The space</h4>
         <p>The public reference behind the voting rationales of <strong>{esc(SITE['author'])}</strong>,
         a Cardano DRep. Everything asserted in a vote of mine is derived somewhere on these pages, and
-        every page is permanently addressable so a disagreement can start where it actually starts.</p>
+        every page is permanently addressable so a disagreement can attach to where it actually starts.</p>
       </div>
       <div><h4>Funnels</h4><ul>{fl}</ul></div>
       <div><h4>Elsewhere</h4><ul>
@@ -733,7 +738,9 @@ def build_node(node, prev_node, next_node):
 
     # ---- seam note
     seam_html = ""
-    if node.get("seam_note"):
+    if node.get("seam_note_html"):
+        seam_html = node["seam_note_html"].format(seam=f"{r}seam/legibility/")
+    elif node.get("seam_note"):
         seam_html = SEAM_NOTE_HTML.format(seam=f"{r}seam/legibility/")
 
     # ---- vote panel
@@ -759,7 +766,7 @@ def build_node(node, prev_node, next_node):
             '<aside class="seam-note">\n  <h3>Where this ends</h3>\n'
             '  <p>These six are not a philosophy wing. They are the specification of what a '
             'governance-layer sensor would have to read — and nothing has yet been built to read them. '
-            f'That gap is the subject of <a href="{r}instruments/field-fitness-audit/">the diagnostic</a>, '
+            f'That gap is the subject of <a href="{r}instruments/finishing-verifiable-reflexivity/">the diagnostic</a>, '
             f'and the reason it exists is set out in <a href="{r}seam/verification-gap/">The Verification Gap</a>.</p>\n'
             "</aside>\n"
         )
@@ -815,7 +822,7 @@ def build_node(node, prev_node, next_node):
   </div>
 </div>
 """
-    desc = re.sub(r"<[^>]+>", "", node.get("card", subtitle or title))[:180]
+    desc = node.get("description") or re.sub(r"<[^>]+>", "", node.get("card", subtitle or title))[:180]
     write([node["funnel"], node["slug"], "index.html"],
           shell(title=title, description=desc, body=body, depth=depth,
                 current=node["funnel"], canonical=f"{node['path']}/"))
@@ -842,7 +849,7 @@ def build_funnel(funnel, nodes):
             t = n.get("title") or n["slug"].replace("-", " ").title()
             cls = "card is-seam" if funnel.get("seam") else "card"
             cards.append(f"""<a class="{cls}" href="{r}{n['path']}/">
-  <span class="kicker">{esc(n.get('kicker',''))}</span>
+  <span class="kicker">{esc(n.get('index_kicker') or n.get('kicker',''))}</span>
   <h3>{esc(t)}</h3>
   <p>{n.get('card','')}</p>
 </a>""")
@@ -935,12 +942,12 @@ def build_index():
     <em>discovered</em> rather than decreed, which means the whole structure is exposed to being shown
     wrong, and the conditions that would show it are published rather than implied. Second, the single
     place where this argument crosses from description to prescription is marked and held in one page,
-    not distributed invisibly through the rest.</p>
+    not distributed invisibly through the rest (The Seam).</p>
   </div>
 
   <h2>Five ways in</h2>
   <p style="max-width:var(--measure);color:var(--muted)">Enter by the kind of attention you brought.
-  Whichever you take, the path runs through the same crossing.</p>
+  Whichever you take, the paths run through the same crossing.</p>
   <div class="doors">
     {''.join(doors)}
   </div>
@@ -1033,7 +1040,7 @@ def build_about():
       <p>Every page carries a citation block with its permanent URL, and every section heading is
       independently addressable — hover a heading and click the <span style="color:var(--faint)">§</span>
       to copy a deep link to that section alone. Cite the section, not the site, wherever you can.</p>
-      <pre><code>Bolander, J. “&lt;Page title&gt;.” The Coordination Commons.
+      <pre><code>Fifty, S. “&lt;Page title&gt;.” The Coordination Commons.
 {esc(SITE['base'])}/&lt;funnel&gt;/&lt;page&gt;/#&lt;section&gt;</code></pre>
       <p>The corpus is public and forkable. Quote it, fork it, or argue with it in print; I would rather
       be contested accurately than agreed with vaguely.</p>
@@ -1057,8 +1064,7 @@ def build_about():
         argument where it cannot be found. A framework with one marked joint has not confused itself with
         universality. It is a framework you can audit.</p>
         <p>Pages that inherit the crossing say so, and point here:
-        <a href="{r}seam/legibility/">The Legibility of the Seam</a> ·
-        <a href="{r}seam/audit/">the audit of whether the corpus keeps that promise</a>.</p>
+        <a href="{r}seam/legibility/">The Legibility of the Seam</a>.</p>
       </aside>
 
       <h2 id="disagreeing">Disagreeing well<a class="anchor" href="#disagreeing">§</a></h2>
@@ -1075,8 +1081,7 @@ def build_about():
       <p>Static HTML, one stylesheet, no framework, no analytics, no cookies, no trackers, and no
       browser storage. Nothing about your visit is recorded by this site. Set in
       <a href="https://fonts.google.com/specimen/Ysabeau+Office" rel="noopener">Ysabeau Office</a> by
-      Christian Thalmann. Source documents are authored as markdown with typed frontmatter against
-      <a href="{r}notes/concept-graph-schema/">the concept graph schema</a>, and the site is generated
+      Christian Thalmann. Source documents are authored as markdown with typed frontmatter, and the site is generated
       from them once and committed as plain files.</p>
       <p>Contact: <a href="https://x.com/{esc(SITE['handle'])}" rel="me noopener">@{esc(SITE['handle'])}</a>.</p>
       {cite_block("About this space", f"{SITE['base'].rstrip('/')}/about/", depth)}
