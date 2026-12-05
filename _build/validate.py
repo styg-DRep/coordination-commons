@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""
+Check the built site against the commitments it makes to people who cite it.
+
+    python3 _build/build.py && python3 _build/validate.py
+
+Errors (exit 1):
+  - a MANIFEST source file is missing
+  - a slug is not lowercase-and-hyphens (a slug is a public URL)
+  - SITE["base"] is not the published https address
+  - a path in site/urls.lock is not served by the build
+  - an internal link points at a page the build does not produce
+
+Warnings (exit 0):
+  - a heading id in site/anchors.lock has disappeared (rationales on chain may cite it;
+    keep the old id on the renamed heading with {#old-id})
+  - the build serves a path that is not yet in site/urls.lock (add it once published)
+
+The messages are written to be read by whoever is maintaining the site, person or agent.
+"""
+
+import html
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "_build"))
+import build  # noqa: E402  (module-level code only defines configuration)
+
+URLS_LOCK = ROOT / "site" / "urls.lock"
+ANCHORS_LOCK = ROOT / "site" / "anchors.lock"
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SKIP_DIRS = {".git", "_build", "_source", "assets", "site", "docs", ".github", ".claude"}
+
+errors, warnings = [], []
+
+
+def read_lock(path):
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            out.append(line)
+    return out
+
+
+def served_paths():
+    paths = set()
+    for p in ROOT.rglob("index.html"):
+        rel = p.relative_to(ROOT)
+        if rel.parts and rel.parts[0] in SKIP_DIRS:
+            continue
+        d = rel.parent.as_posix()
+        paths.add("/" if d == "." else d + "/")
+    return paths
+
+
+def check_config():
+    base = build.SITE.get("base", "")
+    if not base.startswith("https://") or base.endswith(".git") or "github.com/" in base:
+        errors.append(f'SITE["base"] is "{base}". It must be the published address '
+                      f'(https://styg-DRep.github.io/coordination-commons), or every canonical '
+                      f'link and citation block will point somewhere that does not serve the site.')
+    for n in build.MANIFEST:
+        if not (build.SRC / n["src"]).exists():
+            errors.append(f'MANIFEST lists "{n["src"]}" but it is not in _source/. Add the file or remove the entry.')
+        if not SLUG_RE.match(n["slug"]):
+            errors.append(f'Slug "{n["slug"]}" ({n["src"]}) must be lowercase words joined by hyphens; '
+                          f'it becomes the public URL {n["funnel"]}/{n["slug"]}/.')
+
+
+def check_urls(served):
+    locked = read_lock(URLS_LOCK)
+    if not locked:
+        errors.append("site/urls.lock is missing or empty.")
+    for path in locked:
+        if path not in served:
+            errors.append(f'"{path}" was published and is cited from elsewhere, but the build no longer '
+                          f'serves it. Restore it, or (later phases) add a redirect.')
+    for path in sorted(served - set(locked)):
+        warnings.append(f'"{path}" is served but not in site/urls.lock. Add it when it is meant to be permanent.')
+
+
+def check_links(served):
+    for p in ROOT.rglob("index.html"):
+        rel = p.relative_to(ROOT)
+        if rel.parts and rel.parts[0] in SKIP_DIRS:
+            continue
+        text = p.read_text(encoding="utf-8")
+        for href in re.findall(r'href="([^"]+)"', text):
+            href = html.unescape(href)
+            if re.match(r"^(https?:|mailto:|#)", href) or href.endswith((".css", ".js", ".xml", ".txt")):
+                continue
+            target = (p.parent / href.split("#", 1)[0]).resolve()
+            try:
+                t = target.relative_to(ROOT).as_posix()
+            except ValueError:
+                errors.append(f"{rel.parent}/ links outside the site: {href}")
+                continue
+            t = "/" if t in (".", "") else t.rstrip("/") + "/"
+            if t not in served:
+                errors.append(f'{rel.parent.as_posix()}/ links to "{t}", which the build does not produce.')
+
+
+def check_anchors():
+    for entry in read_lock(ANCHORS_LOCK):
+        path, _, anchor = entry.partition("#")
+        page = ROOT / path / "index.html" if path != "/" else ROOT / "index.html"
+        if not page.exists() or f'id="{anchor}"' not in page.read_text(encoding="utf-8"):
+            warnings.append(f'Anchor "{path}#{anchor}" has disappeared. If a heading was renamed, add '
+                            f'{{#{anchor}}} to it in the markdown so cited links keep working.')
+
+
+def main():
+    check_config()
+    served = served_paths()
+    check_urls(served)
+    check_links(served)
+    check_anchors()
+    for w in sorted(set(warnings)):
+        print("warning:", w)
+    for e in sorted(set(errors)):
+        print("error:  ", e)
+    if errors:
+        print(f"\n{len(set(errors))} error(s). Nothing should be published until these are fixed.")
+        sys.exit(1)
+    print(f"OK — {len(served)} pages served, every locked URL present, no broken internal links.")
+
+
+if __name__ == "__main__":
+    main()

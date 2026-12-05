@@ -1,0 +1,35 @@
+# Every path the site has published. The build must keep serving each one (validate.py fails otherwise).
+# Seeded 2026-12-04 from the live site. Add new paths when they are meant to be permanent; never delete a line.
+about/
+foundations/
+foundations/money-ontology/
+foundations/place-severance/
+foundations/primer/
+foundations/rights/
+foundations/sieve-and-frontier/
+foundations/transaction-as-constitutional-moment/
+foundations/what-cardano-is/
+index-of-work/
+/
+instruments/abstention-spines/
+instruments/constitutional-rights-audit/
+instruments/finishing-verifiable-reflexivity/
+instruments/
+instruments/intake-and-sort/
+instruments/sensor-coverage-map/
+notes/anti-impermanence-root/
+notes/
+notes/reciprocity-is-equality-contingent/
+notes/tenets-to-rights/
+notes/the-freedom-that-is-not-a-balance/
+notes/the-good-is-not-its-measure/
+notes/the-good-that-is-not-a-quantity/
+rationales/constitution-v1/
+rationales/constitution-v2-4/
+rationales/
+rationales/treasury-tax-tau/
+seam/
+seam/legibility/
+seam/the-half-we-havent-built-yet/
+seam/verification-gap/
+seam/what-the-second-sensor-reads/
