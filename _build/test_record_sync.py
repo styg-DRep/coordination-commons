@@ -9,7 +9,7 @@ The rules it holds the sync to:
   - maintainer fields (framework, note, rationale, postures, moments) and hand-added rows survive;
   - a row with an action but no tx is claimed by the vote on that action, keeping its id;
   - a row the chain has nothing for stays empty (nothing is inferred);
-  - an outcome that changes on chain is refreshed;
+  - an outcome that changes on chain is refreshed; an expiry reads as expired, not dropped;
   - votes on several actions in one transaction are each their own row (the PR #11 failure);
   - a Koios response of an unexpected shape stops the sync before anything is written;
   - record_problems catches a rationale row carrying another action, duplicate acts and ids,
@@ -57,7 +57,11 @@ def fake_get(path, params):
         if pid == "ga_constitution":
             out.update(proposal_type="NewConstitution", enacted_epoch=550)
         if pid == "ga_withdrawal" and STATE["expired"]:
-            out["expired_epoch"] = 677
+            out.update(expired_epoch=677, dropped_epoch=677)   # db-sync sets both on expiry
+        if pid == "ga_params":
+            out.update(dropped_epoch=600)                       # dropped alone: a dependency expired
+        if pid == "gov_action1ncl":
+            out.update(proposal_type="InfoAction", expired_epoch=650, dropped_epoch=650)
         return [out]
     raise AssertionError(f"unexpected call {path}")
 
@@ -103,6 +107,8 @@ def main():
         assert rows_by("id", "prime-row")[0]["token"] == "NO"
         assert rows_by("id", "ncl-row")[0]["action"] == "gov_action1ncl"
         assert rows_by("id", "ncl-row")[0]["tx"] == "e" * 64
+        assert rows_by("id", "ncl-row")[0]["outcome"] == "expired"
+        assert rows_by("action", "ga_params")[0]["outcome"] == "dropped"
         extra = rows_by("action", "gov_action1extra")[0]
         assert extra["id"] == "vote-eeeeeeeeee-1extra" and extra["token"] == "ABSTAIN"
 

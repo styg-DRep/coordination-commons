@@ -137,8 +137,12 @@ def proposal_info(proposal_id, cache):
         if isinstance(body, dict) and isinstance(body.get("title"), str):
             info["title"] = body["title"].strip()
         info["action_type"] = p.get("proposal_type")
+        # Order matters. db-sync sets dropped_epoch whenever a proposal leaves the ledger state:
+        # on expiry, on enactment, or when an action it depends on expires. So expired is read
+        # before dropped, and "dropped" is left for the last case alone. The ledger never ratifies
+        # an Info action, so Info actions end as "expired" whatever their tally.
         for field, outcome in (("enacted_epoch", "enacted"), ("ratified_epoch", "ratified"),
-                               ("dropped_epoch", "dropped"), ("expired_epoch", "expired")):
+                               ("expired_epoch", "expired"), ("dropped_epoch", "dropped")):
             if p.get(field) is not None:
                 info["outcome"] = outcome
                 break
