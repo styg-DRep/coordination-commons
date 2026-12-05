@@ -6,8 +6,8 @@ Check the built site against the commitments it makes to people who cite it.
     python3 _build/validate.py --site DIR                           # checks another build
 
 Errors (exit 1):
-  - a MANIFEST source file is missing
-  - a slug is not lowercase-and-hyphens (a slug is a public URL)
+  - a document's site block is missing a required key, names an unknown section,
+    has a slug that is not lowercase-and-hyphens, or is not valid YAML
   - SITE["base"] is not the published https address
   - a path in site/urls.lock is not served by the build
   - an internal link points at a page the build does not produce
@@ -32,7 +32,6 @@ import build  # noqa: E402  (module-level code only defines configuration)
 
 URLS_LOCK = ROOT / "site" / "urls.lock"
 ANCHORS_LOCK = ROOT / "site" / "anchors.lock"
-SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SKIP_DIRS = {"assets"}
 
 errors, warnings = [], []
@@ -74,12 +73,8 @@ def check_config():
         errors.append(f'SITE["base"] is "{base}". It must be the published address '
                       f'(https://styg-DRep.github.io/coordination-commons), or every canonical '
                       f'link and citation block will point somewhere that does not serve the site.')
-    for n in build.MANIFEST:
-        if not (build.SRC / n["src"]).exists():
-            errors.append(f'MANIFEST lists "{n["src"]}" but it is not in _source/. Add the file or remove the entry.')
-        if not SLUG_RE.match(n["slug"]):
-            errors.append(f'Slug "{n["slug"]}" ({n["src"]}) must be lowercase words joined by hyphens; '
-                          f'it becomes the public URL {n["funnel"]}/{n["slug"]}/.')
+    # Documents and their site blocks are checked as they load (_build/content.py); a problem
+    # there stops this script with a one-line error before it reaches this point.
 
 
 def check_urls(served):

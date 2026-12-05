@@ -2,17 +2,18 @@
 """
 Build the Coordination Commons reference space.
 
-Reads the markdown corpus in _source/ and emits plain static HTML into _site/
+Reads site/ and content/ and emits plain static HTML into _site/
 (or the directory given with --out). There is no runtime dependency: the emitted
 site is HTML + one CSS file + one small JS file, servable by GitHub Pages as-is.
 GitHub Actions runs this on every pull request and on every merge to main; the
 generated HTML is never committed.
 
-    pip install markdown
+    pip install -r _build/requirements.txt
     python3 _build/build.py            # writes _site/
     python3 _build/validate.py         # checks _site/
 
-Everything about the site's shape lives in the MANIFEST below.
+Everything about the site's shape lives in site/*.yml and in the `site:` block of each
+document's frontmatter under content/.
 """
 
 import html
@@ -24,337 +25,26 @@ from pathlib import Path
 
 import markdown
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import content  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "_source"
+SRC = ROOT   # document paths in MANIFEST are relative to the repository root
 OUT = ROOT / "_site"   # replaced by --out
 
 # --------------------------------------------------------------------------
 # Site configuration
 # --------------------------------------------------------------------------
 
-SITE = {
-    "title": "The Coordination Commons",
-    "tagline": "A DRep reference space",
-    "author": "Styg",
-    "handle": "styg50",
-    "base": "https://styg-DRep.github.io/coordination-commons",
-    "drep_id": "drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q",  
-}
-
-FUNNELS = [
-    {
-        "slug": "foundations",
-        "name": "Foundations",
-        "kicker": "The derivation",
-        "blurb": "What money is, what a blockchain makes of it, and the rights that follow. "
-                 "This is the deep root: nothing elsewhere on this site is asserted that is not derived here.",
-        "lede": "Four documents carry a single derivation through successive registers — from an ontology of "
-                "money, through the architecture that changes what holding means, to six rights and the "
-                "conditions of the consent they protect. Everything else on this site is an application of "
-                "or a derivation from what is on these pages.",
-    },
-    {
-        "slug": "seam",
-        "name": "The Seam",
-        "kicker": "The marked joint",
-        "blurb": "The single place where description becomes prescription. Stated openly so it can be "
-                 "inspected and contested, rather than distributed invisibly through the argument.",
-        "lede": "Every path through this work crosses one joint: the crossing from what this chain <em>is</em> "
-                "to what its governance <em>owes</em>. That crossing is real. It is not a deduction, and it is "
-                "not hidden. These pages hold it in one place, argue for holding it that way, and audit whether "
-                "the rest of the corpus keeps its promise to mark it.",
-        "seam": True,
-    },
-    {
-        "slug": "instruments",
-        "name": "Instruments",
-        "kicker": "How the votes get made",
-        "blurb": "The working method: how proposals are sorted, what the diagnostic reads, and when "
-                 "abstention is the honest instrument rather than a dodge.",
-        "lede": "Theory that never touches a ballot is not a governance practice. These are the instruments "
-                "that convert the derivation into decisions — a sort that decides how much analysis an action "
-                "earns, a diagnostic that asks whether the field is honoring the participants it exists to serve, and the "
-                "discipline that governs what each vote token is actually claiming.",
-    },
-    {
-        "slug": "rationales",
-        "name": "Rationales",
-        "kicker": "The record",
-        "blurb": "The votes themselves, with their full reasoning. Each one is permanently addressable "
-                 "and links back to the instruments and foundations it invoked.  Because we are committed to "
-                 "evaluating this governance experiment as a trajectory over time, this area will be updated "
-                 "to reflect what is learned, long after the vote has passed.",
-        "lede": "A vote without a published reason is an assertion of authority. Each rationale here states "
-                "the verdict, shows the working, and names which parts of the corpus it leaned on — so a "
-                "disagreement can be taken up at the place it actually starts.",
-    },
-    {
-        "slug": "notes",
-        "name": "Notes",
-        "kicker": "Working diagnostics",
-        "blurb": "Shorter pieces: findings under test, evidence anchors, and diagnoses that recur across "
-                 "loci. Held at candidate status until real usage settles them.",
-        "lede": "Not everything here is settled, and marking which is which is part of the method. These are "
-                "working notes — diagnoses that have passed a test or two but not enough of them, evidence "
-                "anchors from outside the ecosystem, and analyses that map the ground the corpus stands on.",
-    },
-]
-
+# Configuration and content are read from site/ and content/ (see _build/content.py).
+# Nothing about the site's shape lives in this file any more.
+try:
+    SITE = content.load_site()
+    FUNNELS = content.load_sections()
+    MANIFEST = content.load_manifest(FUNNELS)
+except content.ContentError as e:
+    sys.exit(f"error:   {e}")
 FUNNEL_BY_SLUG = {f["slug"]: f for f in FUNNELS}
-
-# --------------------------------------------------------------------------
-# The nodes. Order within a funnel is reading order.
-# --------------------------------------------------------------------------
-
-MANIFEST = [
-    # ---------------------------------------------------------- foundations
-    {
-        "slug": "what-cardano-is", "funnel": "foundations", "src": "what-cardano-is.md",
-        "kicker": "Stance",
-        "card": "The short form of the whole position: what I hold this chain to be, what that commits "
-                "me to, the three readings I do not hold, and the four things that would change my mind.",
-        "seam_note": True,
-    },
-    {
-        "slug": "money-ontology", "funnel": "foundations", "src": "money_ontology_paper.md",
-        "title": "The Coordination Commons",
-        "subtitle": "Toward a first-principles ontology of money and the rights of rational productive agents",
-        "kicker": "Working paper · Layer 1 · The deepest root",
-        "meta": {"type": "working paper", "layer": "1", "status": "draft"},
-        "card": "The deepest root. Money as a symbolic coordination protocol rather than an enclosed "
-                "asset — and the reification sequence that follows when the symbol is mistaken for the thing.",
-        "seam_note": True,
-    },
-    {
-        "slug": "primer", "funnel": "foundations", "src": "blockchain_money_primer.md",
-        "title": "From Coordination Protocol to Constitutional Commons",
-        "subtitle": "A primer on blockchain architecture, the nature of money, and why the connection generates real rights",
-        "kicker": "Primer · Layer 2 · The public on-ramp", "strip_lead_h2": True,
-        "meta": {"type": "primer", "layer": "2", "status": "published"},
-        "card": "The lower-friction entrance. Translates the ontology into the blockchain context and "
-                "explains why a holder is not an investor, a user, or a voter.",
-        "edges_extra": [("derives_from", "The Coordination Commons (money ontology)", "foundations/money-ontology")],
-    },
-    {
-        "slug": "rights", "funnel": "foundations", "src": "holder_rights_articulation.md",
-        "title": "The Rights of Participants in a Constitutional Coordination Commons",
-        "subtitle": "From one foundational commitment to six derived rights, each named by the specific way it can be severed",
-        "kicker": "Working paper · Layer 1 · The rights derivation",
-        "meta": {"type": "working paper", "layer": "1", "status": "draft"},
-        "card": "Six rights, each traced from the foundational commitment to the specific abrogation path "
-                "that severs it. This is the specification of what the governance-layer sensor detects.",
-        "edges_extra": [
-            ("derives_from", "The Coordination Commons (money ontology)", "foundations/money-ontology"),
-            ("deepened_by", "The Transaction as Constitutional Moment", "foundations/transaction-as-constitutional-moment"),
-            ("read_by", "Finishing Verifiable Reflexivity (the diagnostic)", "instruments/finishing-verifiable-reflexivity"),
-        ],
-        "seam_note": True,
-        "ends_at_seam": True,
-    },
-    {
-        "slug": "transaction-as-constitutional-moment", "funnel": "foundations",
-        "src": "The_Transaction_as_Constitutional_Moment.md",
-        "title": "The Transaction as Constitutional Moment",
-        "subtitle": "The consent reconstruction of fees and monetary policy in a coordination commons",
-        "kicker": "Working paper · Layer 1 · Deepens the rights derivation", "strip_lead_h2": True,
-        "meta": {"type": "working paper", "layer": "1", "status": "draft"},
-        "card": "Turns “here are the rights” into “here are the conditions under which the consent the "
-                "commons rests on stays genuine.” The fee-consent branch of the derivation.",
-        "edges_extra": [("derives_from", "The Rights of Participants", "foundations/rights")],
-    },
-    {
-        "slug": "sieve-and-frontier", "funnel": "foundations", "src": "The_Sieve_and_the_Frontier.md",
-        "kicker": "Working paper · Layer 2 · Integration",
-        "card": "Why the Coordination Commons cannot fully integrate with the UDHR, and what it adds at "
-                "the rights frontier. Also where the walls-and-knobs distinction is instantiated.",
-    },
-    {
-        "slug": "place-severance", "funnel": "foundations", "src": "Place_Severance_Derivation_Note.md",
-        "kicker": "Derivation note · Layer 2 · Anchor",
-        "card": "A finding that belongs beneath the foundational right rather than beside the six: the "
-                "place axis of identity. A derivation note, not a seventh right.",
-    },
-    # ----------------------------------------------------------------- seam
-    {
-        "slug": "the-half-we-havent-built-yet", "funnel": "seam", "src": "the-half-we-havent-built-yet.md",
-        "kicker": "Invitation · The shortest way in",
-        "meta": {"type": "invitation", "status": "draft for vetting"},
-        "card": "Start here if you are new. Cardano shipped a transaction that proves its own correctness "
-                "with no one you have to trust. There is a second half to that achievement, one layer up, "
-                "still unbuilt.",
-    },
-    {
-        "slug": "verification-gap", "funnel": "seam", "src": "the_verification_gap.md",
-        "kicker": "Primer · Layer 2 · The builder-native door",
-        "card": "Consensus proves procedure, and at the consensus layer procedure <em>is</em> legitimacy. "
-                "One layer up it is not — so the same proof verifies the wrong invariant. A verifiably "
-                "valid vote can be an illegitimate one.",
-        "edges_extra": [("hands_normative_content_to", "The Rights of Participants", "foundations/rights")],
-    },
-    {
-        "slug": "what-the-second-sensor-reads", "funnel": "seam", "src": "what-the-second-sensor-reads.md",
-        "kicker": "Invitation · Continues the first",
-        "meta": {"type": "invitation", "status": "draft for vetting"},
-        "card": "The instrument was named and left empty on purpose. This is what fills it — and why the "
-                "conditions are discovered rather than decreed.",
-    },
-    {
-        "slug": "legibility", "funnel": "seam", "src": "The_Legibility_of_the_Seam.md",
-        "kicker": "Methodological note · Layer 1 · Governs the corpus",
-        "card": "The third stance, between uninterrogable certainty and uninterrogable uncertainty. The "
-                "epistemic commitment that obliges every document here to carry the question alongside "
-                "the conclusion.",
-    },
-    # ---------------------------------------------------------- instruments
-    {
-        "slug": "finishing-verifiable-reflexivity", "funnel": "instruments", "src": "finishing-verifiable-reflexivity.md",
-        "kicker": "Instrument · Layer 3 · The diagnostic",
-        "description": "The engine the ecosystem built to abolish trusted third parties stops at the transaction layer — "
-                       "by its nature, not by oversight. This is about the layer it can't see, the debt the ecosystem "
-                       "already named there, and a way to begin paying it down together.",
-        "card": "The engine the ecosystem built to abolish trusted third parties stops at the transaction layer — by its nature, not by oversight. This is about the layer it can't see, the debt the ecosystem already named there, and a way to begin paying it down together.",
-        "edges_extra": [
-            ("derives_from", "The Rights of Participants", "foundations/rights"),
-            ("continues_from", "The Verification Gap", "seam/verification-gap"),
-        ],
-        "seam_note": True,
-    },
-    {
-        "slug": "intake-and-sort", "funnel": "instruments", "src": "proposal-intake-and-sort.md",
-        "kicker": "Instrument · Layer 3 · The ingestion layer",
-        "card": "Three axes decide how much analysis a governance action earns: wall-versus-knob, "
-                "exit-remediability, and epistemic-dependency depth. On-chain action type is not one of them.",
-    },
-    {
-        "slug": "constitutional-rights-audit", "funnel": "instruments", "src": "constitutional-rights-audit.md",
-        "title": "The Constitutional Rights Audit",
-        "kicker": "Instrument · Layer 3 · The constitutional sensor",
-        "index_kicker": "Instrument · Layer 3 · The sensor",
-        "meta": {"type": "instrument", "version": "v1.1", "status": "operational; provisional pending the reflexivity workout"},
-        "card": "The constitutional sensor — the six-rights battery and the reciprocity axis, assembled as one runnable instrument.",
-        "description": "This is the constitutional sensor the process reaches for when a governance action presses on the "
-                       "rights of participants. It answers one question in two registers: is this action abridging a "
-                       "right, and is the field's power over participants symmetric with its accountability to them, or "
-                       "has that symmetry inverted?",
-        "seam_note_html": (
-            '<aside class="seam-note">\n<h3>The seam</h3>\n<p>This instrument inherits a crossing. The six rights it '
-            'tests are derived rather than declared, and the derivation runs from <em>what this chain is</em> to '
-            '<em>what its governance owes participants</em> — a move that is not a deduction. The Coherence frame '
-            'test in <a href="#2-frame-tests-tier-0-the-gate">§2</a> is the place this audit asks whether that '
-            'traceability holds, and the Reification test names the same crossing in miniature when a growth claim '
-            'smuggles an <em>ought</em> inside an <em>is</em>. The joint itself is held in one place, marked, so it '
-            'can be inspected and attacked rather than distributed invisibly through the reasoning: '
-            '<a href="{seam}">it is over here</a>.</p>\n</aside>\n'
-        ),
-    },
-    {
-        "slug": "abstention-spines", "funnel": "instruments", "src": "abstention-spines.md",
-        "kicker": "Instrument · Layer 3 · The vote-token layer",
-        "card": "For a registered DRep, silence and NO are indistinguishable. Explicit abstention is the "
-                "only genuinely neutral act — and five spines govern when it is the honest one.",
-    },
-    {
-        "slug": "sensor-coverage-map", "funnel": "instruments", "src": "Failure_3_Worked__Sensor_Coverage_Map.md",
-        "kicker": "Worked example · Companion to the diagnostic",
-        "card": "Failure 3 run against the real Cardano governance layer: which of the six rights have a "
-                "sensor that registers pressure before the damage is structural, and which are unlit.",
-    },
-    # ----------------------------------------------------------- rationales
-    {
-        "slug": "constitution-v1", "funnel": "rationales",
-        "src": "gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf - Cardano Consitution Voting Rationale.md",
-        "title": "Cardano Constitution to Replace the Interim Constitution",
-        "subtitle": "Establishing the evaluative framework: a Hippocratic floor, four mid-range criteria, and a commitment to judge trajectories rather than snapshots",
-        "kicker": "Voting rationale · Update to Constitution",
-        "strip_contents": True, "strip_meta_table": True, "demote": True,
-        "vote": {
-            "verdict": "YES",
-            "gaid": "gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf",
-            "ga_type": "Update to Constitution",
-            "submitted": "30 January 2025 (Epoch 537)",
-            "expires": "5 March 2025 (Epoch 544)",
-        },
-        "card": "The rationale that set the framework everything since has been measured against — "
-                "including the commitment to evaluate over time that obliged the v2.4 review below.",
-        "edges_extra": [("establishes", "the Hippocratic floor and the four mid-range criteria", None)],
-    },
-    {
-        "slug": "treasury-tax-tau", "funnel": "rationales",
-        "src": "Gov_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7 - Protocol Parameter Change.md",
-        "title": "Decrease Treasury Tax from 20% to 10%",
-        "subtitle": "On the history of tau, the evidentiary standard a parameter model has to meet, and why the maximum possible change is the wrong first move",
-        "kicker": "Voting rationale · Protocol Parameter Change",
-        "strip_contents": True, "strip_meta_table": True, "demote": True,
-        "vote": {
-            "verdict": "NO",
-            "gaid": "gov_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7",
-            "ga_type": "Protocol Parameter Change (economic)",
-            "submitted": "13 February 2025 (Epoch 539)",
-            "expires": "15 March 2025 (Epoch 546)",
-        },
-        "card": "A parameter vote that is really a modelling-standards argument: what evidence a change of "
-                "this size owes, and why continuous iterative change beats a pendulum swing.",
-    },
-    {
-        "slug": "constitution-v2-4", "funnel": "rationales", "src": "v2.4_Amendment_Voting_Rationale.md",
-        "title": "Cardano Constitution v2.4",
-        "subtitle": "Entered after the fact: a procedural objection, a Hippocratic-floor failure, and three coordinated moves that re-ground the constitution on ownership",
-        "kicker": "Voting rationale · Update to Constitution · Retrospective",
-        "strip_meta_table": True, "demote": True,
-        "vote": {
-            "verdict": "NO",
-            "gaid": "gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p",
-            "ga_type": "Update to Constitution",
-            "submitted": "Epoch 601 (Dec 15, 2025)",
-            "expires": "Epoch 608 (Jan 19, 2026)",
-        },
-        "card": "Recorded late and on purpose. The vote that revealed YES/NO as the wrong instrument for "
-                "the constitutional problem that mattered most — and the ontological drift that prompted "
-                "the corpus beneath this site.",
-        "edges_extra": [
-            ("obliged_by", "the trajectory commitment made in the v1.0 rationale", "rationales/constitution-v1"),
-            ("diagnoses", "the reification sequence named in the money ontology", "foundations/money-ontology"),
-        ],
-        "seam_note": True,
-    },
-    # ---------------------------------------------------------------- notes
-    {
-        "slug": "tenets-to-rights", "funnel": "notes", "src": "From_Tenets_to_Rights__A_Trajectory_Map.md",
-        "kicker": "Analysis · Orientation",
-        "card": "A trajectory map of Articles I and II across constitutional versions — the lay of the "
-                "land for anyone joining the argument midway.",
-    },
-    {
-        "slug": "the-good-is-not-its-measure", "funnel": "notes", "src": "The_Good_Is_Not_Its_Measure.md",
-        "kicker": "Method · Layer 2 · Candidate",
-        "card": "Quantity substitution as a scale-free move: one diagnosis that holds across loci, and a "
-                "correction that does not.",
-    },
-    {
-        "slug": "the-good-that-is-not-a-quantity", "funnel": "notes", "src": "The_Good_That_Is_Not_a_Quantity.md",
-        "kicker": "Method · Layer 3 · Candidate · Institution locus",
-        "card": "When a proposal relocates a public good from a relation to a quantity — and why the "
-                "relocation, not the return, is the question.",
-    },
-    {
-        "slug": "the-freedom-that-is-not-a-balance", "funnel": "notes", "src": "The_Freedom_That_Is_Not_a_Balance.md",
-        "kicker": "Method · Layer 3 · Candidate · Agent locus",
-        "card": "The same engine re-indexed from the institution to the individual holder: freedom "
-                "conflated with wealth, and the exit that discloses which one you were holding.",
-    },
-    {
-        "slug": "anti-impermanence-root", "funnel": "notes", "src": "The_Anti-Impermanence_Root.md",
-        "kicker": "Note · Layer 1 · Candidate",
-        "card": "Reification, causal time, and the affective substrate of control — the root beneath the "
-                "reification error in the money ontology.",
-    },
-    {
-        "slug": "reciprocity-is-equality-contingent", "funnel": "notes", "src": "reciprocity_is_equality_contingent.md",
-        "kicker": "Evidence note · Layer 1",
-        "card": "An external empirical anchor: expectations of reciprocal generosity are specific to equal "
-                "relationships — a candidate distal sensor for relational capture.",
-    },
-]
 
 MANIFEST_BY_SLUG = {}
 for n in MANIFEST:
@@ -362,45 +52,7 @@ for n in MANIFEST:
     MANIFEST_BY_SLUG[n["path"]] = n
 
 # Aliases for resolving frontmatter `edges:` targets to real pages.
-ALIASES = {
-    "money_ontology_paper": "foundations/money-ontology",
-    "the coordination commons": "foundations/money-ontology",
-    "blockchain_money_primer": "foundations/primer",
-    "from coordination protocol to constitutional commons": "foundations/primer",
-    "holder_rights_articulation": "foundations/rights",
-    "the rights of participants": "foundations/rights",
-    "the rights of participants in a constitutional coordination commons": "foundations/rights",
-    "the_transaction_as_constitutional_moment": "foundations/transaction-as-constitutional-moment",
-    "the transaction as constitutional moment": "foundations/transaction-as-constitutional-moment",
-    "the_sieve_and_the_frontier": "foundations/sieve-and-frontier",
-    "the sieve and the frontier": "foundations/sieve-and-frontier",
-    "place_severance_derivation_note": "foundations/place-severance",
-    "place-severance": "foundations/place-severance",
-    "what-cardano-is": "foundations/what-cardano-is",
-    "what cardano is": "foundations/what-cardano-is",
-    "the_verification_gap": "seam/verification-gap",
-    "the verification gap": "seam/verification-gap",
-    "the_legibility_of_the_seam": "seam/legibility",
-    "the legibility of the seam": "seam/legibility",
-    "the-half-we-havent-built-yet": "seam/the-half-we-havent-built-yet",
-    "what-the-second-sensor-reads": "seam/what-the-second-sensor-reads",
-    "field-fitness-audit": "instruments/finishing-verifiable-reflexivity",
-    "finishing verifiable reflexivity": "instruments/finishing-verifiable-reflexivity",
-    "proposal-intake-and-sort": "instruments/intake-and-sort",
-    "proposal intake and sort": "instruments/intake-and-sort",
-    "abstention-spines": "instruments/abstention-spines",
-    "abstention spines": "instruments/abstention-spines",
-    "failure_3_worked__sensor_coverage_map": "instruments/sensor-coverage-map",
-    "from_tenets_to_rights__a_trajectory_map": "notes/tenets-to-rights",
-    "the_good_is_not_its_measure": "notes/the-good-is-not-its-measure",
-    "the good is not its measure": "notes/the-good-is-not-its-measure",
-    "the_good_that_is_not_a_quantity": "notes/the-good-that-is-not-a-quantity",
-    "the good that is not a quantity": "notes/the-good-that-is-not-a-quantity",
-    "the_freedom_that_is_not_a_balance": "notes/the-freedom-that-is-not-a-balance",
-    "the freedom that is not a balance": "notes/the-freedom-that-is-not-a-balance",
-    "the_anti-impermanence_root": "notes/anti-impermanence-root",
-    "reciprocity_is_equality_contingent": "notes/reciprocity-is-equality-contingent",
-}
+ALIASES = content.load_aliases(MANIFEST)
 
 SEAM_NOTE_HTML = (
     '<aside class="seam-note">\n'

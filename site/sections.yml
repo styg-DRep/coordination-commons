@@ -1,0 +1,47 @@
+# The sections of the site, in navigation order. slug is the public URL: never change it.
+- slug: foundations
+  name: Foundations
+  kicker: The derivation
+  blurb: 'What money is, what a blockchain makes of it, and the rights that follow. This is the deep root:
+    nothing elsewhere on this site is asserted that is not derived here.'
+  lede: Four documents carry a single derivation through successive registers — from an ontology of money,
+    through the architecture that changes what holding means, to six rights and the conditions of the
+    consent they protect. Everything else on this site is an application of or a derivation from what
+    is on these pages.
+- slug: seam
+  name: The Seam
+  kicker: The marked joint
+  blurb: The single place where description becomes prescription. Stated openly so it can be inspected
+    and contested, rather than distributed invisibly through the argument.
+  lede: 'Every path through this work crosses one joint: the crossing from what this chain <em>is</em>
+    to what its governance <em>owes</em>. That crossing is real. It is not a deduction, and it is not
+    hidden. These pages hold it in one place, argue for holding it that way, and audit whether the rest
+    of the corpus keeps its promise to mark it.'
+  seam: true
+- slug: instruments
+  name: Instruments
+  kicker: How the votes get made
+  blurb: 'The working method: how proposals are sorted, what the diagnostic reads, and when abstention
+    is the honest instrument rather than a dodge.'
+  lede: Theory that never touches a ballot is not a governance practice. These are the instruments that
+    convert the derivation into decisions — a sort that decides how much analysis an action earns, a diagnostic
+    that asks whether the field is honoring the participants it exists to serve, and the discipline that
+    governs what each vote token is actually claiming.
+- slug: rationales
+  name: Rationales
+  kicker: The record
+  blurb: The votes themselves, with their full reasoning. Each one is permanently addressable and links
+    back to the instruments and foundations it invoked.  Because we are committed to evaluating this governance
+    experiment as a trajectory over time, this area will be updated to reflect what is learned, long after
+    the vote has passed.
+  lede: A vote without a published reason is an assertion of authority. Each rationale here states the
+    verdict, shows the working, and names which parts of the corpus it leaned on — so a disagreement can
+    be taken up at the place it actually starts.
+- slug: notes
+  name: Notes
+  kicker: Working diagnostics
+  blurb: 'Shorter pieces: findings under test, evidence anchors, and diagnoses that recur across loci.
+    Held at candidate status until real usage settles them.'
+  lede: Not everything here is settled, and marking which is which is part of the method. These are working
+    notes — diagnoses that have passed a test or two but not enough of them, evidence anchors from outside
+    the ecosystem, and analyses that map the ground the corpus stands on.

@@ -45,13 +45,19 @@ The pages are written in markdown and the site is generated from them by GitHub 
 merge to `main`. No generated HTML is stored in the repository, and nobody builds the site by hand.
 
 ```
-_source/      the corpus, in markdown (moving to content/ in a later phase)
-_build/       build.py (generates the site) and validate.py (checks it before anything is published)
-assets/       the stylesheet and the one small script
-site/         urls.lock and anchors.lock: every address the site has published
-docs/         design records, including the restructure plan
-.github/      the workflows that validate, review and publish
+content/corpus/              the corpus, one markdown file per page, by section
+content/archive/rationales/  the rationales, as written, with their appendices
+_build/                      build.py (generates the site), validate.py (checks it), content.py (reads content/)
+assets/                      the stylesheet and the one small script
+site/                        site.yml and sections.yml (site-wide settings), and urls.lock and
+                             anchors.lock (every address the site has published)
+docs/                        design records, including the restructure plan
+.github/                     the workflows that validate, review and publish
 ```
+
+Each document says how it is published in a `site:` block at the end of its frontmatter: its
+section, its slug (the permanent URL), its place in the reading order, and its card text. The rest
+of the frontmatter and all of the prose are the author's.
 
 | File | For |
 | :-- | :-- |
