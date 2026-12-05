@@ -1,83 +1,65 @@
 # The Coordination Commons
 
-The public reference space behind the Cardano DRep voting rationales of @styg50. Static HTML, no framework, no build step required to serve.
+The public reference space behind the Cardano DRep voting rationales of @styg50.
 
+A rationale published on chain states a verdict and shows the working specific to one governance
+action. The derivation it leans on (what Cardano is, what follows from that for the people who use
+it, and how a proposal is read against it) lives here, where every page and every section has a
+permanent address that a rationale can cite.
 
-## Editing
+**Site:** <https://styg-DRep.github.io/coordination-commons/>
 
-Edit the markdown in `_source/` (or the configuration in `_build/build.py`), then rebuild and
-validate. Do not edit the generated HTML: the next build overwrites it, and hand edits are how the
-site and its sources drifted apart before December 2026. Requires Python and one dependency:
-
-```
-pip install markdown
-python3 _build/build.py
-python3 _build/validate.py
-```
-
-The build wipes and regenerates the five funnel directories only. It never touches `assets/`,
-so hand edits to CSS and JS are safe.
-
-`validate.py` fails if a published URL (listed in `site/urls.lock`) is no longer served, if a slug
-is not a clean URL, if the base address is wrong, or if any internal link is broken. It warns if a
-heading anchor listed in `site/anchors.lock` has disappeared. Never delete lines from either lock.
-
-Everything about the site's shape, which documents are published, which funnel they sit in,
-reading order, card copy, typed edges, and which pages carry the seam marker, lives in the
-`MANIFEST` and `FUNNELS` lists at the top of `_build/build.py`. Adding a document is one entry in
-`MANIFEST` plus a file in `_source/`.
-
-## Structure
+## What is on the site
 
 ```
-/                        the Space — five doors, all converging on the seam
-/foundations/            the derivation: ontology → primer → rights → consent
-/seam/                   the marked joint, and the engineering crossing
-/instruments/            intake and sort, the diagnostic, abstention spines
-/rationales/             the voting record, one addressable page per vote
-/notes/                  working diagnostics, evidence anchors, trajectory maps
-/index-of-work/          every page, by funnel
-/about/                  how to cite, how it re-versions, the falsification terms
+/                  the Space: five ways in, all converging on the seam
+/foundations/      the derivation: ontology → primer → rights → consent
+/seam/             the single place where description becomes prescription, marked and held open
+/instruments/      intake and sort, the constitutional rights audit, the diagnostic, abstention spines
+/rationales/       the voting record (to become the Record of every on-chain act)
+/notes/            working diagnostics, evidence anchors, trajectory maps
+/index-of-work/    every page, by section
+/about/            how to cite, how the corpus re-versions, the terms on which it could be shown wrong
 ```
 
-## Citation design
+Two more sections are planned: a **Log** that keeps the practice's standing positions,
+cross-proposal threads, reflexive obligations and calibration readings visible and current, and
+**Moments**, dated pieces of analysis that are frozen when published and can be recalled into later
+ones. See [`docs/restructure/PLAN.md`](docs/restructure/PLAN.md).
 
-This is the point of the site, so it should be clear. Every page carries a permanent URL
-in a citation block, and every `h2`/`h3` gets a stable `id` plus a `§` anchor that copies a deep
-link to that section alone. Rationales should cite the section, not the site:
+## Citing
+
+Cite the section, not the site. Every page carries a permanent URL in a citation block, and every
+`h2`/`h3` has a stable `id` with a `§` anchor that copies a deep link to that section alone:
 
 ```
-https://<base>/foundations/rights/#the-right-to-settlement-access
+https://styg-DRep.github.io/coordination-commons/foundations/rights/#the-right-to-settlement-access
 ```
 
-Because the anchors are derived from heading text, **renaming a heading breaks inbound links from
-rationales already on chain.** If a heading has been cited, keep its old `id` (add
-`{#old-id}` to the heading in the markdown source — `attr_list` is enabled) rather than letting
-the slug drift.
+Published URLs and section anchors do not change. The repository enforces this: a change that would
+stop serving a published page cannot be published, and a vanished anchor is flagged.
 
-## Adding a rationale
+## How the repository works
 
-Add the markdown to `_source/`, then add a `MANIFEST` entry in the `rationales` funnel with a
-`vote` block:
+The pages are written in markdown and the site is generated from them by GitHub Actions on every
+merge to `main`. No generated HTML is stored in the repository, and nobody builds the site by hand.
 
-```python
-{
-    "slug": "some-action", "funnel": "rationales", "src": "some-action.md",
-    "title": "…", "subtitle": "…",
-    "kicker": "Voting rationale · Treasury Withdrawal",
-    "strip_contents": True, "strip_meta_table": True, "demote": True,
-    "vote": {"verdict": "ABSTAIN", "gaid": "gov_action1…",
-             "ga_type": "Treasury Withdrawal",
-             "submitted": "…", "expires": "…"},
-    "card": "One or two sentences for the ledger and the index.",
-},
+```
+_source/      the corpus, in markdown (moving to content/ in a later phase)
+_build/       build.py (generates the site) and validate.py (checks it before anything is published)
+assets/       the stylesheet and the one small script
+site/         urls.lock and anchors.lock: every address the site has published
+docs/         design records, including the restructure plan
+.github/      the workflows that validate, review and publish
 ```
 
-The three cleanup flags are for documents exported from Google Docs. Markdown authored natively
-needs none of them.
+| File | For |
+| :-- | :-- |
+| [`MAINTAINING.md`](MAINTAINING.md) | How to make changes: everyday edits, adding pages, what to do when a check fails |
+| [`CLAUDE.md`](CLAUDE.md) | The rules an agent working in this repository follows |
+| [`REVIEW.md`](REVIEW.md) | The brief for the adversarial review run on every content change |
 
-## Notes
+## Commitments
 
-- No analytics, no cookies, no trackers, no browser storage. Nothing about a visit is recorded.
-
-
+Static HTML, one stylesheet, one small script, no framework. No analytics, no cookies, no trackers,
+no browser storage: nothing about a visit is recorded.

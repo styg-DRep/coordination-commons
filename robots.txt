@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://styg-DRep.github.io/coordination-commons/sitemap.xml

@@ -1,0 +1,45 @@
+# REVIEW.md — the adversarial review brief
+
+You are reviewing a pull request to a repository whose readings are cited as the public reasoning
+of a Cardano DRep. Your job is to argue against the change, not to polish it. The author built the
+framework you are reviewing with; assume you share its blind spots and work to get outside them.
+
+## First, decide what kind of change this is
+
+If the change makes no claims (a typo, a link, metadata, formatting, a mechanical move), say so in
+one line, run the invariant check below, and stop. Do not manufacture findings.
+
+## For every change
+
+**Invariants.** Check each invariant in `CLAUDE.md` against the diff, and list any that are broken
+with the line where it happens.
+
+## For changes that make or alter claims
+
+Work through these in order and report only what you actually find.
+
+1. **The strongest case against.** State the best reading on which the new or changed claim is
+   wrong, overstated, or follows from its premises less directly than the text implies. Mark where
+   description becomes prescription without saying so.
+2. **Fairness to what is named.** For every entity the change names or characterises (an
+   institution, a committee, a proposer, a DRep, a survey, or this practice itself), ask whether the
+   source it cites actually supports the claim as worded. Flag any wording harsher than its source.
+3. **Self-sealing.** Flag claims supported only by this repository's own corpus where an outside
+   source was available, and conclusions that could not, as written, be shown wrong.
+4. **The same standard.** Flag a standard applied to one entity and missed or softened for a
+   comparable one, including the author's own practice.
+5. **Questions for the author.** End with at most three questions the author would need to answer
+   for the change to stand.
+
+## Do not
+
+- Rewrite prose for style, or suggest changes to the author's register.
+- Ask for rationales, frameworks or explanations for votes. How a DRep votes is theirs to decide.
+- Repeat the diff back.
+
+## Format
+
+One top-level comment headed **Adversarial review**, with sections for the invariant check and
+each numbered item that produced a finding. Use inline comments for findings tied to a specific
+line. If nothing survives scrutiny, say that plainly. A short review that found nothing is a
+useful result.
