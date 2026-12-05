@@ -20,6 +20,15 @@ Invariant 9 (CLAUDE.md): record what the chain shows. If Koios does not return a
 left empty rather than guessed. If Koios's response does not have the shape this script expects,
 it stops with an error and writes nothing.
 
+One row per act. A vote is identified by (credential, tx, action): a single transaction can carry
+votes on several actions, and each is its own row. A refresh never changes a row's credential, tx
+or action. Before writing, the result is checked (record_problems below, which Validate also runs):
+ids are unique, no act appears twice, and every row that links a rationale carries the action that
+rationale was written for. If a check fails, nothing is written.
+
+An `anchor` of null means the vote carried no anchor on chain: Koios returns the field on every
+vote, and a vote row without it stops the sync.
+
 Rows written by hand:
 
   - Acts Koios does not index (CIP-179 survey responses, Ekklesia votes) are added by hand; this
@@ -31,6 +40,7 @@ Rows written by hand:
 """
 
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -47,6 +57,7 @@ SITE = ROOT / "site" / "site.yml"
 KOIOS = "https://api.koios.rest/api/v1"
 PAGE = 500
 
+IDENTITY_FIELDS = ("credential", "tx", "action")
 CHAIN_FIELDS = ("act", "credential", "action", "title", "action_type", "date", "tx", "token",
                 "anchor", "outcome")
 MAINTAINER_FIELDS = ("framework", "note", "rationale", "postures", "moments")
@@ -141,7 +152,7 @@ def chain_rows(credentials):
     cache, rows = {}, []
     for cred in credentials:
         for v in get_all("drep_votes", {"_drep_id": cred}):
-            need(v, ("proposal_id", "vote_tx_hash", "block_time", "vote"), "drep_votes")
+            need(v, ("proposal_id", "vote_tx_hash", "block_time", "vote", "meta_url"), "drep_votes")
             info = proposal_info(v["proposal_id"], cache)
             rows.append({
                 "act": "vote", "credential": cred, "action": v["proposal_id"],
@@ -161,9 +172,17 @@ def chain_rows(credentials):
     return rows
 
 
+def key_of(row):
+    return tuple(row.get(k) for k in IDENTITY_FIELDS)
+
+
 def new_id(row, taken):
+    """vote-<tx>-<action>: the tx prefix, then the action's last six characters, so that votes
+    sharing a transaction get distinct, stable ids that do not depend on the order Koios returns."""
     prefix = {"vote": "vote", "registration": "reg", "update": "upd", "deregistration": "dereg"}.get(row["act"], "act")
     base = f"{prefix}-{row['tx'][:10]}"
+    if row.get("action"):
+        base += f"-{row['action'][-6:]}"
     rid, n = base, 2
     while rid in taken:
         rid, n = f"{base}-{n}", n + 1
@@ -172,26 +191,31 @@ def new_id(row, taken):
 
 def merge(existing, fresh):
     """Refresh chain fields on rows already in the Record, append new ones. Returns (rows, added, changed)."""
-    by_key = {(r.get("credential"), r.get("tx")): r for r in existing if r.get("tx")}
+    by_key = {key_of(r): r for r in existing if r.get("tx")}
     waiting = {r["action"]: r for r in existing if r.get("action") and not r.get("tx")}
     taken = {r["id"] for r in existing if r.get("id")}
     added, changed = [], []
-    # Latest first, so that when an action was voted on more than once the latest vote claims
-    # a waiting row.
-    for f in sorted(fresh, key=lambda f: f["date"] or "", reverse=True):
-        key = (f["credential"], f["tx"])
-        if key not in by_key and f["act"] == "vote" and f["action"] in waiting:
+
+    def refresh(row, f):
+        return {k: (row.get(k), f[k]) for k in CHAIN_FIELDS
+                if k not in IDENTITY_FIELDS and row.get(k) != f[k] and f[k] is not None}
+
+    # Latest first, so that when an action was voted on more than once the latest vote claims a
+    # waiting row; then by tx and action, so that ids are assigned in the same order every run.
+    for f in sorted(fresh, key=lambda f: (f["date"] or "", f["tx"], f["action"] or ""), reverse=True):
+        key = key_of(f)
+        if key in by_key:
+            row = by_key[key]
+            diff = refresh(row, f)
+            if diff:
+                row.update({k: new for k, (_, new) in diff.items()})
+                changed.append((row["id"], diff))
+        elif f["act"] == "vote" and f["action"] in waiting:
             row = waiting.pop(f["action"])
             diff = {k: (row.get(k), f[k]) for k in CHAIN_FIELDS if row.get(k) != f[k] and f[k] is not None}
             row.update({k: new for k, (_, new) in diff.items()})
             by_key[key] = row
             changed.append((row.get("id"), diff))
-        elif key in by_key:
-            row = by_key[key]
-            diff = {k: (row.get(k), f[k]) for k in CHAIN_FIELDS if row.get(k) != f[k] and f[k] is not None}
-            if diff:
-                row.update({k: new for k, (_, new) in diff.items()})
-                changed.append((row["id"], diff))
         else:
             row = {"id": new_id(f, taken), **f, **{k: None for k in MAINTAINER_FIELDS}}
             row["postures"], row["moments"] = [], []
@@ -201,6 +225,57 @@ def merge(existing, fresh):
             added.append(row["id"])
     existing.sort(key=lambda r: (r.get("date") or "", r.get("id") or ""), reverse=True)
     return existing, added, changed
+
+
+DECLARED_GAID = re.compile(
+    r"^\s*(?:\|\s*GAID\s*\||(?:gaid|action):)\s*['\"]?(gov_action1[0-9a-z]{50,})", re.M)
+
+
+def rationale_gaid(slug):
+    """The GAID an archived rationale declares itself to be about: its `| GAID |` table row, or a
+    `gaid:` / `action:` field in its frontmatter. Returns "" if the rationale declares none, and
+    None if it does not exist. Other GAIDs it mentions (a companion action, say) do not count."""
+    path = ROOT / "content" / "archive" / "rationales" / slug / "rationale.md"
+    if not path.exists():
+        return None
+    found = set(DECLARED_GAID.findall(path.read_text(encoding="utf-8")))
+    return found.pop() if len(found) == 1 else ""
+
+
+def record_problems(rows):
+    """Consistency checks on the Record. Returns a list of plain-language problems."""
+    problems, ids, keys, linked = [], {}, {}, set()
+    for i, r in enumerate(rows):
+        rid = r.get("id")
+        where = f'Record row "{rid}"' if rid else f"Record row {i + 1}"
+        if not rid:
+            problems.append(f"{where} has no id. Give it one: lowercase words and hyphens.")
+        elif rid in ids:
+            problems.append(f'Record id "{rid}" is used twice. Ids are permanent; give the newer row a new one.')
+        ids[rid] = r
+        if r.get("tx"):
+            k = key_of(r)
+            if k in keys:
+                problems.append(f'{where} and Record row "{keys[k]}" are the same act '
+                                f"(credential, tx and action all match).")
+            keys[k] = rid
+        slug = r.get("rationale")
+        if slug:
+            linked.add(slug)
+            gaid = rationale_gaid(slug)
+            if gaid is None:
+                problems.append(f'{where} links rationale "{slug}", which is not in content/archive/rationales/.')
+            elif not gaid:
+                problems.append(f'Archived rationale "{slug}" does not declare one GAID (a "| GAID |" table '
+                                f'row or a gaid: field), so its Record row cannot be checked.')
+            elif r.get("action") != gaid:
+                problems.append(f'{where} links rationale "{slug}", which is about {gaid}, but the row '
+                                f'records action {r.get("action")}. They must be the same action.')
+    archive = ROOT / "content" / "archive" / "rationales"
+    for d in sorted(p.name for p in archive.iterdir() if (p / "rationale.md").exists()):
+        if d not in linked:
+            problems.append(f'Archived rationale "{d}" has no Record row. Add a row with rationale: {d}.')
+    return problems
 
 
 def load_record():
@@ -225,6 +300,10 @@ def main():
         rows, added, changed = merge(load_record(), chain_rows(credentials))
     except SyncError as e:
         sys.exit(f"error:   {e}")
+    problems = record_problems(rows)
+    if problems:
+        sys.exit("error:   the synced Record would be inconsistent; nothing was written.\n"
+                 + "\n".join(f"         {p}" for p in problems))
     print(f"{len(added)} new act(s), {len(changed)} row(s) refreshed, {len(rows)} in the Record.")
     for rid in added:
         print(f"  + {rid}")

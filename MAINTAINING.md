@@ -102,7 +102,13 @@ you know. The sync leaves such rows alone.
 `rationale` slug and `framework: true`, and leave the chain fields empty. The next sync fills them
 from your vote on that action and keeps the `id`. If you never voted on it, the row stays as it is.
 
-**Ids are permanent.** Other pages will link to `record/#<id>`. Never change or reuse one.
+**Ids are permanent.** Other pages will link to `record/#<id>`. Never change or reuse one. Rows the
+sync creates are named from the transaction and the action (`vote-<tx>-<action>`), because one
+transaction can carry votes on several actions, and each is its own row.
+
+**The sync checks itself.** Before writing, it refuses a Record in which an id repeats, an act
+appears twice, or a row links a rationale written for a different action. Validate runs the same
+checks on every pull request.
 
 **Never** delete a line from `site/urls.lock` or `site/anchors.lock`, and never change the `slug`
 or `section` of a published page.
@@ -121,6 +127,9 @@ or `section` of a published page.
 | `… links to "…", which the build does not produce` | A broken internal link | Fix the link, or add the missing name to the target page's `aliases` |
 | `… leaves the project path on GitHub Pages` | A link starting with `/` | Use a relative link or the full site address |
 | `warning: Anchor "…" has disappeared` | A heading was renamed or removed | Add `{#old-id}` to the renamed heading |
+| `Record row "…" links rationale "…", which is about …` | A row and its rationale are about different actions | Put the rationale on the row for the action it was written for; never move a row's `action` |
+| `Record id "…" is used twice` / `… are the same act` | A duplicated row | Remove the duplicate you added; ids already published stay |
+| `Archived rationale "…" has no Record row` | A rationale was archived without its row | Add a row with its `id`, `action`, `rationale` and `framework: true` |
 
 ## Working with Claude
 

@@ -10,7 +10,10 @@ The rules it holds the sync to:
   - a row with an action but no tx is claimed by the vote on that action, keeping its id;
   - a row the chain has nothing for stays empty (nothing is inferred);
   - an outcome that changes on chain is refreshed;
-  - a Koios response of an unexpected shape stops the sync before anything is written.
+  - votes on several actions in one transaction are each their own row (the PR #11 failure);
+  - a Koios response of an unexpected shape stops the sync before anything is written;
+  - record_problems catches a rationale row carrying another action, duplicate acts and ids,
+    and an archived rationale with no row.
 """
 
 import sys
@@ -36,8 +39,13 @@ def fake_get(path, params):
                 {"proposal_id": "ga_params", "vote_tx_hash": "b" * 64, "block_time": 1739500000,
                  "vote": "No", "meta_url": None}]
     if path == "drep_votes":
+        shared = {"vote_tx_hash": "e" * 64, "block_time": 1785000000, "meta_url": "https://example/e.json"}
         return [{"proposal_id": "ga_withdrawal", "vote_tx_hash": "c" * 64, "block_time": 1796000000,
-                 "vote": "Abstain"}]
+                 "vote": "Abstain", "meta_url": None},
+                # One transaction carrying three votes, as in PR #11: two claim waiting rows.
+                {**shared, "proposal_id": "gov_action1prime", "vote": "No"},
+                {**shared, "proposal_id": "gov_action1ncl", "vote": "No"},
+                {**shared, "proposal_id": "gov_action1extra", "vote": "Abstain"}]
     if path == "drep_updates" and params["_drep_id"] == NEW:
         return [{"update_tx_hash": "d" * 64, "block_time": 1780000000, "action": "registered",
                  "meta_url": "https://example/drep.json"}]
@@ -71,12 +79,14 @@ def main():
         rs.RECORD.write_text(yaml.safe_dump([
             {"id": "constitution-v1", "act": None, "action": "ga_constitution", "tx": None,
              "framework": True, "rationale": "constitution-v1", "note": None, "postures": [], "moments": []},
+            {"id": "prime-row", "act": None, "action": "gov_action1prime", "tx": None, "framework": True},
+            {"id": "ncl-row", "act": None, "action": "gov_action1ncl", "tx": None, "framework": True},
             {"id": "never-voted", "act": None, "action": "ga_absent", "tx": None, "framework": True},
             {"id": "survey-dev", "act": "survey", "title": "Developer Ecosystem Survey", "note": "by hand"},
         ]))
 
         added, changed = sync()
-        assert len(added) == 3, added                       # params vote, withdrawal vote, registration
+        assert len(added) == 4, added      # params, withdrawal, the shared tx's third vote, registration
         claimed = rows_by("id", "constitution-v1")[0]
         assert claimed["tx"] == "a" * 64 and claimed["token"] == "YES" and claimed["act"] == "vote"
         assert claimed["outcome"] == "enacted" and claimed["framework"] is True
@@ -85,6 +95,16 @@ def main():
         assert absent["act"] is None and absent["tx"] is None and absent.get("token") is None
         assert rows_by("id", "survey-dev")[0]["note"] == "by hand"
         assert rows_by("action", "ga_withdrawal")[0]["outcome"] == "live"
+        assert rows_by("action", "ga_withdrawal")[0]["anchor"] is None   # chain shows no anchor
+
+        shared = rows_by("tx", "e" * 64)
+        assert sorted(r["action"] for r in shared) == ["gov_action1extra", "gov_action1ncl", "gov_action1prime"]
+        assert rows_by("id", "prime-row")[0]["action"] == "gov_action1prime"
+        assert rows_by("id", "prime-row")[0]["token"] == "NO"
+        assert rows_by("id", "ncl-row")[0]["action"] == "gov_action1ncl"
+        assert rows_by("id", "ncl-row")[0]["tx"] == "e" * 64
+        extra = rows_by("action", "gov_action1extra")[0]
+        assert extra["id"] == "vote-eeeeeeeeee-1extra" and extra["token"] == "ABSTAIN"
 
         for row in (rows := yaml.safe_load(rs.RECORD.read_text())):
             if row.get("action") == "ga_params":
@@ -100,6 +120,16 @@ def main():
         assert params["note"] == "Outside the framework." and params["framework"] is False
 
         before = rs.RECORD.read_text()
+        missing_anchor = lambda p, q: ([{"proposal_id": "x", "vote_tx_hash": "f" * 64, "block_time": 1,
+                                          "vote": "Yes"}] if p == "drep_votes" and q.get("offset", 0) == 0 else [])
+        rs.get = missing_anchor
+        try:
+            rs.chain_rows([NEW])
+        except rs.SyncError:
+            pass
+        else:
+            raise AssertionError("a vote row without meta_url should stop the sync")
+
         rs.get = lambda p, q: [{"unexpected": True}] if q.get("offset", 0) == 0 else []
         try:
             rs.chain_rows([NEW])
@@ -109,7 +139,30 @@ def main():
             raise AssertionError("an unexpected Koios shape should stop the sync")
         assert rs.RECORD.read_text() == before
 
+    check_problems()
     print("record sync: OK")
+
+
+def check_problems():
+    """record_problems against the real archive."""
+    rows = yaml.safe_load((rs.ROOT / "content" / "log" / "record.yml").read_text())
+    assert rs.record_problems(rows) == [], rs.record_problems(rows)
+    gaid = {r["id"]: r["action"] for r in rows}
+
+    swapped = [dict(r) for r in rows]
+    prime = next(r for r in swapped if r["id"] == "cardano-prime")
+    prime.update(action=gaid["ncl-500m-increase"], tx="t1", credential="c")
+    assert any("cardano-prime" in p and "same action" in p for p in rs.record_problems(swapped))
+
+    dup = [dict(r) for r in rows] + [{"id": "cardano-prime", "act": "vote"}]
+    assert any("used twice" in p for p in rs.record_problems(dup))
+
+    same = [dict(r) for r in rows] + [{"id": "a", "tx": "t", "credential": "c", "action": "x"},
+                                      {"id": "b", "tx": "t", "credential": "c", "action": "x"}]
+    assert any("same act" in p for p in rs.record_problems(same))
+
+    orphan = [r for r in rows if r["id"] != "scalus-2026"]
+    assert any('"scalus-2026" has no Record row' in p for p in rs.record_problems(orphan))
 
 
 if __name__ == "__main__":
