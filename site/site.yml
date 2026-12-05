@@ -5,3 +5,9 @@ author: Styg
 handle: styg50
 base: https://styg-DRep.github.io/coordination-commons
 drep_id: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
+# Every DRep credential this practice has signed with. The Record is synced for each of them.
+credentials:
+- id: drep1y239dn6nzlrlua9ku2d0jr4j3l6f344shcmjljtpt9mu6ps4u76rw
+  label: Earlier credential
+- id: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
+  label: Current credential

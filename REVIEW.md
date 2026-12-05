@@ -9,10 +9,27 @@ framework you are reviewing with; assume you share its blind spots and work to g
 If the change makes no claims (a typo, a link, metadata, formatting, a mechanical move), say so in
 one line, run the invariant check below, and stop. Do not manufacture findings.
 
+Check that it is what it says it is before you take its word. For a moved or renamed file, read the
+rename diff and list every removed or altered line of prose; a move that changes the author's words
+is not mechanical. Read the result of the **Validate** check on the pull request and say if it
+failed or did not run.
+
 ## For every change
 
 **Invariants.** Check each invariant in `CLAUDE.md` against the diff, and list any that are broken
 with the line where it happens.
+
+## For changes to the Record (`content/log/record.yml`)
+
+The Record states what was signed on chain, so the questions are about provenance, not argument.
+
+- Chain fields (`act`, `credential`, `action`, `title`, `action_type`, `date`, `tx`, `token`,
+  `anchor`, `outcome`) should arrive from the sync, not be typed by hand. Flag any that a person or
+  an agent filled without a chain source, and any value that looks inferred (a token taken from a
+  rationale's text, an outcome assumed from a deadline).
+- Maintainer fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's.
+  Flag a sync that changed one, or a row id that changed or was reused: other pages link to them.
+- An empty note, or `framework: false`, is not a finding.
 
 ## For changes that make or alter claims
 
