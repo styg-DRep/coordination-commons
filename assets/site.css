@@ -418,3 +418,8 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus{ opacity:1; }
 .rec-links{ font-size:.8rem; color:var(--faint); }
 .rec-links code{ font-size:.72rem; word-break:break-all; }
 .rec-self{ font-family:var(--mono); font-size:.72rem; color:var(--faint); border-bottom:0; }
+.rec-checked{ display:block; font-size:.68rem; color:var(--faint); margin-top:.2rem; }
+.provisional{
+  display:inline-block; margin:.4rem 0 0; font-size:.78rem; color:var(--muted);
+  border:1px dashed var(--rule); border-radius:4px; padding:.2rem .6rem;
+}

@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 import markdown
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import content  # noqa: E402
@@ -530,10 +531,22 @@ def record_act(row):
         if not row.get("checked"):
             return '<span class="rec-novote">Not yet read from the chain</span>'
         label = "No vote yet" if row.get("outcome") == "live" else "No vote cast"
-        return f'<span class="rec-novote" title="Read from the chain on {esc(row["checked"])}">{label}</span>'
+        return (f'<span class="rec-novote">{label}</span>'
+                f'<span class="rec-checked">per Koios, read {esc(row["checked"])}</span>')
     if act in CREDENTIAL_ACTS:
         return ""
     return f'<span class="rec-kind">{esc(ACTS.get(act, act.capitalize()))}</span>'
+
+
+def archive_verdict(slug):
+    """What an archived rationale concludes, as its own metadata states it: archive.verdict, or the
+    verdict its page carried while it was published. Shown only on rows with no act."""
+    if not slug:
+        return None
+    path = ROOT / "content" / "archive" / "rationales" / slug / "rationale.md"
+    m = re.match(r"\A---\s*\n(.*?)\n---\s*\n", path.read_text(encoding="utf-8"), re.S) if path.exists() else None
+    block = (yaml.safe_load(m.group(1)) or {}).get("archive", {}) if m else {}
+    return block.get("verdict") or ((block.get("published") or {}).get("vote") or {}).get("verdict")
 
 
 def record_row(row, credentials):
@@ -552,12 +565,12 @@ def record_row(row, credentials):
     links = []
     if row.get("rationale"):
         url = f"{SITE['repo'].rstrip('/')}/blob/main/content/archive/rationales/{row['rationale']}/rationale.md"
-        links.append(f'<a href="{esc(url)}">Rationale</a>')
+        links.append(f'<a href="{esc(url)}">Rationale, repository copy</a>')
     anchor = row.get("anchor")
     if anchor and re.match(r"^https?://", anchor):
-        links.append(f'<a href="{esc(anchor)}">On-chain anchor</a>')
+        links.append(f'<a href="{esc(anchor)}">As anchored on chain</a>')
     elif anchor:
-        links.append(f'On-chain anchor <code>{esc(anchor)}</code>')
+        links.append(f'As anchored on chain <code>{esc(anchor)}</code>')
     if row.get("tx"):
         links.append(f'<a href="{esc(SITE["explorer"].rstrip("/"))}/transaction/{esc(row["tx"])}">Transaction</a>')
     links.append(f'<a href="#{esc(rid)}" class="rec-self">#{esc(rid)}</a>')
@@ -565,6 +578,10 @@ def record_row(row, credentials):
     when = f'<time datetime="{esc(row["date"])}">{esc(row["date"])}</time>' if row.get("date") else ""
     cred = credentials.get(row.get("credential"))
     note = f'<p class="rec-note">{esc(row["note"])}</p>' if row.get("note") else ""
+    concludes = archive_verdict(row.get("rationale")) if not row.get("act") else None
+    if concludes:
+        note = (f'<p class="rec-note">The rationale concludes <b>{esc(concludes)}</b>; no vote was cast '
+                f'on chain to anchor it.</p>') + note
     gaid = f'<p class="gaid">{esc(row["action"])}</p>' if row.get("action") else ""
     return f"""<li class="rec" id="{esc(rid)}">
   <div class="rec-when">{when}{f'<span class="cred">{esc(cred)}</span>' if cred else ""}</div>
@@ -591,6 +608,7 @@ def build_record(funnel):
       <p class="eyebrow"><a href="{r}">Space</a><span class="sep">›</span>{esc(funnel['kicker'])}</p>
       <h1>{esc(funnel['name'])}</h1>
       <p class="standfirst">{funnel['lede']}</p>
+      {'<p class="provisional">Draft wording, pending the author’s revision.</p>' if funnel.get('provisional') else ''}
     </div>
   </div>
   <section class="panel rec-key">
@@ -600,11 +618,15 @@ def build_record(funnel):
     <em>action's</em> state on chain, whatever this DRep did: <b>enacted</b> or <b>ratified</b>;
     <b>expired</b>, not ratified before its deadline (Info actions cannot be ratified or enacted, so
     they always end this way, whatever their tally; <a href="https://cips.cardano.org/cip/CIP-1694">CIP-1694</a>);
-    <b>dropped</b>, removed because an action it depended on expired
+    <b>dropped</b>, removed from the ledger state without being enacted or expiring itself, for
+    example because an action it depended on expired
     (<a href="https://github.com/IntersectMBO/cardano-db-sync/blob/master/doc/schema.md">db-sync schema</a>,
-    <code>gov_action_proposal</code>); or <b>open for voting</b>. Chain data is read from
-    <a href="https://koios.rest">Koios</a>. A row for an action with no vote from this DRep says
-    <i>No vote cast</i> only after the chain has been read for it.</p>
+    <code>gov_action_proposal.dropped_epoch</code>); or <b>open for voting</b>. Chain data is read from
+    <a href="https://koios.rest">Koios</a>, an index of the chain. <i>No vote cast</i> means Koios
+    returned no vote on that action from any of this DRep's credentials, in a read that completed
+    for all of them on the date shown; it is only as complete as that index. Where a rationale has
+    been archived, its repository copy is linked; the text as anchored on chain, linked beside it
+    where there is one, is the authoritative version.</p>
   </section>
   <ol class="record">
 {items}

@@ -83,8 +83,14 @@ archive:
 ---
 ```
 
-Then add its Record row (see "Link a rationale before its vote is read" below). Validate checks
-that the two agree. This works the same whether or not you voted: a rationale for an action you
+Add `verdict: YES|NO|ABSTAIN` to the block if you want the Record to show what a rationale
+concludes when no vote was cast (it is never shown beside a vote). Then add its Record row (see
+"Link a rationale before its vote is read" below). Validate checks that the two agree.
+
+**Archived rationales are frozen.** Once a rationale is final, add the line Validate's warning gives
+you to `site/archive.lock`. After that its text cannot change: a correction goes at the end, under
+an `## Addendum — <date>` heading. The text anchored on chain stays the authoritative version; the
+lock only keeps the repository copy from drifting silently. This works the same whether or not you voted: a rationale for an action you
 did not vote on appears on the Record as "No vote cast".
 
 ## The Record
@@ -114,6 +120,10 @@ you know. The sync leaves such rows alone.
 `rationale` slug and `framework: true`, and leave the chain fields empty. The next sync fills them
 from your vote on that action and keeps the `id`. If you never voted on it, the row stays as it is.
 
+**The sync locks new row ids.** It appends each new id to `site/anchors.lock` in the same pull
+request, so a cited row that later disappears raises a warning. Check new ids before merging: once
+merged, a lock line is permanent.
+
 **Ids are permanent.** Other pages will link to `record/#<id>`. Never change or reuse one. Rows the
 sync creates are named from the transaction and the action (`vote-<tx>-<action>`), because one
 transaction can carry votes on several actions, and each is its own row.
@@ -121,6 +131,12 @@ transaction can carry votes on several actions, and each is its own row.
 **The sync checks itself.** Before writing, it refuses a Record in which an id repeats, an act
 appears twice, or a row links a rationale written for a different action. Validate runs the same
 checks on every pull request.
+
+## Sections
+
+`site/sections.yml` lists the sections in order. A section whose wording is still a draft carries
+`provisional: true`, and its page says so; remove the line once the wording is yours. A retired
+section's copy is kept verbatim in `site/retired-sections.yml`.
 
 ## Moving a page
 

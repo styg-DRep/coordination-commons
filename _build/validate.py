@@ -155,6 +155,34 @@ def check_anchors():
     return redirected
 
 
+ARCHIVE_LOCK = ROOT / "site" / "archive.lock"
+
+
+def archive_digest(path):
+    """sha256 of an archived rationale's body: everything after the frontmatter, up to the first
+    '## Addendum' heading. Corrections go under such a heading at the end and leave the digest alone."""
+    import hashlib
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = re.sub(r"\A---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
+    text = re.split(r"(?m)^#{1,6}\s+Addendum\b", text, maxsplit=1)[0]
+    return "sha256:" + hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
+
+
+def check_archive():
+    """Archived rationales are frozen: their bodies must match site/archive.lock."""
+    locked = dict(line.split(None, 1) for line in read_lock(ARCHIVE_LOCK))
+    archive = ROOT / "content" / "archive" / "rationales"
+    for d in sorted(p for p in archive.iterdir() if (p / "rationale.md").exists()):
+        digest = archive_digest(d / "rationale.md")
+        if d.name not in locked:
+            warnings.append(f'Archived rationale "{d.name}" is not in site/archive.lock. Once it is final, '
+                            f'add this line: {d.name} {digest}')
+        elif locked[d.name] != digest:
+            errors.append(f'Archived rationale "{d.name}" has changed since it was locked. An archived '
+                          f'rationale is kept as written; put a correction under an "## Addendum — <date>" '
+                          f'heading at the end instead of editing the text above it.')
+
+
 def check_record():
     """The Record's own consistency: ids, duplicates, and rationale links that match their action."""
     import record_sync
@@ -183,6 +211,7 @@ def main():
     check_redirects(served)
     redirected = check_anchors()
     check_record()
+    check_archive()
     for w in sorted(set(warnings)):
         print("warning:", w)
     for e in sorted(set(errors)):

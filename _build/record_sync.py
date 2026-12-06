@@ -39,8 +39,12 @@ Rows written by hand:
     than once on the action, the latest vote claims the row and earlier votes get rows of their
     own. If the chain shows no vote, the row stays unmatched: `act`, `tx`, `date` and `token` stay
     empty, and only what the chain says about the action (title, action_type, proposed, outcome)
-    is filled, with `checked`: the day the sync first read the chain and found no act. Until a row
-    has `checked`, the site says it has not been read yet, not that no vote was cast. That is how
+    is filled, with `checked`: the day the sync first read the chain and found no act. `checked` is
+    written only by a run that read every credential in site/site.yml in full (all pages of
+    drep_votes and drep_updates); any failed or malformed query stops the run before anything is
+    written. It establishes what Koios returned, no more: a vote Koios has not indexed would be
+    missed. Until a row has `checked`, the site says it has not been read yet, not that no vote
+    was cast. That is how
     a rationale written without a vote appears in the Record.
 """
 

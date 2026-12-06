@@ -29,6 +29,7 @@
     governs what each vote token is actually claiming.
 - slug: record
   kind: record     # generated from content/log/record.yml, not from documents
+  provisional: true   # the wording below is a draft; remove this line once it is yours
   name: Record
   kicker: What was signed
   blurb: Every act signed on chain with this DRep's credentials, newest first, with what the chain
