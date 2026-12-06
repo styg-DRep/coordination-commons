@@ -13,12 +13,15 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   published when its frontmatter ends with a `site:` block; that block (and only that block) is
   metadata you may edit.
 - `content/archive/rationales/<slug>/rationale.md` — rationales as written, appendices included.
+  Archived, not rendered; an `archive:` block names the Record row and the GAID.
 - `content/log/record.yml` — the Record: every act signed on chain with the DRep's credentials
   (listed under `credentials` in `site/site.yml`). Chain fields are filled by
   `_build/record_sync.py`, run weekly by `.github/workflows/record-sync.yml`; the maintainer
   fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's. Do not type
   chain fields by hand, and never change or reuse a row `id`.
-- `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order.
+- `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order. The
+  `record` section (`kind: record`) is generated from the Record, not from documents.
+- `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
 - `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`.
 - `_build/validate.py` — checks a built site against the locks.
 - `site/urls.lock`, `site/anchors.lock` — every published path and section anchor.

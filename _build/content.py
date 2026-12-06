@@ -3,6 +3,7 @@ Load the site's configuration and content from the repository.
 
     site/site.yml        site-wide settings (title, author, base address, DRep ID)
     site/sections.yml    the sections, in navigation order
+    site/redirects.yml   old addresses and where they now lead
     content/**/*.md      every document; a document is published when its frontmatter
                          carries a `site:` block
 
@@ -40,6 +41,31 @@ def load_site():
 
 def load_sections():
     return _yaml(ROOT / "site" / "sections.yml")
+
+
+REDIRECT_RE = re.compile(r"^(?:[a-z0-9]+(?:-[a-z0-9]+)*/)+$")
+TARGET_RE = re.compile(r"^(?:[a-z0-9]+(?:-[a-z0-9]+)*/)*(?:#[A-Za-z0-9][\w.\-]*)?$")
+
+
+def load_redirects():
+    """Old path -> new target, from site/redirects.yml. Paths end in '/', targets may carry '#id'."""
+    path = ROOT / "site" / "redirects.yml"
+    if not path.exists():
+        return {}
+    data = _yaml(path) or {}
+    if not isinstance(data, dict):
+        raise ContentError("site/redirects.yml must map each old path to its new target.")
+    out = {}
+    for src, dst in data.items():
+        src, dst = str(src), str(dst)
+        if not REDIRECT_RE.match(src):
+            raise ContentError(f'Redirect "{src}" must be a site path such as rationales/old-page/ '
+                               f"(lowercase words and hyphens, ending in /).")
+        if not dst or not TARGET_RE.match(dst):
+            raise ContentError(f'Redirect "{src}" points at "{dst}", which is not a site path such as '
+                               f"record/ or record/#row-id.")
+        out[src] = dst
+    return out
 
 
 def site_block(path):

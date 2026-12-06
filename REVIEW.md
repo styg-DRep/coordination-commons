@@ -23,8 +23,8 @@ with the line where it happens.
 
 The Record states what was signed on chain, so the questions are about provenance, not argument.
 
-- Chain fields (`act`, `credential`, `action`, `title`, `action_type`, `date`, `tx`, `token`,
-  `anchor`, `outcome`) should arrive from the sync, not be typed by hand. Flag any that a person or
+- Chain fields (`act`, `credential`, `action`, `title`, `action_type`, `proposed`, `date`, `tx`,
+  `token`, `anchor`, `outcome`) should arrive from the sync, not be typed by hand. Flag any that a person or
   an agent filled without a chain source, and any value that looks inferred (a token taken from a
   rationale's text, an outcome assumed from a deadline).
 - Maintainer fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's.

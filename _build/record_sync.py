@@ -11,7 +11,8 @@ pull request for the maintainer to review. It can also be run anywhere Koios is 
 What it writes, and what it never touches:
 
   Chain fields (written and refreshed by this script): act, credential, action, title,
-  action_type, date, tx, token, anchor, outcome.
+  action_type, proposed, date, tx, token, anchor, outcome. `date` is the day of the act;
+  `proposed` is the day the action itself was submitted.
 
   Maintainer fields (never written or changed by this script): framework, note, rationale,
   postures, moments. A new row arrives with these empty; filling them is the maintainer's call.
@@ -36,7 +37,9 @@ Rows written by hand:
   - A row with an `action` (a GAID) but no `tx` is waiting to be matched: the next sync fills its
     chain fields from this DRep's vote on that action, and keeps its id. If the DRep voted more
     than once on the action, the latest vote claims the row and earlier votes get rows of their
-    own. If the chain shows no vote, the row stays unmatched and `act` stays empty.
+    own. If the chain shows no vote, the row stays unmatched: `act`, `tx`, `date` and `token` stay
+    empty, and only what the chain says about the action (title, action_type, proposed, outcome)
+    is filled. That is how a rationale written without a vote appears in the Record.
 """
 
 import json
@@ -58,8 +61,9 @@ KOIOS = "https://api.koios.rest/api/v1"
 PAGE = 500
 
 IDENTITY_FIELDS = ("credential", "tx", "action")
-CHAIN_FIELDS = ("act", "credential", "action", "title", "action_type", "date", "tx", "token",
-                "anchor", "outcome")
+CHAIN_FIELDS = ("act", "credential", "action", "title", "action_type", "proposed", "date", "tx",
+                "token", "anchor", "outcome")
+ACTION_FIELDS = ("title", "action_type", "proposed", "outcome")   # facts about the action, not the act
 MAINTAINER_FIELDS = ("framework", "note", "rationale", "postures", "moments")
 HEADER = """\
 # The Record: every act signed on chain with this DRep's credentials.
@@ -129,7 +133,7 @@ def proposal_info(proposal_id, cache):
     if proposal_id in cache:
         return cache[proposal_id]
     rows = get("proposal_list", {"proposal_id": f"eq.{proposal_id}"})
-    info = {"title": None, "action_type": None, "outcome": None}
+    info = {"title": None, "action_type": None, "proposed": None, "outcome": None}
     if rows:
         p = rows[0]
         meta = p.get("meta_json") or {}
@@ -137,6 +141,7 @@ def proposal_info(proposal_id, cache):
         if isinstance(body, dict) and isinstance(body.get("title"), str):
             info["title"] = body["title"].strip()
         info["action_type"] = p.get("proposal_type")
+        info["proposed"] = day(p.get("block_time"))
         # Order matters. db-sync sets dropped_epoch whenever a proposal leaves the ledger state:
         # on expiry, on enactment, or when an action it depends on expires. So expired is read
         # before dropped, and "dropped" is left for the last case alone. The ledger never ratifies
@@ -161,7 +166,7 @@ def chain_rows(credentials):
             rows.append({
                 "act": "vote", "credential": cred, "action": v["proposal_id"],
                 "title": info["title"], "action_type": info["action_type"],
-                "date": day(v["block_time"]), "tx": v["vote_tx_hash"], "token": token(v["vote"]),
+                "proposed": info["proposed"], "date": day(v["block_time"]), "tx": v["vote_tx_hash"], "token": token(v["vote"]),
                 "anchor": v.get("meta_url"), "outcome": info["outcome"],
             })
         for u in get_all("drep_updates", {"_drep_id": cred}):
@@ -170,10 +175,24 @@ def chain_rows(credentials):
                    "deregistered": "deregistration"}.get(str(u["action"]).lower(), str(u["action"]).lower())
             rows.append({
                 "act": act, "credential": cred, "action": None, "title": None, "action_type": None,
-                "date": day(u["block_time"]), "tx": u["update_tx_hash"], "token": None,
+                "proposed": None, "date": day(u["block_time"]), "tx": u["update_tx_hash"], "token": None,
                 "anchor": u.get("meta_url"), "outcome": None,
             })
-    return rows
+    return rows, cache
+
+
+def refresh_unvoted(rows, cache):
+    """Fill what the chain says about the action on rows that wait for a vote that never came."""
+    changed = []
+    for row in rows:
+        if row.get("action") and not row.get("tx"):
+            info = proposal_info(row["action"], cache)
+            diff = {k: (row.get(k), info[k]) for k in ACTION_FIELDS
+                    if info[k] is not None and row.get(k) != info[k]}
+            if diff:
+                row.update({k: new for k, (_, new) in diff.items()})
+                changed.append((row.get("id"), diff))
+    return changed
 
 
 def key_of(row):
@@ -191,6 +210,11 @@ def new_id(row, taken):
     while rid in taken:
         rid, n = f"{base}-{n}", n + 1
     return rid
+
+
+def sort_key(row):
+    """Newest first by the day of the act, or for a row with no act the day the action was proposed."""
+    return (str(row.get("date") or row.get("proposed") or ""), row.get("id") or "")
 
 
 def merge(existing, fresh):
@@ -227,12 +251,12 @@ def merge(existing, fresh):
             existing.append(row)
             by_key[key] = row
             added.append(row["id"])
-    existing.sort(key=lambda r: (r.get("date") or "", r.get("id") or ""), reverse=True)
+    existing.sort(key=sort_key, reverse=True)
     return existing, added, changed
 
 
 DECLARED_GAID = re.compile(
-    r"^\s*(?:\|\s*GAID\s*\||(?:gaid|action):)\s*['\"]?(gov_action1[0-9a-z]{50,})", re.M)
+    r"^\s*(?:\|\s*GAID\s*\||(?:gaid|action):)\s*['\"]?(gov\\?_action1[0-9a-z]{50,})", re.M)
 
 
 def rationale_gaid(slug):
@@ -242,7 +266,7 @@ def rationale_gaid(slug):
     path = ROOT / "content" / "archive" / "rationales" / slug / "rationale.md"
     if not path.exists():
         return None
-    found = set(DECLARED_GAID.findall(path.read_text(encoding="utf-8")))
+    found = {g.replace("\\_", "_") for g in DECLARED_GAID.findall(path.read_text(encoding="utf-8"))}
     return found.pop() if len(found) == 1 else ""
 
 
@@ -297,11 +321,24 @@ def write_record(rows):
                       encoding="utf-8")
 
 
+def lock_ids(rows):
+    """Append each row id not yet in site/anchors.lock, so Validate warns if a cited row disappears."""
+    lock = ROOT / "site" / "anchors.lock"
+    have = set(lock.read_text(encoding="utf-8").splitlines()) if lock.exists() else set()
+    new = [f"record/#{r['id']}" for r in rows if r.get("id") and f"record/#{r['id']}" not in have]
+    if new:
+        with lock.open("a", encoding="utf-8") as f:
+            f.write("".join(line + "\n" for line in new))
+
+
 def main():
     site = yaml.safe_load(SITE.read_text(encoding="utf-8"))
     credentials = [c["id"] for c in site.get("credentials", [])] or [site["drep_id"]]
     try:
-        rows, added, changed = merge(load_record(), chain_rows(credentials))
+        fresh, cache = chain_rows(credentials)
+        rows, added, changed = merge(load_record(), fresh)
+        changed += refresh_unvoted(rows, cache)
+        rows.sort(key=sort_key, reverse=True)
     except SyncError as e:
         sys.exit(f"error:   {e}")
     problems = record_problems(rows)
@@ -315,6 +352,7 @@ def main():
         print(f"  ~ {rid}: " + ", ".join(f"{k} {old!r} → {new!r}" for k, (old, new) in diff.items()))
     if "--dry-run" not in sys.argv and (added or changed):
         write_record(rows)
+        lock_ids(rows)
 
 
 if __name__ == "__main__":

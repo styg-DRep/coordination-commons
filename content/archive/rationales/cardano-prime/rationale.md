@@ -1,3 +1,11 @@
+---
+# Archive metadata. The rationale below is the author's, as written; it is not rendered on the
+# site. Its Record row (content/log/record.yml, id below) carries what the chain shows.
+archive:
+  record: cardano-prime
+  action: gov_action122wue2k65qq8gmpz795z2axt8apka6ay6xt3pwg8jxj5yfkujmtsqvlfpu7
+---
+
 # Cardano PRIME Treasury Withdrawal (₳120,000,000) — Voting Rationale
 
 | Governance Voting Rationale |  |

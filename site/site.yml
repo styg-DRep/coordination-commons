@@ -11,3 +11,7 @@ credentials:
   label: Earlier credential
 - id: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
   label: Current credential
+# Where the Record links: the repository (for archived rationales) and a chain explorer (for
+# transactions). Change the explorer here if you prefer another.
+repo: https://github.com/styg-DRep/coordination-commons
+explorer: https://cardanoscan.io

@@ -1,3 +1,11 @@
+---
+# Archive metadata. The rationale below is the author's, as written; it is not rendered on the
+# site. Its Record row (content/log/record.yml, id below) carries what the chain shows.
+archive:
+  record: ncl-500m-increase
+  action: gov_action15atytcy8ru7mkcs8m7r8mx7k5x36t0h6grtgmak6v5wmf4nq07lsqhakceq
+---
+
 # Net Change Limit Increase (350M → 500M ada) — Voting Rationale
 
 | Governance Voting Rationale |  |

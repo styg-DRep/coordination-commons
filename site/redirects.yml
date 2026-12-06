@@ -1,0 +1,13 @@
+# Addresses that were published and now lead elsewhere. GitHub Pages has no server-side
+# redirects, so the build writes a small page at each old address that sends readers on.
+#
+#   old path: new target        (a site path ending in /, optionally with #row-or-heading)
+#
+# A redirected path must stay in site/urls.lock. Never remove an entry: the old address may be
+# cited on chain. Section links into a redirected page (old/#heading) land on the target.
+
+# Phase 2b: the rationales are archived in the repository and the Record replaces the section.
+rationales/: record/
+rationales/constitution-v1/: record/#constitution-v1
+rationales/treasury-tax-tau/: record/#treasury-tax-tau
+rationales/constitution-v2-4/: record/#constitution-v2-4

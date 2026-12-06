@@ -118,13 +118,41 @@ def check_links(served):
                 errors.append(f'{where} links to "{t}", which the build does not produce.')
 
 
+def page_ids(path):
+    page = SITE_DIR / path / "index.html" if path != "/" else SITE_DIR / "index.html"
+    return set(re.findall(r'id="([^"]+)"', page.read_text(encoding="utf-8"))) if page.exists() else None
+
+
+def check_redirects(served):
+    redirects = build.REDIRECTS
+    for src, dst in redirects.items():
+        if src not in served:
+            errors.append(f'The redirect from "{src}" was not written by the build.')
+        path, _, frag = dst.partition("#")
+        path = path or "/"
+        if path in redirects:
+            errors.append(f'"{src}" redirects to "{dst}", which is itself a redirect. Point it at the final page.')
+            continue
+        ids = page_ids(path)
+        if ids is None:
+            errors.append(f'"{src}" redirects to "{dst}", but the build does not produce "{path}".')
+        elif frag and frag not in ids:
+            errors.append(f'"{src}" redirects to "{dst}", but "{path}" has no "#{frag}". If it is a Record '
+                          f'row, check its id in content/log/record.yml.')
+
+
 def check_anchors():
+    redirected = 0
     for entry in read_lock(ANCHORS_LOCK):
         path, _, anchor = entry.partition("#")
+        if path in build.REDIRECTS:
+            redirected += 1          # section links into a moved page land on its redirect target
+            continue
         page = SITE_DIR / path / "index.html" if path != "/" else SITE_DIR / "index.html"
         if not page.exists() or f'id="{anchor}"' not in page.read_text(encoding="utf-8"):
             warnings.append(f'Anchor "{path}#{anchor}" has disappeared. If a heading was renamed, add '
                             f'{{#{anchor}}} to it in the markdown so cited links keep working.')
+    return redirected
 
 
 def check_record():
@@ -152,7 +180,8 @@ def main():
     served = served_paths()
     check_urls(served)
     check_links(served)
-    check_anchors()
+    check_redirects(served)
+    redirected = check_anchors()
     check_record()
     for w in sorted(set(warnings)):
         print("warning:", w)
@@ -161,7 +190,10 @@ def main():
     if errors:
         print(f"\n{len(set(errors))} error(s). Nothing should be published until these are fixed.")
         sys.exit(1)
-    print(f"OK — {len(served)} pages served, every locked URL present, no broken internal links, Record consistent.")
+    moved = f" ({len(build.REDIRECTS)} by redirect; {redirected} locked anchors land on a redirect target)" \
+        if build.REDIRECTS else ""
+    print(f"OK — {len(served)} pages served{moved}, every locked URL present, no broken internal links, "
+          f"Record consistent.")
 
 
 if __name__ == "__main__":
