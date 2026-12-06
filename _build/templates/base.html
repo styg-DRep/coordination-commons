@@ -13,7 +13,8 @@
 <meta property="og:title" content="{{ title|esc }}">
 <meta property="og:description" content="{{ description|esc }}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="{{ site.title|esc }}">{% if canonical is not none %}
+<meta property="og:site_name" content="{{ site.title|esc }}">{% if noindex is defined and noindex %}
+<meta name="robots" content="noindex">{% endif %}{% if canonical is not none %}
 <link rel="canonical" href="{{ site.base.rstrip('/')|esc }}/{{ canonical }}">{% endif %}
 <link rel="stylesheet" href="{{ r }}assets/site.css">
 </head>

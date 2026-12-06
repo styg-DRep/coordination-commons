@@ -1,0 +1,27 @@
+{#- The Log index. Built by commons/log.py: postures, threads, calib, reflexive (lists of dicts),
+    drafts and total (counts). -#}
+{% extends "base.html" %}
+{%- set title = section.name %}{% set description = section.blurb %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span>{{ section.kicker|esc }}</p>
+      <h1>{{ section.name|esc }}</h1>
+      <p class="standfirst">{{ section.lede }}</p>
+      {% if section.get('provisional') %}<p class="provisional">Draft wording, pending the author’s revision.</p>{% endif %}
+    </div>
+  </div>
+  {% include "copy/log-key.html" %}
+  <section class="index-group log-group"><h2>Standing positions</h2><ul class="index-list">
+{% for p in postures %}    <li><a href="{{ p.url }}"><span class="k">{{ p.id }}</span><span class="t">{{ p.title|esc }}</span>{% if p.draft %}<span class="draft-tag">Draft</span>{% endif %}<span class="d">{{ p.posture }}</span><span class="d log-facts"><span class="state s-{{ p.status|esc }}">{{ p.status|esc }}</span>{% if p.review_by %} · review by {{ p.review_by }}{% else %} · no review date{% endif %}</span></a></li>
+{% endfor %}  </ul></section>
+  <section class="index-group log-group"><h2>Threads</h2><ul class="index-list">
+{% for t in threads %}    <li><a href="{{ t.url }}"><span class="k">{{ t.id }}</span><span class="t">{{ t.title|esc }}</span>{% if t.draft %}<span class="draft-tag">Draft</span>{% endif %}<span class="d log-facts"><span class="state s-{{ t.state|esc }}">{{ t.state|esc }}</span> · {{ t.count }} instance{{ '' if t.count == 1 else 's' }}{% if t.latest %} · latest {{ t.latest }}{% endif %}</span></a></li>
+{% endfor %}  </ul></section>
+  <section class="index-group log-group"><h2>Reflexive register</h2><ul class="index-list">
+{% for x in reflexive %}    <li><a href="{{ x.url }}"><span class="k">{{ x.id }}</span><span class="t">{{ x.title|esc }}</span>{% if x.draft %}<span class="draft-tag">Draft</span>{% endif %}</a></li>
+{% endfor %}  </ul></section>
+  <section class="index-group log-group"><h2>Calibration</h2><ul class="index-list">
+{% for c in calib %}    <li><a href="{{ c.url }}"><span class="k">{{ c.id }}</span><span class="t">{{ c.title|esc }}</span>{% if c.draft %}<span class="draft-tag">Draft</span>{% endif %}<span class="d log-facts">{{ c.instrument|esc }} · {% if c.readings %}{{ c.readings }} reading{{ '' if c.readings == 1 else 's' }}{% else %}not yet read{% endif %}</span></a></li>
+{% endfor %}  </ul></section>
+</div>{% endblock %}

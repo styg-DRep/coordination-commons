@@ -516,3 +516,49 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus{ opacity:1; }
   display:inline-block; margin:.4rem 0 0; font-size:.78rem; color:var(--muted);
   border:1px dashed var(--rule); border-radius:4px; padding:.2rem .6rem;
 }
+
+/* ---------- the Log ---------- */
+
+.log-group .draft-tag, .draft-tag{
+  display:inline-block; margin-left:.5rem; font-size:.64rem; text-transform:uppercase; letter-spacing:.1em;
+  color:var(--muted); border:1px dashed var(--rule); border-radius:3px; padding:0 .35rem; vertical-align:.12em;
+}
+.log-facts{ font-size:.8rem !important; }
+.state{ font-family:var(--mono); font-size:.76rem; text-transform:lowercase; }
+.s-suspended{ color:#93331E; }
+.s-live, .s-accumulating, .s-carried{ color:var(--ink-soft); }
+.lid, .lid-head{ font-family:var(--mono); font-size:.86em; }
+.lid-head{ color:var(--faint); margin-right:.35rem; font-weight:500; }
+.log-doc{ max-width:var(--measure); padding-bottom:5rem; }
+.log-doc section{ margin:2.2rem 0 0; }
+.log-doc h2{ font-size:1.05rem; margin:0 0 .6rem; }
+.log-draft{
+  margin:2rem 0 0; padding:.7rem 1rem; font-size:.9rem; color:var(--ink-soft); line-height:1.5;
+  border:1px dashed var(--rule); border-radius:6px; background:var(--surface);
+}
+.log-body{ margin-top:1.6rem; }
+.log-note{ font-size:.85rem; color:var(--muted); }
+.log-pair{ display:grid; gap:0 2rem; }
+@media (min-width:44rem){ .log-pair{ grid-template-columns:1fr 1fr; } }
+.timeline{ list-style:none; margin:1rem 0 0; padding:0; border-left:1px solid var(--rule); }
+.timeline li{ display:grid; gap:.2rem 1rem; padding:.55rem 0 .55rem 1rem; position:relative; }
+.timeline li::before{ content:""; position:absolute; left:-4px; top:1rem; width:7px; height:7px; border-radius:50%; background:var(--rule); }
+@media (min-width:44rem){ .timeline li{ grid-template-columns:6.5rem 1fr; } }
+.t-when time{ font-family:var(--mono); font-size:.8rem; color:var(--ink-soft); }
+.t-sub{ display:inline-block; font-size:.74rem; color:var(--faint); margin-left:.35rem; }
+.t-when .t-sub{ display:block; margin-left:0; }
+.t-what p{ margin:0; }
+.t-src{ font-size:.86rem; color:var(--muted); }
+.t-src .entry{ font-family:var(--mono); font-size:.76rem; color:var(--faint); }
+.t-src .verdict{ font-size:.7rem; }
+.t-note{ font-size:.95rem; color:var(--ink-soft); line-height:1.5; margin-top:.15rem !important; }
+.timeline li.retracted .t-note{ text-decoration:line-through; color:var(--faint); }
+.log-history{ padding-left:1.2rem; font-size:.9rem; color:var(--ink-soft); }
+.log-history time{ font-family:var(--mono); font-size:.78rem; color:var(--faint); margin-right:.4rem; }
+.rx{ scroll-margin-top:5.5rem; padding-top:1.4rem; border-top:1px solid var(--rule-soft); }
+.rx:target{ background:var(--accent-bg); }
+.rx h3{ font-size:.74rem; text-transform:uppercase; letter-spacing:.13em; color:var(--muted); margin:1.2rem 0 .4rem; }
+.table-wrap{ overflow-x:auto; }
+.log-cases{ border-collapse:collapse; font-size:.84rem; width:100%; }
+.log-cases th, .log-cases td{ text-align:left; vertical-align:top; padding:.4rem .6rem; border-bottom:1px solid var(--rule-soft); }
+.log-cases th{ font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:650; }
