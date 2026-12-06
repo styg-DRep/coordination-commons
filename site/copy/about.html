@@ -76,8 +76,9 @@
       <p>Static HTML, one stylesheet, no framework, no analytics, no cookies, no trackers, and no
       browser storage. Nothing about your visit is recorded by this site. Set in
       <a href="https://fonts.google.com/specimen/Ysabeau+Office" rel="noopener">Ysabeau Office</a> by
-      Christian Thalmann. Source documents are authored as markdown with typed frontmatter, and the site is generated
-      from them once and committed as plain files.</p>
+      Christian Thalmann. Source documents are authored as markdown with typed frontmatter. GitHub Actions builds the
+      site from them on every change and publishes it as plain files; nothing generated is kept in
+      <a href="{{ site.repo|esc }}">the repository</a>.</p>
       <p>Contact: <a href="https://x.com/{{ site.handle|esc }}" rel="me noopener">@{{ site.handle|esc }}</a>.</p>
       {% with node_title = "About this space", url = site.base.rstrip('/') ~ "/about/" %}{% include "copy/cite.html" %}{% endwith %}
 
