@@ -13,12 +13,15 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   published when its frontmatter ends with a `site:` block; that block (and only that block) is
   metadata you may edit.
 - `content/archive/rationales/<slug>/rationale.md` — rationales as written, appendices included.
+  Archived, not rendered; an `archive:` block names the Record row and the GAID.
 - `content/log/record.yml` — the Record: every act signed on chain with the DRep's credentials
   (listed under `credentials` in `site/site.yml`). Chain fields are filled by
   `_build/record_sync.py`, run weekly by `.github/workflows/record-sync.yml`; the maintainer
   fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's. Do not type
   chain fields by hand, and never change or reuse a row `id`.
-- `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order.
+- `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order. The
+  `record` section (`kind: record`) is generated from the Record, not from documents.
+- `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
 - `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`.
 - `_build/validate.py` — checks a built site against the locks.
 - `site/urls.lock`, `site/anchors.lock` — every published path and section anchor.
@@ -39,7 +42,9 @@ python3 _build/test_record_sync.py   # when touching the Record sync
 
 1. Never commit generated HTML. The site is built in CI.
 2. Never delete a line from `site/urls.lock` or `site/anchors.lock`.
-3. Never change the `slug` or `section` of a published page, or `base` in `site/site.yml`.
+3. Never change the `slug` or `section` of a published page, or `base` in `site/site.yml`. The one
+   exception is a move the maintainer has decided: the old path gets an entry in
+   `site/redirects.yml` in the same pull request, and stays in `site/urls.lock`.
 4. When renaming a heading on a published page, keep the old anchor with `{#old-id}`.
 5. Every change goes on a branch and arrives as a pull request. Never push to `main`.
 6. Run the build and the validator before opening a pull request, and include the validator's
@@ -53,6 +58,12 @@ python3 _build/test_record_sync.py   # when touching the Record sync
    and say so.
 10. A vote is the maintainer's to cast however they choose, with or without the framework or a
     rationale. Never treat a vote cast without one as a gap to be filled.
+11. A factual claim about the chain, the ledger or a standard (what an outcome means, what an
+    action type can do) links an outside primary source: a CIP, the ledger or db-sync
+    documentation, the Constitution. This repository's own code and corpus do not count as the
+    source for such a claim.
+12. `CLAUDE.md` and `REVIEW.md` change only in a pull request of their own, never alongside the
+    work they govern, so that a change is always reviewed against the brief as it stood.
 
 ## When asked to do something via `@claude`
 
