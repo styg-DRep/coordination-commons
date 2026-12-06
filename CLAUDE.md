@@ -21,9 +21,14 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   chain fields by hand, and never change or reuse a row `id`.
 - `content/log/` — the trajectory log: `postures/`, `threads/`, `reflexive.md`, `calibration/`,
   `pipeline.yml`, `entities.yml`, and `sources.yml` (source keys mapped to Record rows). Its rules
-  are in `_build/trajectory.py`. An entry with `draft: true` is not yet the maintainer's; leave
-  removing that line to the maintainer. Outcomes and instance dates come from the Record; do not
-  type them.
+  are in `_build/trajectory.py`. An entry with `draft: true` is not yet the maintainer's. Only the
+  maintainer removes that line, and an agent never puts it back on a reviewed entry. Validate
+  enforces both: the log rules refuse re-drafting, and `_build/check_draft_authorship.py` fails a
+  pull request in which a commit by an agent (author Claude, or a `Co-Authored-By: Claude`
+  trailer) removes it. That check is a tripwire, not a lock; keep the trailer on every commit.
+  Outcomes and instance dates come from the Record. For a source with no Record row
+  (`record: []` in `sources.yml`), the date is its `read`, and the outcome stays empty with a
+  note saying there is none; do not type one.
 - `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order. The
   `record` section (`kind: record`) is generated from the Record, not from documents.
 - `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
@@ -46,6 +51,7 @@ python3 _build/build.py          # writes _site/ (never commit it)
 python3 _build/validate.py       # must print OK before a PR is opened
 python3 _build/test_record_sync.py   # when touching the Record sync
 python3 _build/test_trajectory.py    # when touching the log's rules
+python3 _build/check_draft_authorship.py origin/main   # before pushing log changes
 ```
 
 ## Invariants
