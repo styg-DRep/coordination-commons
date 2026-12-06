@@ -1,24 +1,30 @@
 ---
-# Site metadata: how this document is published. The prose above and below is the author's.
-site:
-  section: rationales
-  slug: treasury-tax-tau
-  order: 20
-  title: Decrease Treasury Tax from 20% to 10%
-  subtitle: On the history of tau, the evidentiary standard a parameter model has to meet, and why the
-    maximum possible change is the wrong first move
-  kicker: Voting rationale · Protocol Parameter Change
-  strip_contents: true
-  strip_meta_table: true
-  demote: true
-  vote:
-    verdict: 'NO'
-    gaid: gov_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7
-    ga_type: Protocol Parameter Change (economic)
-    submitted: 13 February 2025 (Epoch 539)
-    expires: 15 March 2025 (Epoch 546)
-  card: 'A parameter vote that is really a modelling-standards argument: what evidence a change of this
-    size owes, and why continuous iterative change beats a pendulum swing.'
+# Archive metadata. The rationale below is the author's, as written; it is not rendered on the
+# site. Its Record row (content/log/record.yml, id below) carries what the chain shows.
+archive:
+  record: treasury-tax-tau
+  action: gov_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7
+  # How this rationale was published on the site until Phase 2b (5 December 2026), kept
+  # verbatim. Historical: the Record row carries what the chain shows.
+  published:
+    section: rationales
+    slug: treasury-tax-tau
+    order: 20
+    title: Decrease Treasury Tax from 20% to 10%
+    subtitle: On the history of tau, the evidentiary standard a parameter model has to meet, and why the
+      maximum possible change is the wrong first move
+    kicker: Voting rationale · Protocol Parameter Change
+    strip_contents: true
+    strip_meta_table: true
+    demote: true
+    vote:
+      verdict: 'NO'
+      gaid: gov_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7
+      ga_type: Protocol Parameter Change (economic)
+      submitted: 13 February 2025 (Epoch 539)
+      expires: 15 March 2025 (Epoch 546)
+    card: 'A parameter vote that is really a modelling-standards argument: what evidence a change of this
+      size owes, and why continuous iterative change beats a pendulum swing.'
 ---
 # Gov\_action1js2s9v92zpxg2rge0y3jt9zy626he2m67x9kx9phw4r942kvsn6sqfym0d7 \- Protocol Parameter Change
 

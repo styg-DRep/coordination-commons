@@ -67,7 +67,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C record-sync
-          git add content/log/record.yml
+          git add content/log/record.yml site/anchors.lock
           git commit -q -m "Record: sync from chain ($(date -u +%Y-%m-%d))"
           git push -f origin record-sync
           {

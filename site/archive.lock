@@ -1,0 +1,8 @@
+# Archived rationales, frozen: sha256 of each body (frontmatter excluded, up to any '## Addendum').
+# validate.py fails if a locked body changes. Append only; never edit or remove a line.
+cardano-prime sha256:348b9c8ed652359246b7b59828e4548ad141feda296fc226560f6c1230e412e3
+constitution-v1 sha256:2575d31c7f7e23e48b031b5d56c3015ad06c53cf43edf74c877d77ceac8068fd
+constitution-v2-4 sha256:762a430be33cb20f55aa6aba8b80347ed34862862d1b108dc84f4a080be55571
+ncl-500m-increase sha256:dfb37583bead69cf92da1c93f79a4dcef5ef50fcd4cdeb6148de46698c040c94
+scalus-2026 sha256:a6de609715535e857c8f288a3bee80b1f87e87212182b77f9e1cbad657fcc1cf
+treasury-tax-tau sha256:ae53a52aa7bdaeea9c7e3eec509399dd32779b32904fadcada41b279a1576e87

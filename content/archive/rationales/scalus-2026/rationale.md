@@ -1,3 +1,11 @@
+---
+# Archive metadata. The rationale below is the author's, as written; it is not rendered on the
+# site. Its Record row (content/log/record.yml, id below) carries what the chain shows.
+archive:
+  record: scalus-2026
+  action: gov_action1xg69v73lfzkwyhhuz583x6geyc2ewn3r96sxuqj3wqvrrk0yfpksqqa63yc
+---
+
 # Scalus 2026 — Treasury Withdrawal (₳2,464,844) — Voting Rationale
 
 | Governance Voting Rationale |  |

@@ -27,16 +27,15 @@
     convert the derivation into decisions — a sort that decides how much analysis an action earns, a diagnostic
     that asks whether the field is honoring the participants it exists to serve, and the discipline that
     governs what each vote token is actually claiming.
-- slug: rationales
-  name: Rationales
-  kicker: The record
-  blurb: The votes themselves, with their full reasoning. Each one is permanently addressable and links
-    back to the instruments and foundations it invoked.  Because we are committed to evaluating this governance
-    experiment as a trajectory over time, this area will be updated to reflect what is learned, long after
-    the vote has passed.
-  lede: A vote without a published reason is an assertion of authority. Each rationale here states the
-    verdict, shows the working, and names which parts of the corpus it leaned on — so a disagreement can
-    be taken up at the place it actually starts.
+- slug: record
+  kind: record     # generated from content/log/record.yml, not from documents
+  provisional: true   # the wording below is a draft; remove this line once it is yours
+  name: Record
+  kicker: What was signed
+  blurb: Every act signed on chain with this DRep's credentials, newest first, with what the chain
+    shows and a note where there is one. Rows that had a rationale link to it in the repository.
+  lede: Every vote, registration and update signed with this DRep's credentials. What was signed is
+    read from the chain; notes and links are the DRep's own.
 - slug: notes
   name: Notes
   kicker: Working diagnostics

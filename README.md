@@ -16,7 +16,8 @@ permanent address that a rationale can cite.
 /foundations/      the derivation: ontology → primer → rights → consent
 /seam/             the single place where description becomes prescription, marked and held open
 /instruments/      intake and sort, the constitutional rights audit, the diagnostic, abstention spines
-/rationales/       the voting record (to become the Record of every on-chain act)
+/record/           every act signed on chain with this DRep's credentials, with notes and links
+                   (the old /rationales/ addresses lead here)
 /notes/            working diagnostics, evidence anchors, trajectory maps
 /index-of-work/    every page, by section
 /about/            how to cite, how the corpus re-versions, the terms on which it could be shown wrong
@@ -46,11 +47,13 @@ merge to `main`. No generated HTML is stored in the repository, and nobody build
 
 ```
 content/corpus/              the corpus, one markdown file per page, by section
-content/archive/rationales/  the rationales, as written, with their appendices
+content/archive/rationales/  the rationales, as written, with their appendices (kept here, not rendered)
+content/log/record.yml       the Record, filled from the chain by a weekly sync
 _build/                      build.py (generates the site), validate.py (checks it), content.py (reads content/)
 assets/                      the stylesheet and the one small script
-site/                        site.yml and sections.yml (site-wide settings), and urls.lock and
-                             anchors.lock (every address the site has published)
+site/                        site.yml and sections.yml (site-wide settings), redirects.yml (old
+                             addresses and where they lead), and urls.lock and anchors.lock
+                             (every address the site has published)
 docs/                        design records, including the restructure plan
 .github/                     the workflows that validate, review and publish
 ```

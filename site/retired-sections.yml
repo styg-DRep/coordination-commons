@@ -1,0 +1,13 @@
+# Sections that were published and have been retired, with their copy kept verbatim. Not rendered.
+# Their old addresses redirect (site/redirects.yml).
+# Retired in Phase 2b (5 December 2026): the rationales are archived and the Record replaced the section.
+- slug: rationales
+  name: Rationales
+  kicker: The record
+  blurb: The votes themselves, with their full reasoning. Each one is permanently addressable and links
+    back to the instruments and foundations it invoked.  Because we are committed to evaluating this governance
+    experiment as a trajectory over time, this area will be updated to reflect what is learned, long after
+    the vote has passed.
+  lede: A vote without a published reason is an assertion of authority. Each rationale here states the
+    verdict, shows the working, and names which parts of the corpus it leaned on — so a disagreement can
+    be taken up at the place it actually starts.

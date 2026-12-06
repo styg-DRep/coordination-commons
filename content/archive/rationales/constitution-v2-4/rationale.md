@@ -1,31 +1,37 @@
 ---
-# Site metadata: how this document is published. The prose above and below is the author's.
-site:
-  section: rationales
-  slug: constitution-v2-4
-  order: 30
-  title: Cardano Constitution v2.4
-  subtitle: 'Entered after the fact: a procedural objection, a Hippocratic-floor failure, and three coordinated
-    moves that re-ground the constitution on ownership'
-  kicker: Voting rationale · Update to Constitution · Retrospective
-  strip_meta_table: true
-  demote: true
-  vote:
-    verdict: 'NO'
-    gaid: gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p
-    ga_type: Update to Constitution
-    submitted: Epoch 601 (Dec 15, 2025)
-    expires: Epoch 608 (Jan 19, 2026)
-  card: Recorded late and on purpose. The vote that revealed YES/NO as the wrong instrument for the constitutional
-    problem that mattered most — and the ontological drift that prompted the corpus beneath this site.
-  edges_extra:
-  - rel: obliged_by
-    label: the trajectory commitment made in the v1.0 rationale
-    target: rationales/constitution-v1
-  - rel: diagnoses
-    label: the reification sequence named in the money ontology
-    target: foundations/money-ontology
-  seam_note: true
+# Archive metadata. The rationale below is the author's, as written; it is not rendered on the
+# site. Its Record row (content/log/record.yml, id below) carries what the chain shows.
+archive:
+  record: constitution-v2-4
+  action: gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p
+  # How this rationale was published on the site until Phase 2b (5 December 2026), kept
+  # verbatim. Historical: the Record row carries what the chain shows.
+  published:
+    section: rationales
+    slug: constitution-v2-4
+    order: 30
+    title: Cardano Constitution v2.4
+    subtitle: 'Entered after the fact: a procedural objection, a Hippocratic-floor failure, and three coordinated
+      moves that re-ground the constitution on ownership'
+    kicker: Voting rationale · Update to Constitution · Retrospective
+    strip_meta_table: true
+    demote: true
+    vote:
+      verdict: 'NO'
+      gaid: gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p
+      ga_type: Update to Constitution
+      submitted: Epoch 601 (Dec 15, 2025)
+      expires: Epoch 608 (Jan 19, 2026)
+    card: Recorded late and on purpose. The vote that revealed YES/NO as the wrong instrument for the constitutional
+      problem that mattered most — and the ontological drift that prompted the corpus beneath this site.
+    edges_extra:
+    - rel: obliged_by
+      label: the trajectory commitment made in the v1.0 rationale
+      target: rationales/constitution-v1
+    - rel: diagnoses
+      label: the reification sequence named in the money ontology
+      target: foundations/money-ontology
+    seam_note: true
 ---
 # Cardano Constitution v2.4 — Amendment Voting Rationale
 

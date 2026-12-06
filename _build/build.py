@@ -17,6 +17,7 @@ document's frontmatter under content/.
 """
 
 import html
+import json
 import os
 import re
 import shutil
@@ -24,9 +25,11 @@ import sys
 from pathlib import Path
 
 import markdown
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import content  # noqa: E402
+import record_sync  # noqa: E402  (load_record and sort_key; nothing here touches the network)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT   # document paths in MANIFEST are relative to the repository root
@@ -42,6 +45,7 @@ try:
     SITE = content.load_site()
     FUNNELS = content.load_sections()
     MANIFEST = content.load_manifest(FUNNELS)
+    REDIRECTS = content.load_redirects()
 except content.ContentError as e:
     sys.exit(f"error:   {e}")
 FUNNEL_BY_SLUG = {f["slug"]: f for f in FUNNELS}
@@ -364,13 +368,6 @@ def build_node(node, prev_node, next_node):
             meta[k] = v if isinstance(v, str) else ", ".join(v)
     meta_items = "".join(f"<li><b>{esc(k)}</b> {esc(v)}</li>" for k, v in meta.items() if v)
 
-    vote = node.get("vote")
-    if vote:
-        meta_items = (
-            f'<li><b>vote</b> {esc(vote["verdict"])}</li>'
-            f'<li><b>action</b> {esc(vote["ga_type"])}</li>'
-            f'<li><b>submitted</b> {esc(vote["submitted"])}</li>'
-        )
     meta_html = f'<ul class="metastrip">{meta_items}</ul>' if meta_items else ""
 
     # ---- rail
@@ -404,22 +401,6 @@ def build_node(node, prev_node, next_node):
     elif node.get("seam_note"):
         seam_html = SEAM_NOTE_HTML.format(seam=f"{r}seam/legibility/")
 
-    # ---- vote panel
-    vote_html = ""
-    if vote:
-        vc = {"YES": "v-yes", "NO": "v-no", "ABSTAIN": "v-abstain"}.get(vote["verdict"], "v-abstain")
-        vote_html = f"""<section class="panel" id="the-vote">
-  <h3>The vote</h3>
-  <p><span class="verdict {vc}">{esc(vote['verdict'])}</span> on this governance action.</p>
-  <ul class="lineage">
-    <li><span class="rel">GAID</span><span style="font-family:var(--mono);font-size:.82rem;word-break:break-all">{esc(vote['gaid'])}</span></li>
-    <li><span class="rel">Action type</span><span>{esc(vote['ga_type'])}</span></li>
-    <li><span class="rel">Submitted</span><span>{esc(vote['submitted'])}</span></li>
-    <li><span class="rel">Expires</span><span>{esc(vote['expires'])}</span></li>
-  </ul>
-</section>
-"""
-
     # ---- ends-at-seam push
     tail = ""
     if node.get("ends_at_seam"):
@@ -433,8 +414,7 @@ def build_node(node, prev_node, next_node):
         )
 
     url = f"{SITE['base'].rstrip('/')}/{node['path']}/"
-    cite_extra = f"GAID {esc(vote['gaid'])}." if vote else ""
-    cite = cite_block(title, url, depth, cite_extra)
+    cite = cite_block(title, url, depth)
 
     # ---- prev / next
     nav_parts = []
@@ -472,7 +452,6 @@ def build_node(node, prev_node, next_node):
   <div class="doc">
     {rail}
     <article class="body">
-      {vote_html}
       {seam_html}
       {body_html}
       {tail}
@@ -493,28 +472,16 @@ def build_node(node, prev_node, next_node):
 def build_funnel(funnel, nodes):
     depth = 1
     r = rel(depth)
-    if funnel["slug"] == "rationales":
-        rows = []
-        for n in nodes:
-            v = n["vote"]
-            vc = {"YES": "v-yes", "NO": "v-no", "ABSTAIN": "v-abstain"}.get(v["verdict"], "v-abstain")
-            rows.append(f"""<a class="ledger-row" href="{r}{n['path']}/">
-  <span class="verdict {vc}">{esc(v['verdict'])}</span><h3>{esc(n['title'])}</h3>
-  <span class="when">{esc(v['ga_type'])} · submitted {esc(v['submitted'])}</span>
-  <span class="gaid">{esc(v['gaid'])}</span>
-</a>""")
-        listing = f'<div class="ledger">{"".join(rows)}</div>'
-    else:
-        cards = []
-        for n in nodes:
-            t = n.get("title") or n["slug"].replace("-", " ").title()
-            cls = "card is-seam" if funnel.get("seam") else "card"
-            cards.append(f"""<a class="{cls}" href="{r}{n['path']}/">
+    cards = []
+    for n in nodes:
+        t = n.get("title") or n["slug"].replace("-", " ").title()
+        cls = "card is-seam" if funnel.get("seam") else "card"
+        cards.append(f"""<a class="{cls}" href="{r}{n['path']}/">
   <span class="kicker">{esc(n.get('index_kicker') or n.get('kicker',''))}</span>
   <h3>{esc(t)}</h3>
   <p>{n.get('card','')}</p>
 </a>""")
-        listing = f'<div class="cards">{"".join(cards)}</div>'
+    listing = f'<div class="cards">{"".join(cards)}</div>'
 
     body = f"""<div class="shell">
   <div class="page-head">
@@ -537,12 +504,172 @@ def build_funnel(funnel, nodes):
                 depth=depth, current=funnel["slug"], canonical=f"{funnel['slug']}/"))
 
 
+# --------------------------------------------------------------------------
+# The Record (content/log/record.yml) and redirects (site/redirects.yml)
+# --------------------------------------------------------------------------
+
+ACTION_TYPES = {
+    "TreasuryWithdrawals": "Treasury withdrawal", "InfoAction": "Info action",
+    "ParameterChange": "Parameter change", "NewConstitution": "New constitution",
+    "NewCommittee": "Committee update", "HardForkInitiation": "Hard fork", "NoConfidence": "No confidence",
+}
+OUTCOMES = {"enacted": "Enacted", "ratified": "Ratified", "expired": "Expired", "dropped": "Dropped",
+            "live": "Open for voting"}
+ACTS = {"survey": "Survey response", "ekklesia": "Ekklesia vote"}
+CREDENTIAL_ACTS = {"registration": "DRep registration", "update": "DRep metadata update",
+                   "deregistration": "DRep deregistration"}
+
+
+def record_act(row):
+    token = row.get("token")
+    if token:
+        vc = {"YES": "v-yes", "NO": "v-no", "ABSTAIN": "v-abstain"}.get(token, "v-abstain")
+        return f'<span class="verdict {vc}">{esc(token)}</span>'
+    act = row.get("act")
+    if not act:
+        # Say "no vote" only once the sync has read the chain for this action and found none.
+        if not row.get("checked"):
+            return '<span class="rec-novote">Not yet read from the chain</span>'
+        label = "No vote yet" if row.get("outcome") == "live" else "No vote cast"
+        return (f'<span class="rec-novote">{label}</span>'
+                f'<span class="rec-checked">per Koios, read {esc(row["checked"])}</span>')
+    if act in CREDENTIAL_ACTS:
+        return ""
+    return f'<span class="rec-kind">{esc(ACTS.get(act, act.capitalize()))}</span>'
+
+
+def archive_verdict(slug):
+    """What an archived rationale concludes, as its own metadata states it: archive.verdict, or the
+    verdict its page carried while it was published. Shown only on rows with no act."""
+    if not slug:
+        return None
+    path = ROOT / "content" / "archive" / "rationales" / slug / "rationale.md"
+    m = re.match(r"\A---\s*\n(.*?)\n---\s*\n", path.read_text(encoding="utf-8"), re.S) if path.exists() else None
+    block = (yaml.safe_load(m.group(1)) or {}).get("archive", {}) if m else {}
+    return block.get("verdict") or ((block.get("published") or {}).get("vote") or {}).get("verdict")
+
+
+def record_row(row, credentials):
+    rid = row["id"]
+    act = row.get("act")
+    title = row.get("title") or ("Untitled action" if row.get("action")
+                                 else CREDENTIAL_ACTS.get(act) or ACTS.get(act) or "Act")
+    meta = [ACTION_TYPES.get(row.get("action_type"), row.get("action_type"))]
+    if row.get("outcome"):
+        meta.append(f"action {OUTCOMES.get(row['outcome'], row['outcome']).lower()}")
+    if row.get("proposed"):
+        meta.append(f"proposed {row['proposed']}")
+    meta_html = " · ".join(esc(m) for m in meta if m)
+    tags = '<span class="rec-tag">Framework</span>' if row.get("framework") is True else ""
+
+    links = []
+    if row.get("rationale"):
+        url = f"{SITE['repo'].rstrip('/')}/blob/main/content/archive/rationales/{row['rationale']}/rationale.md"
+        links.append(f'<a href="{esc(url)}">Rationale, repository copy</a>')
+    anchor = row.get("anchor")
+    if anchor and re.match(r"^https?://", anchor):
+        links.append(f'<a href="{esc(anchor)}">As anchored on chain</a>')
+    elif anchor:
+        links.append(f'As anchored on chain <code>{esc(anchor)}</code>')
+    if row.get("tx"):
+        links.append(f'<a href="{esc(SITE["explorer"].rstrip("/"))}/transaction/{esc(row["tx"])}">Transaction</a>')
+    links.append(f'<a href="#{esc(rid)}" class="rec-self">#{esc(rid)}</a>')
+
+    when = f'<time datetime="{esc(row["date"])}">{esc(row["date"])}</time>' if row.get("date") else ""
+    cred = credentials.get(row.get("credential"))
+    note = f'<p class="rec-note">{esc(row["note"])}</p>' if row.get("note") else ""
+    concludes = archive_verdict(row.get("rationale")) if not row.get("act") else None
+    if concludes:
+        note = (f'<p class="rec-note">The rationale concludes <b>{esc(concludes)}</b>; no vote was cast '
+                f'on chain to anchor it.</p>') + note
+    gaid = f'<p class="gaid">{esc(row["action"])}</p>' if row.get("action") else ""
+    return f"""<li class="rec" id="{esc(rid)}">
+  <div class="rec-when">{when}{f'<span class="cred">{esc(cred)}</span>' if cred else ""}</div>
+  <div class="rec-act">{record_act(row)}</div>
+  <div class="rec-what">
+    <h3>{esc(title)}</h3>
+    {f'<p class="rec-meta">{meta_html}{tags}</p>' if meta_html or tags else ""}
+    {gaid}{note}
+    <p class="rec-links">{" · ".join(links)}</p>
+  </div>
+</li>"""
+
+
+def build_record(funnel):
+    depth = 1
+    r = rel(depth)
+    rows = record_sync.load_record()
+    rows.sort(key=record_sync.sort_key, reverse=True)
+    credentials = {c["id"]: c.get("label", "") for c in SITE.get("credentials", [])}
+    items = "\n".join(record_row(row, credentials) for row in rows)
+    body = f"""<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{r}">Space</a><span class="sep">›</span>{esc(funnel['kicker'])}</p>
+      <h1>{esc(funnel['name'])}</h1>
+      <p class="standfirst">{funnel['lede']}</p>
+      {'<p class="provisional">Draft wording, pending the author’s revision.</p>' if funnel.get('provisional') else ''}
+    </div>
+  </div>
+  <section class="panel rec-key">
+    <h3>Reading the Record</h3>
+    <p>{len(rows)} rows, newest first. Each row's address (<code>record/#row-id</code>) is permanent and
+    can be cited. The token, date and transaction are this DRep's act. The outcome is the
+    <em>action's</em> state on chain, whatever this DRep did: <b>enacted</b> or <b>ratified</b>;
+    <b>expired</b>, not ratified before its deadline (Info actions cannot be ratified or enacted, so
+    they always end this way, whatever their tally; <a href="https://cips.cardano.org/cip/CIP-1694">CIP-1694</a>);
+    <b>dropped</b>, removed from the ledger state without being enacted or expiring itself, for
+    example because an action it depended on expired
+    (<a href="https://github.com/IntersectMBO/cardano-db-sync/blob/master/doc/schema.md">db-sync schema</a>,
+    <code>gov_action_proposal.dropped_epoch</code>); or <b>open for voting</b>. Chain data is read from
+    <a href="https://koios.rest">Koios</a>, an index of the chain. <i>No vote cast</i> means Koios
+    returned no vote on that action from any of this DRep's credentials, in a read that completed
+    for all of them on the date shown; it is only as complete as that index. Where a rationale has
+    been archived, its repository copy is linked; the text as anchored on chain, linked beside it
+    where there is one, is the authoritative version.</p>
+  </section>
+  <ol class="record">
+{items}
+  </ol>
+</div>
+"""
+    write([funnel["slug"], "index.html"],
+          shell(title=funnel["name"], description=funnel["blurb"], body=body,
+                depth=depth, current=funnel["slug"], canonical=f"{funnel['slug']}/"))
+
+
+def build_redirects(built):
+    base = SITE["base"].rstrip("/")
+    for src, dst in REDIRECTS.items():
+        if src in built:
+            sys.exit(f"error:   {src} is both a page and a redirect in site/redirects.yml. Remove one.")
+        depth = src.count("/")
+        target = "../" * depth + dst
+        page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved — {esc(SITE['title'])}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{base}/{esc(dst)}">
+<meta http-equiv="refresh" content="0; url={esc(target)}">
+<script>location.replace({json.dumps(target)});</script>
+</head>
+<body>
+<p>This page has moved to <a href="{esc(target)}">{base}/{esc(dst)}</a>.</p>
+</body>
+</html>
+"""
+        write(src.strip("/").split("/") + ["index.html"], page)
+
+
+
 def converge_svg():
     """The five funnels drawn so the seam sits beneath and between them."""
     cols = [
         ("Foundations", "foundations/", 90),
         ("Instruments", "instruments/", 300),
-        ("Rationales", "rationales/", 510),
+        ("Record", "record/", 510),
         ("Notes", "notes/", 720),
     ]
     lines, labels = [], []
@@ -638,6 +765,10 @@ def build_index_of_work(rendered):
     groups = []
     for f in FUNNELS:
         items = []
+        if f.get("kind") == "record":
+            items.append(
+                f'<li><a href="{r}{f["slug"]}/"><span class="k">{esc(f["name"])}</span>'
+                f'<span class="t">The Record</span><span class="d">{f["blurb"]}</span></a></li>')
         for n in MANIFEST:
             if n["funnel"] != f["slug"]:
                 continue
@@ -813,6 +944,9 @@ def main():
 
     rendered = {}
     for f in FUNNELS:
+        if f.get("kind") == "record":
+            build_record(f)
+            continue
         nodes = [n for n in MANIFEST if n["funnel"] == f["slug"]]
         for i, n in enumerate(nodes):
             info = build_node(n, nodes[i - 1] if i else None,
@@ -824,9 +958,12 @@ def main():
     build_index_of_work(rendered)
     build_about()
     build_extras()
+    built = {f"{n['path']}/" for n in MANIFEST} | {f"{f['slug']}/" for f in FUNNELS} | {"index-of-work/", "about/"}
+    build_redirects(built)
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
-    print(f"Built {len(MANIFEST)} node pages, {len(FUNNELS)} funnels, 3 top-level pages into {OUT}.")
+    print(f"Built {len(MANIFEST)} node pages, {len(FUNNELS)} sections, 3 top-level pages and "
+          f"{len(REDIRECTS)} redirects into {OUT}.")
 
 
 if __name__ == "__main__":

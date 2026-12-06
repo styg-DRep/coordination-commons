@@ -118,13 +118,69 @@ def check_links(served):
                 errors.append(f'{where} links to "{t}", which the build does not produce.')
 
 
+def page_ids(path):
+    page = SITE_DIR / path / "index.html" if path != "/" else SITE_DIR / "index.html"
+    return set(re.findall(r'id="([^"]+)"', page.read_text(encoding="utf-8"))) if page.exists() else None
+
+
+def check_redirects(served):
+    redirects = build.REDIRECTS
+    for src, dst in redirects.items():
+        if src not in served:
+            errors.append(f'The redirect from "{src}" was not written by the build.')
+        path, _, frag = dst.partition("#")
+        path = path or "/"
+        if path in redirects:
+            errors.append(f'"{src}" redirects to "{dst}", which is itself a redirect. Point it at the final page.')
+            continue
+        ids = page_ids(path)
+        if ids is None:
+            errors.append(f'"{src}" redirects to "{dst}", but the build does not produce "{path}".')
+        elif frag and frag not in ids:
+            errors.append(f'"{src}" redirects to "{dst}", but "{path}" has no "#{frag}". If it is a Record '
+                          f'row, check its id in content/log/record.yml.')
+
+
 def check_anchors():
+    redirected = 0
     for entry in read_lock(ANCHORS_LOCK):
         path, _, anchor = entry.partition("#")
+        if path in build.REDIRECTS:
+            redirected += 1          # section links into a moved page land on its redirect target
+            continue
         page = SITE_DIR / path / "index.html" if path != "/" else SITE_DIR / "index.html"
         if not page.exists() or f'id="{anchor}"' not in page.read_text(encoding="utf-8"):
             warnings.append(f'Anchor "{path}#{anchor}" has disappeared. If a heading was renamed, add '
                             f'{{#{anchor}}} to it in the markdown so cited links keep working.')
+    return redirected
+
+
+ARCHIVE_LOCK = ROOT / "site" / "archive.lock"
+
+
+def archive_digest(path):
+    """sha256 of an archived rationale's body: everything after the frontmatter, up to the first
+    '## Addendum' heading. Corrections go under such a heading at the end and leave the digest alone."""
+    import hashlib
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    text = re.sub(r"\A---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
+    text = re.split(r"(?m)^#{1,6}\s+Addendum\b", text, maxsplit=1)[0]
+    return "sha256:" + hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
+
+
+def check_archive():
+    """Archived rationales are frozen: their bodies must match site/archive.lock."""
+    locked = dict(line.split(None, 1) for line in read_lock(ARCHIVE_LOCK))
+    archive = ROOT / "content" / "archive" / "rationales"
+    for d in sorted(p for p in archive.iterdir() if (p / "rationale.md").exists()):
+        digest = archive_digest(d / "rationale.md")
+        if d.name not in locked:
+            warnings.append(f'Archived rationale "{d.name}" is not in site/archive.lock. Once it is final, '
+                            f'add this line: {d.name} {digest}')
+        elif locked[d.name] != digest:
+            errors.append(f'Archived rationale "{d.name}" has changed since it was locked. An archived '
+                          f'rationale is kept as written; put a correction under an "## Addendum — <date>" '
+                          f'heading at the end instead of editing the text above it.')
 
 
 def check_record():
@@ -152,8 +208,10 @@ def main():
     served = served_paths()
     check_urls(served)
     check_links(served)
-    check_anchors()
+    check_redirects(served)
+    redirected = check_anchors()
     check_record()
+    check_archive()
     for w in sorted(set(warnings)):
         print("warning:", w)
     for e in sorted(set(errors)):
@@ -161,7 +219,10 @@ def main():
     if errors:
         print(f"\n{len(set(errors))} error(s). Nothing should be published until these are fixed.")
         sys.exit(1)
-    print(f"OK — {len(served)} pages served, every locked URL present, no broken internal links, Record consistent.")
+    moved = f" ({len(build.REDIRECTS)} by redirect; {redirected} locked anchors land on a redirect target)" \
+        if build.REDIRECTS else ""
+    print(f"OK — {len(served)} pages served{moved}, every locked URL present, no broken internal links, "
+          f"Record consistent.")
 
 
 if __name__ == "__main__":

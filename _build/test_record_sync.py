@@ -8,7 +8,8 @@ The rules it holds the sync to:
   - new chain acts are added; a second run with nothing new changes nothing;
   - maintainer fields (framework, note, rationale, postures, moments) and hand-added rows survive;
   - a row with an action but no tx is claimed by the vote on that action, keeping its id;
-  - a row the chain has nothing for stays empty (nothing is inferred);
+  - a row the chain has no vote for keeps act, tx, date and token empty (nothing is inferred), and
+    gets only what the chain says about the action;
   - an outcome that changes on chain is refreshed; an expiry reads as expired, not dropped;
   - votes on several actions in one transaction are each their own row (the PR #11 failure);
   - a Koios response of an unexpected shape stops the sync before anything is written;
@@ -53,7 +54,8 @@ def fake_get(path, params):
         return []
     if path == "proposal_list":
         pid = params["proposal_id"][3:]
-        out = {"proposal_type": "TreasuryWithdrawals", "meta_json": {"body": {"title": f"Title of {pid}"}}}
+        out = {"proposal_type": "TreasuryWithdrawals", "meta_json": {"body": {"title": f"Title of {pid}"}},
+               "block_time": 1735000000}
         if pid == "ga_constitution":
             out.update(proposal_type="NewConstitution", enacted_epoch=550)
         if pid == "ga_withdrawal" and STATE["expired"]:
@@ -67,7 +69,9 @@ def fake_get(path, params):
 
 
 def sync():
-    rows, added, changed = rs.merge(rs.load_record(), rs.chain_rows([OLD, NEW]))
+    fresh, cache = rs.chain_rows([OLD, NEW])
+    rows, added, changed = rs.merge(rs.load_record(), fresh)
+    changed += rs.refresh_unvoted(rows, cache)
     rs.write_record(rows)
     return added, changed
 
@@ -97,6 +101,10 @@ def main():
         assert len(rows_by("action", "ga_constitution")) == 1
         absent = rows_by("id", "never-voted")[0]
         assert absent["act"] is None and absent["tx"] is None and absent.get("token") is None
+        assert absent.get("date") is None                      # no act, so no act date
+        assert absent["title"] == "Title of ga_absent" and absent["proposed"] == "2024-12-24"
+        assert absent["checked"] == rs.TODAY()                # read, and no act found
+        assert "checked" not in rows_by("id", "constitution-v1")[0]
         assert rows_by("id", "survey-dev")[0]["note"] == "by hand"
         assert rows_by("action", "ga_withdrawal")[0]["outcome"] == "live"
         assert rows_by("action", "ga_withdrawal")[0]["anchor"] is None   # chain shows no anchor
