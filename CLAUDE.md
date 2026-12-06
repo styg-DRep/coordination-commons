@@ -51,6 +51,7 @@ python3 _build/build.py          # writes _site/ (never commit it)
 python3 _build/validate.py       # must print OK before a PR is opened
 python3 _build/test_record_sync.py   # when touching the Record sync
 python3 _build/test_trajectory.py    # when touching the log's rules
+python3 _build/test_sweep.py         # when touching the sweep (_build/sweep.py)
 python3 _build/check_draft_authorship.py origin/main   # before pushing log changes
 ```
 
@@ -90,3 +91,8 @@ python3 _build/check_draft_authorship.py origin/main   # before pushing log chan
 Read this file and `MAINTAINING.md`, do the work on a new branch, run the commands above, and open
 a pull request whose description says what changed and what was left for the maintainer to decide.
 If a request would break an invariant, say so in the reply instead of doing it.
+
+Three requests are verbs with a fixed recipe in `.claude/skills/commons-maintainer/SKILL.md`:
+`archive <GAID>`, `note <row or GAID> — <text>` and `sweep`. Follow the recipe; do not improvise
+around it. What the sweep reports as due is decided by `_build/sweep.py`, never at sweep time:
+report its output as it is.
