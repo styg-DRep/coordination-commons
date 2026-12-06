@@ -8,12 +8,12 @@ routes_to:
   - { kind: proposal, name: "Reference-rate convention", destination: undecided }
   - { kind: process, name: "Administration fee on contract value", destination: "raise with administrator" }
 next_sensor: "the next administered withdrawal"
-instances:                  # append-only: CI fails if an existing item is removed or edited
-  - { date: 2026-10-08, source: 2026-10-08-openzeppelin-stack, entry: T-3, note: "fee computed on the buffered ada base" }
-  - { date: 2026-11-22, source: 2026-11-22-cardano-global-events-2027, entry: "§2.6", note: "priced at US$0.20; market ≈ 0.15" }
-  - { date: 2026-12-01, source: 2026-12-01-mithril-q1-2027, entry: T-7, note: "second November instance at US$0.20" }
-  - { date: 2026-12-02, source: 2026-12-02-republic-integration, entry: T-2, note: "mirror case at US$0.10; over-withdrawal" }
-  - { date: 2026-12-02, source: 2026-12-02-republic-integration, entry: T-3, note: "second instance of the buffered-base fee" }
+instances:                  # append-only once reviewed; source is a key in sources.yml; the date comes from its Record row
+  - { source: OZ, entry: T-3, note: "fee computed on the buffered ada base" }
+  - { source: GE, entry: "§2.6", note: "priced at US$0.20; market ≈ 0.15" }
+  - { source: MITH, entry: T-7, note: "second November instance at US$0.20" }
+  - { source: REP, entry: T-2, note: "mirror case at US$0.10; over-withdrawal" }
+  - { source: REP, entry: T-3, note: "second instance of the buffered-base fee" }
   # A mistaken instance is never deleted; it is marked:
   # - { …, retracted: true, retracted_reason: "…" }
 reading_history:

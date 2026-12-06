@@ -183,6 +183,14 @@ def check_archive():
                           f'heading at the end instead of editing the text above it.')
 
 
+def check_log(base):
+    """The trajectory log's rules (_build/trajectory.py), compared with the base branch when given."""
+    import trajectory
+    errs, warns = trajectory.problems(ROOT, base)
+    errors.extend(errs)
+    warnings.extend(warns)
+
+
 def check_record():
     """The Record's own consistency: ids, duplicates, and rationale links that match their action."""
     import record_sync
@@ -212,6 +220,11 @@ def main():
     redirected = check_anchors()
     check_record()
     check_archive()
+    base = Path(sys.argv[sys.argv.index("--base") + 1]).resolve() if "--base" in sys.argv else None
+    check_log(base)
+    if base is None:
+        print("note:    no --base given, so the log's append-only and deferral rules were not compared "
+              "with the base branch.")
     for w in sorted(set(warnings)):
         print("warning:", w)
     for e in sorted(set(errors)):
@@ -222,7 +235,7 @@ def main():
     moved = f" ({len(build.REDIRECTS)} by redirect; {redirected} locked anchors land on a redirect target)" \
         if build.REDIRECTS else ""
     print(f"OK — {len(served)} pages served{moved}, every locked URL present, no broken internal links, "
-          f"Record consistent.")
+          f"Record consistent, log consistent.")
 
 
 if __name__ == "__main__":
