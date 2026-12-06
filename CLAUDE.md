@@ -19,6 +19,11 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   `_build/record_sync.py`, run weekly by `.github/workflows/record-sync.yml`; the maintainer
   fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's. Do not type
   chain fields by hand, and never change or reuse a row `id`.
+- `content/log/` — the trajectory log: `postures/`, `threads/`, `reflexive.md`, `calibration/`,
+  `pipeline.yml`, `entities.yml`, and `sources.yml` (source keys mapped to Record rows). Its rules
+  are in `_build/trajectory.py`. An entry with `draft: true` is not yet the maintainer's; leave
+  removing that line to the maintainer. Outcomes and instance dates come from the Record; do not
+  type them.
 - `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order. The
   `record` section (`kind: record`) is generated from the Record, not from documents.
 - `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
@@ -40,6 +45,7 @@ pip install -r _build/requirements.txt
 python3 _build/build.py          # writes _site/ (never commit it)
 python3 _build/validate.py       # must print OK before a PR is opened
 python3 _build/test_record_sync.py   # when touching the Record sync
+python3 _build/test_trajectory.py    # when touching the log's rules
 ```
 
 ## Invariants
