@@ -1,0 +1,19 @@
+{#- The "Reading the Record" panel. Draft wording (the record section is marked provisional in
+    site/sections.yml). Claims about the chain link a primary source (CLAUDE.md, invariant 11). -#}
+<section class="panel rec-key">
+    <h3>Reading the Record</h3>
+    <p>{{ rows|length }} rows, newest first. Each row's address (<code>record/#row-id</code>) is permanent and
+    can be cited. The token, date and transaction are this DRep's act. The outcome is the
+    <em>action's</em> state on chain, whatever this DRep did: <b>enacted</b> or <b>ratified</b>;
+    <b>expired</b>, not ratified before its deadline (Info actions cannot be ratified or enacted, so
+    they always end this way, whatever their tally; <a href="https://cips.cardano.org/cip/CIP-1694">CIP-1694</a>);
+    <b>dropped</b>, removed from the ledger state without being enacted or expiring itself, for
+    example because an action it depended on expired
+    (<a href="https://github.com/IntersectMBO/cardano-db-sync/blob/master/doc/schema.md">db-sync schema</a>,
+    <code>gov_action_proposal.dropped_epoch</code>); or <b>open for voting</b>. Chain data is read from
+    <a href="https://koios.rest">Koios</a>, an index of the chain. <i>No vote cast</i> means Koios
+    returned no vote on that action from any of this DRep's credentials, in a read that completed
+    for all of them on the date shown; it is only as complete as that index. Where a rationale has
+    been archived, its repository copy is linked; the text as anchored on chain, linked beside it
+    where there is one, is the authoritative version.</p>
+  </section>

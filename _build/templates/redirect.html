@@ -1,0 +1,15 @@
+{#- The page left at an old address (site/redirects.yml). `target` is relative, `dst` the new path. -#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved — {{ site.title|esc }}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ base }}/{{ dst|esc }}">
+<meta http-equiv="refresh" content="0; url={{ target|esc }}">
+<script>location.replace({{ target_json }});</script>
+</head>
+<body>
+<p>This page has moved to <a href="{{ target|esc }}">{{ base }}/{{ dst|esc }}</a>.</p>
+</body>
+</html>

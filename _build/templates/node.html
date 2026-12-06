@@ -1,0 +1,25 @@
+{#- A corpus page. Built by pages.build_node: title, subtitle, meta (pairs), section, node,
+    toc, body_html (the rendered markdown), seam_html, tail, edges, url, prev, next. -#}
+{% extends "base.html" %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span><a href="{{ r }}{{ section.slug }}/">{{ section.name|esc }}</a>{% if node.get('kicker') %}<span class="sep">›</span>{{ node.kicker|esc }}{% endif %}</p>
+      <h1>{{ title|esc }}</h1>
+      {% if subtitle %}<p class="standfirst">{{ subtitle|esc }}</p>{% endif %}
+      {% if meta %}<ul class="metastrip">{% for k, v in meta %}<li><b>{{ k|esc }}</b> {{ v|esc }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+  <div class="doc">
+    {% include "rail.html" %}
+    <article class="body">
+      {{ seam_html }}
+      {{ body_html }}
+      {{ tail }}
+      {% include "lineage.html" %}
+      {% with node_title = title %}{% include "copy/cite.html" %}{% endwith %}
+
+      {% include "updown.html" %}
+    </article>
+  </div>
+</div>{% endblock %}

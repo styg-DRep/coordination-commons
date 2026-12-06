@@ -49,8 +49,10 @@ merge to `main`. No generated HTML is stored in the repository, and nobody build
 content/corpus/              the corpus, one markdown file per page, by section
 content/archive/rationales/  the rationales, as written, with their appendices (kept here, not rendered)
 content/log/record.yml       the Record, filled from the chain by a weekly sync
-_build/                      build.py (generates the site), validate.py (checks it), content.py (reads content/)
+_build/                      build.py (generates the site), validate.py (checks it), content.py (reads content/);
+                             commons/ (the generator) and templates/ (page structure)
 assets/                      the stylesheet and the one small script
+site/copy/                   the site's own prose: home, About, footer, notes and panels
 site/                        site.yml and sections.yml (site-wide settings), redirects.yml (old
                              addresses and where they lead), and urls.lock and anchors.lock
                              (every address the site has published)

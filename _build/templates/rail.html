@@ -1,0 +1,10 @@
+{#- The side rail: the page's contents when it has more than two headings, and the way back
+    to its section. -#}
+{% if toc|length > 2 %}<aside class="rail">
+  <h2>On this page</h2>
+  <nav aria-label="On this page"><ol>{% for lvl, hid, label in toc %}<li{% if lvl == 3 %} class="lvl3"{% endif %}><a href="#{{ hid }}">{{ label|esc }}</a></li>{% endfor %}</ol></nav>
+  <h2>In {{ section.name|esc }}</h2>
+  <nav><ol><li><a href="{{ r }}{{ section.slug }}/">← All {{ section.name.lower()|esc }}</a></li></ol></nav>
+</aside>
+{% else %}<aside class="rail"><h2>In {{ section.name|esc }}</h2><nav><ol><li><a href="{{ r }}{{ section.slug }}/">← All {{ section.name.lower()|esc }}</a></li></ol></nav></aside>
+{% endif %}

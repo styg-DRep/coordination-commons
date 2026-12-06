@@ -24,6 +24,17 @@ You never need to run Python or touch HTML.
 
 ## Everyday edits
 
+**Edit the home page, About, the footer or other site text.** Each is a file in `site/copy/`:
+`home.html`, `about.html`, `footer.html`, `404.html`, `cite.html` (the citation block),
+`seam-note.html`, `ends-at-seam.html`, `section-note.html` (under the cards on a section page) and
+`record-key.html` (the Record's reading panel). Edit the text as HTML. Leave `{{ … }}` and `{% … %}`
+as they are: they fill in links, names and lists. `{# … #}` is a comment and is not published. A
+page's title and search description are the `{% set title = … %}` and `{% set description = … %}`
+lines at the top. If an edit breaks the template, Validate fails and names the file and line.
+
+Page structure (the shell, the masthead, the page layouts) is in `_build/templates/`; change it there
+only when the layout itself should change.
+
 **Correct or revise a page.** Edit its file in `content/corpus/<section>/<slug>.md`. The path
 matches the page's URL: `foundations/rights/` is `content/corpus/foundations/rights.md`.
 

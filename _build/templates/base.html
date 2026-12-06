@@ -1,0 +1,32 @@
+{#- The shell every page shares. A page template extends this and sets `title`, `description`
+    and the `body` block; build code passes r (the link prefix to the site root), current and
+    canonical. -#}
+{%- set full_title = title if title == site.title else title ~ " · " ~ site.title -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ full_title|esc }}</title>
+<meta name="description" content="{{ description|esc }}">
+<meta name="author" content="{{ site.author|esc }}">
+<meta property="og:title" content="{{ title|esc }}">
+<meta property="og:description" content="{{ description|esc }}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{{ site.title|esc }}">{% if canonical is not none %}
+<link rel="canonical" href="{{ site.base.rstrip('/')|esc }}/{{ canonical }}">{% endif %}
+<link rel="stylesheet" href="{{ r }}assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% include "masthead.html" %}
+
+<main id="main">
+{% block body %}{% endblock %}
+
+</main>
+{% include "copy/footer.html" %}
+
+<script src="{{ r }}assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{#- The Record page. `rows` are prepared by pages.build_record; see record-row.html. -#}
+{% extends "base.html" %}
+{%- set title = section.name %}{% set description = section.blurb %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span>{{ section.kicker|esc }}</p>
+      <h1>{{ section.name|esc }}</h1>
+      <p class="standfirst">{{ section.lede }}</p>
+      {% if section.get('provisional') %}<p class="provisional">Draft wording, pending the author’s revision.</p>{% endif %}
+    </div>
+  </div>
+  {% include "copy/record-key.html" %}
+  <ol class="record">
+{% for row in rows %}{% include "record-row.html" %}{% if not loop.last %}
+{% endif %}{% endfor %}
+  </ol>
+</div>{% endblock %}
