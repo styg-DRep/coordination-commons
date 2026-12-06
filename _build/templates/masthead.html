@@ -1,0 +1,8 @@
+{#- The top bar: the wordmark, then one link per section in site/sections.yml, then All work
+    and About. -#}
+<header class="masthead">
+  <div class="shell">
+    <a class="wordmark" href="{{ r }}">The Coordination Commons <span>· a DRep reference</span></a>
+    <nav aria-label="Primary">{% for f in sections %}<a href="{{ r }}{{ f.slug }}/"{% if f.get('seam') %} class="is-seam"{% endif %}{% if current == f.slug %} aria-current="page"{% endif %}>{{ f.name|esc }}</a>{% endfor %}<a href="{{ r }}index-of-work/"{% if current == "index" %} aria-current="page"{% endif %}>All work</a><a href="{{ r }}about/"{% if current == "about" %} aria-current="page"{% endif %}>About</a></nav>
+  </div>
+</header>

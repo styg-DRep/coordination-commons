@@ -1,0 +1,13 @@
+{#- The page served for any address the site does not have. Links are absolute here
+    (`r` is the full site address), because this page is served at any depth. -#}
+{% extends "base.html" %}
+{%- set title = "Not found" %}{% set description = "No page at this address." %}
+{%- block body %}<div class="shell">
+  <div class="page-head"><div class="headwrap">
+    <p class="eyebrow">404</p>
+    <h1>No page at this address</h1>
+    <p class="standfirst">Pages here are meant to be permanent, so this is more likely my mistake than
+    yours. The full index of work will have what you were pointed at.</p>
+    <p><a href="{{ r }}index-of-work/">Index of all work</a> &nbsp;·&nbsp; <a href="{{ r }}">Return to the space</a></p>
+  </div></div>
+</div>{% endblock %}

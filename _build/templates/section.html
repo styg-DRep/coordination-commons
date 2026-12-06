@@ -1,0 +1,18 @@
+{#- A section page: its lede and a card per document. -#}
+{% extends "base.html" %}
+{%- set title = section.name %}{% set description = section.blurb %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span>{{ section.kicker|esc }}</p>
+      <h1>{{ section.name|esc }}</h1>
+      <p class="standfirst">{{ section.lede }}</p>
+    </div>
+  </div>
+  <div class="cards">{% for n in nodes %}<a class="card{% if section.get('seam') %} is-seam{% endif %}" href="{{ r }}{{ n.path }}/">
+  <span class="kicker">{{ (n.get('index_kicker') or n.get('kicker', ''))|esc }}</span>
+  <h3>{{ n.title|esc }}</h3>
+  <p>{{ n.get('card', '') }}</p>
+</a>{% endfor %}</div>
+  {% include "copy/section-note.html" %}
+</div>{% endblock %}

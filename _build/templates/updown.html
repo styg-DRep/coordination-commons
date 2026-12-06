@@ -1,0 +1,2 @@
+{#- Previous and next within the section. -#}
+{% if prev or next %}<div class="updown{% if prev and next %} pair{% endif %}">{% if prev %}<a class="prev" href="{{ r }}{{ prev.path }}/"><span class="lbl">Previous in {{ section.name|esc }}</span><span class="ttl">{{ prev.title|esc }}</span></a>{% endif %}{% if next %}<a class="next" href="{{ r }}{{ next.path }}/"><span class="lbl">Next in {{ section.name|esc }}</span><span class="ttl">{{ next.title|esc }}</span></a>{% endif %}</div>{% endif %}

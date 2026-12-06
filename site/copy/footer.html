@@ -1,0 +1,25 @@
+{#- The footer on every page. Prose: the maintainer's. `r` is the link prefix to the site root;
+    `site` is site/site.yml; `sections` is site/sections.yml. -#}
+<footer class="site-foot">
+  <div class="shell">
+    <div class="cols">
+      <div>
+        <h4>The space</h4>
+        <p>The public reference behind the voting rationales of <strong>{{ site.author|esc }}</strong>,
+        a Cardano DRep. Everything asserted in a vote of mine is derived somewhere on these pages, and
+        every page is permanently addressable so a disagreement can attach to where it actually starts.</p>
+      </div>
+      <div><h4>Funnels</h4><ul>{% for f in sections %}<li><a href="{{ r }}{{ f.slug }}/">{{ f.name|esc }}</a></li>{% endfor %}</ul></div>
+      <div><h4>Elsewhere</h4><ul>
+        <li><a href="{{ r }}index-of-work/">Index of all work</a></li>
+        <li><a href="{{ r }}about/">About &amp; how to cite</a></li>
+        <li><a href="https://x.com/{{ site.handle|esc }}" rel="me noopener">@{{ site.handle|esc }}</a></li>
+        <li><a href="https://gov.tools" rel="noopener">GovTool</a></li>
+      </ul></div>
+    </div>
+    <p class="fine">These pages re-version. Where a page and the corpus beneath it disagree, the corpus
+    governs and the page is out of date. Rights here are argued to be discovered rather than decreed —
+    which means the argument is open to being shown wrong, and the four falsification conditions are
+    published on <a href="{{ r }}foundations/what-cardano-is/#9-what-would-change-my-mind">the stance page</a>.</p>
+  </div>
+</footer>

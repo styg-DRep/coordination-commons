@@ -31,6 +31,39 @@ jobs:
       - name: Validate
         run: python _build/validate.py --site _site
 
+      - name: Compare with base
+        # Builds the base branch too and reports every difference in the built site, so a
+        # reviewer can see what a change does to the published pages without trusting a summary.
+        # Reports only; differences are expected in most pull requests.
+        run: |
+          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
+          git worktree add -q /tmp/base-src FETCH_HEAD
+          if python /tmp/base-src/_build/build.py --out /tmp/base-site > /dev/null 2> /tmp/base-err.txt; then
+            diff -ru /tmp/base-site _site > site-diff.txt || true
+            files=$(diff -rq /tmp/base-site _site | wc -l)
+            {
+              echo "## Built site compared with \`$GITHUB_BASE_REF\`"
+              echo
+              if [ "$files" -eq 0 ]; then
+                echo "**Byte-identical:** every file in the built site matches the base branch."
+              else
+                echo "**$files file(s) differ.** The full diff is the \`site-diff\` artifact. First 200 lines:"
+                echo; echo '```diff'; head -n 200 site-diff.txt; echo '```'
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The base branch did not build here, so there is no comparison:" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"; cat /tmp/base-err.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+            : > site-diff.txt
+          fi
+
+      - name: Upload the comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-diff
+          path: site-diff.txt
+          retention-days: 14
+
       - name: Upload preview
         uses: actions/upload-artifact@v4
         with:
