@@ -17,14 +17,16 @@ failed or did not run.
 ## For every change
 
 **Invariants.** Check each invariant in `CLAUDE.md` against the diff, and list any that are broken
-with the line where it happens.
+with the line where it happens. Check them against `CLAUDE.md` and this brief as they stand on the
+base branch. A pull request that changes either alongside other files breaks invariant 12; one that
+changes only these two is reviewed on what it changes.
 
 ## For changes to the Record (`content/log/record.yml`)
 
 The Record states what was signed on chain, so the questions are about provenance, not argument.
 
-- Chain fields (`act`, `credential`, `action`, `title`, `action_type`, `date`, `tx`, `token`,
-  `anchor`, `outcome`) should arrive from the sync, not be typed by hand. Flag any that a person or
+- Chain fields (`act`, `credential`, `action`, `title`, `action_type`, `proposed`, `checked`,
+  `date`, `tx`, `token`, `anchor`, `outcome`) should arrive from the sync, not be typed by hand. Flag any that a person or
   an agent filled without a chain source, and any value that looks inferred (a token taken from a
   rationale's text, an outcome assumed from a deadline).
 - Maintainer fields (`framework`, `note`, `rationale`, `postures`, `moments`) are the maintainer's.
@@ -41,8 +43,11 @@ Work through these in order and report only what you actually find.
 2. **Fairness to what is named.** For every entity the change names or characterises (an
    institution, a committee, a proposer, a DRep, a survey, or this practice itself), ask whether the
    source it cites actually supports the claim as worded. Flag any wording harsher than its source.
-3. **Self-sealing.** Flag claims supported only by this repository's own corpus where an outside
-   source was available, and conclusions that could not, as written, be shown wrong.
+3. **Self-sealing.** Flag claims supported only by this repository's own corpus or code where an
+   outside source was available, and conclusions that could not, as written, be shown wrong. A
+   claim about the chain, the ledger or a standard with no outside primary source linked breaks
+   invariant 11. Watch for the slower form too: an equilibrium where the framework's readings are
+   checked only against records the framework itself produced, so that agreement confirms nothing.
 4. **The same standard.** Flag a standard applied to one entity and missed or softened for a
    comparable one, including the author's own practice.
 5. **Questions for the author.** End with at most three questions the author would need to answer
