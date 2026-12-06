@@ -22,7 +22,12 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
 - `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order. The
   `record` section (`kind: record`) is generated from the Record, not from documents.
 - `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
-- `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`.
+- `site/copy/` — the site's own prose outside the corpus: home, About, footer, notes and panels.
+  It is the maintainer's prose (invariant 7). Draft wording placed there for review is marked
+  as a draft on the page it appears on.
+- `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`,
+  using `_build/commons/` (the generator) and `_build/templates/` (page structure, Jinja; values
+  are escaped with the `esc` filter, and undefined variables are errors).
 - `_build/validate.py` — checks a built site against the locks.
 - `site/urls.lock`, `site/anchors.lock` — every published path and section anchor.
 - `assets/` — the stylesheet and script.
