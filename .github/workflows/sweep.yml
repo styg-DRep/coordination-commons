@@ -1,0 +1,72 @@
+name: Sweep
+
+# What is due, once a week: review dates, the Record, the archive, drafts, evidence, calibration.
+# The list is worked out by _build/sweep.py from the files on main, with no agent involved, and
+# kept in one tracking issue (label: sweep). The issue's body is replaced each week; a comment is
+# added only when what is due has changed, so a notification means something moved.
+#
+# Runs on Mondays after the Record sync, and on demand (Actions → Sweep → Run workflow).
+# `@claude sweep` in any issue runs the same script and replies there.
+
+on:
+  schedule:
+    - cron: "41 7 * * 1"     # Mondays, 07:41 UTC (the Record sync runs at 06:17)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependency
+        run: pip install -r _build/requirements.txt
+
+      - name: Check the sweep's rules
+        run: python _build/test_sweep.py
+
+      - name: Work out what is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python _build/sweep.py > sweep.md
+          pr=$(gh pr list --head record-sync --state open --json url -q '.[0].url')
+          if [ -n "$pr" ]; then
+            printf '\n### Waiting for you\n\n- The Record sync has a pull request open: %s\n' "$pr" >> sweep.md
+          fi
+          printf '\n---\n*Updated by the Sweep workflow. The rules are in `_build/sweep.py`; edit them there, not here.*\n' >> sweep.md
+          cat sweep.md
+
+      - name: Update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create sweep --color BFD4F2 --description "The weekly sweep: what is due" 2>/dev/null || true
+          num=$(gh issue list --label sweep --state open --json number -q '.[0].number')
+          if [ -z "$num" ]; then
+            gh issue create --title "Sweep: what is due" --label sweep --body-file sweep.md
+            exit 0
+          fi
+          gh issue view "$num" --json body -q .body > before.md
+          # Compare without the first line (the date) and without day counts, which move every week.
+          norm() { tail -n +2 "$1" | sed -E 's/\r$//; s/[0-9]+ days/N days/g' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
+          if [ "$(norm before.md)" = "$(norm sweep.md)" ]; then
+            gh issue edit "$num" --body-file sweep.md
+            echo "Nothing due has changed."
+          else
+            gh issue edit "$num" --body-file sweep.md
+            gh issue comment "$num" --body "What is due changed this week; the list above is current. ($(date -u +%Y-%m-%d))"
+          fi
