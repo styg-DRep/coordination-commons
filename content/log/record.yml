@@ -23,6 +23,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-11-26'
 - id: vote-b49be8653b-vsveqr
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -39,6 +40,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-11-27'
 - id: vote-8bd30259d9-7exfux
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -55,6 +57,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-11-16'
 - id: vote-55e25cd6db-0uj9yz
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -71,6 +74,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-11-16'
 - id: vote-54571e8287-z0wzfc
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -87,6 +91,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-10-21'
 - id: vote-6dc0045ddd-hysy4u
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -103,6 +108,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-10-28'
 - id: vote-69c0c0e5bf-z0wzfc
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -119,6 +125,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-10-21'
 - id: vote-efdb2cad9e-jnuq3n
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -135,6 +142,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-10-18'
 - id: vote-4f967afaac-dlv55z
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -151,6 +159,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-10-15'
 - id: vote-d00c104987-lkl2l8
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -167,6 +176,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-09-08'
 - id: vote-e77b8b992a-6g5mt9
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -183,6 +193,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-09-17'
 - id: vote-06f49296b0-zqd7s2
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -199,6 +210,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-09-11'
 - id: vote-06f49296b0-l5raht
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -215,6 +227,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-08-17'
 - id: vote-06f49296b0-67pvcp
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -231,6 +244,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-08-14'
 - id: vote-a6d2bd2f71-tqntpk
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -247,6 +261,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-07-30'
 - id: vote-a6d2bd2f71-fsggt5
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -263,6 +278,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-07-31'
 - id: scalus-2026
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -279,6 +295,7 @@
   rationale: scalus-2026
   postures: []
   moments: []
+  proposed: '2026-06-29'
 - id: ncl-500m-increase
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -295,6 +312,7 @@
   rationale: ncl-500m-increase
   postures: []
   moments: []
+  proposed: '2026-07-02'
 - id: cardano-prime
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -311,6 +329,7 @@
   rationale: cardano-prime
   postures: []
   moments: []
+  proposed: '2026-07-09'
 - id: vote-d572fd54b9-4yjd6j
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -327,6 +346,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-06-24'
 - id: vote-5226da357f-4yjd6j
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -343,6 +363,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-06-24'
 - id: vote-2f41423574-457vgq
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -359,6 +380,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-06-26'
 - id: vote-53783561c9-kz5nwj
   act: vote
   credential: drep1y239dn6nzlrlua9ku2d0jr4j3l6f344shcmjljtpt9mu6ps4u76rw
@@ -375,6 +397,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2026-06-18'
 - id: reg-f3a560a790
   act: registration
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -407,6 +430,24 @@
   rationale: null
   postures: []
   moments: []
+- id: constitution-v2-4
+  act: null
+  credential: null
+  action: gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p
+  title: CARDANO BLOCKCHAIN ECOSYSTEM CONSTITUTION v2.4
+  action_type: NewConstitution
+  date: null
+  tx: null
+  token: null
+  anchor: null
+  outcome: enacted
+  framework: true
+  note: null
+  rationale: constitution-v2-4
+  postures: []
+  moments: []
+  proposed: '2025-12-18'
+  checked: '2026-12-06'
 - id: vote-5332c9cd45-hmr9wx
   act: vote
   credential: drep1y239dn6nzlrlua9ku2d0jr4j3l6f344shcmjljtpt9mu6ps4u76rw
@@ -423,6 +464,7 @@
   rationale: null
   postures: []
   moments: []
+  proposed: '2025-02-28'
 - id: treasury-tax-tau
   act: vote
   credential: drep1y239dn6nzlrlua9ku2d0jr4j3l6f344shcmjljtpt9mu6ps4u76rw
@@ -439,6 +481,7 @@
   rationale: treasury-tax-tau
   postures: []
   moments: []
+  proposed: '2025-02-13'
 - id: constitution-v1
   act: vote
   credential: drep1y239dn6nzlrlua9ku2d0jr4j3l6f344shcmjljtpt9mu6ps4u76rw
@@ -455,6 +498,7 @@
   rationale: constitution-v1
   postures: []
   moments: []
+  proposed: '2025-01-30'
 - id: upd-797c029be7
   act: update
   credential: drep1y239dn6nzlrlua9ku2d0jr4j3l6f344shcmjljtpt9mu6ps4u76rw
@@ -485,21 +529,5 @@
   framework: null
   note: null
   rationale: null
-  postures: []
-  moments: []
-- id: constitution-v2-4
-  act: null
-  credential: null
-  action: gov_action1jxne7hynfd7frcczwumd2eggps4kvy0msjztz9t0mutpy870ksgqqp6vp3p
-  title: null
-  action_type: null
-  date: null
-  tx: null
-  token: null
-  anchor: null
-  outcome: null
-  framework: true
-  note: null
-  rationale: constitution-v2-4
   postures: []
   moments: []
