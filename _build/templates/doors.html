@@ -1,5 +1,5 @@
-{#- The home page's doors: one per section, numbered in order. -#}
-{% for f in sections %}<a class="door{% if f.get('seam') %} is-seam wide{% endif %}" href="{{ f.slug }}/">
+{#- The home page's doors: one per section, numbered in order; a section with `home: false` has none. -#}
+{% for f in sections if f.get('home', true) %}<a class="door{% if f.get('seam') %} is-seam wide{% endif %}" href="{{ f.slug }}/">
   <span class="num">{{ '%02d' % loop.index }}</span>
   <h3>{{ f.name|esc }}</h3>
   <p>{{ f.blurb }}</p>

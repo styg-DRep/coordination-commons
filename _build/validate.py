@@ -17,6 +17,9 @@ Warnings (exit 0):
     keep the old id on the renamed heading with {#old-id})
   - the build serves a path that is not yet in site/urls.lock (add it once published)
 
+Draft log pages (an entry with `draft: true`) are not for citation, so they are not expected in
+site/urls.lock. Each must carry the draft banner and a noindex tag, or the check fails.
+
 The messages are written to be read by whoever is maintaining the site, person or agent.
 """
 
@@ -77,7 +80,7 @@ def check_config():
     # there stops this script with a one-line error before it reaches this point.
 
 
-def check_urls(served):
+def check_urls(served, drafts=frozenset()):
     locked = read_lock(URLS_LOCK)
     if not locked:
         errors.append("site/urls.lock is missing or empty.")
@@ -85,7 +88,7 @@ def check_urls(served):
         if path not in served:
             errors.append(f'"{path}" was published and is cited from elsewhere, but the build no longer '
                           f'serves it. Restore it, or (later phases) add a redirect.')
-    for path in sorted(served - set(locked)):
+    for path in sorted(served - set(locked) - set(drafts)):
         warnings.append(f'"{path}" is served but not in site/urls.lock. Add it when it is meant to be permanent.')
 
 
@@ -183,6 +186,20 @@ def check_archive():
                           f'heading at the end instead of editing the text above it.')
 
 
+def check_drafts(drafts):
+    """A draft log page says so on the page and keeps out of search engines."""
+    for path in sorted(drafts):
+        page = SITE_DIR / path / "index.html"
+        if not page.exists():
+            continue
+        text = page.read_text(encoding="utf-8")
+        if 'class="log-draft"' not in text:
+            errors.append(f'"{path}" is a draft log entry but its page has no draft banner '
+                          f'(site/copy/log-draft.html). A draft must say so where it is read.')
+        if '<meta name="robots" content="noindex">' not in text:
+            errors.append(f'"{path}" is a draft log entry but its page is not marked noindex.')
+
+
 def check_log(base):
     """The trajectory log's rules (_build/trajectory.py), compared with the base branch when given."""
     import trajectory
@@ -214,7 +231,10 @@ def main():
         sys.exit(1)
     check_config()
     served = served_paths()
-    check_urls(served)
+    from commons import log as log_pages
+    drafts = log_pages.draft_paths() & served
+    check_urls(served, drafts)
+    check_drafts(drafts)
     check_links(served)
     check_redirects(served)
     redirected = check_anchors()
@@ -234,8 +254,9 @@ def main():
         sys.exit(1)
     moved = f" ({len(build.REDIRECTS)} by redirect; {redirected} locked anchors land on a redirect target)" \
         if build.REDIRECTS else ""
-    print(f"OK — {len(served)} pages served{moved}, every locked URL present, no broken internal links, "
-          f"Record consistent, log consistent.")
+    unlocked = f", {len(drafts)} draft log pages (not for citation, not locked)" if drafts else ""
+    print(f"OK — {len(served)} pages served{moved}{unlocked}, every locked URL present, no broken internal "
+          f"links, Record consistent, log consistent.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,55 @@
+{#- One log entry: a posture, a thread or a calibration item. Built by commons/log.py; `e` holds
+    id, label, title, draft, body, read_with, and the fields of its kind. -#}
+{% extends "base.html" %}
+{%- set title = e.id ~ " · " ~ e.title %}
+{%- macro src(s) -%}
+<a href="{{ s.record_url }}" class="src">{{ s.title|esc }}</a>{% if s.entry %} <span class="entry">{{ s.entry|esc }}</span>{% endif %}
+{%- endmacro %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span><a href="{{ r }}{{ section.slug }}/">{{ section.name|esc }}</a><span class="sep">›</span>{{ {'posture': 'Standing position', 'thread': 'Thread', 'calibration': 'Calibration'}[e.label] }}</p>
+      <h1><span class="lid-head">{{ e.id }}</span> {{ e.title|esc }}</h1>
+      {% if e.label == 'posture' %}<p class="standfirst">{{ e.posture }}</p>{% elif e.label == 'thread' and e.state_note %}<p class="standfirst">{{ e.state_note }}</p>{% elif e.label == 'calibration' and e.question %}<p class="standfirst">{{ e.question }}</p>{% endif %}
+      <ul class="metastrip">
+        {% if e.label == 'posture' %}<li><b>Status</b> <span class="state s-{{ e.status|esc }}">{{ e.status|esc }}</span></li>
+        <li><b>Review by</b> {{ e.review_by or 'no date set' }}{% if e.suspended %} (passed){% endif %}</li>
+        <li><b>From</b> {% if e.source.record_url %}{{ src(e.source) }}{% else %}{{ e.source.title|esc }} {{ e.source.entry|esc }}{% endif %}</li>
+        {% elif e.label == 'thread' %}<li><b>State</b> <span class="state s-{{ e.state|esc }}">{{ e.state|esc }}</span></li>
+        <li><b>Instances</b> {{ e.instances|length }}</li>
+        {% else %}<li><b>Instrument</b> {{ e.instrument|esc }}</li><li><b>Opened</b> {{ e.opened }}</li>
+        {% endif %}{% if e.read_with %}<li><b>Read with</b> {% for x in e.read_with %}<a class="lid" href="{{ x.url }}">{{ x.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endif %}
+      </ul>
+      {% if section.get('provisional') %}<p class="provisional">Draft wording, pending the author’s revision.</p>{% endif %}
+    </div>
+  </div>
+  <div class="log-doc">
+    {% if e.draft %}{% include "copy/log-draft.html" %}{% endif %}
+    {% if e.body %}<div class="body log-body">{{ e.body }}</div>{% endif %}
+{% if e.label == 'posture' %}
+    {% if e.lift or e.harden %}<div class="log-pair">
+      {% if e.lift %}<section><h2>What would lift it</h2><ul>{% for x in e.lift %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+      {% if e.harden %}<section><h2>What would harden it</h2><ul>{% for x in e.harden %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+    </div>{% endif %}
+    {% if e.review_events %}<section><h2>Review points</h2><ul>{% for x in e.review_events %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+    {% if e.threads %}<section><h2>Threads</h2><p>{% for x in e.threads %}<a class="lid" href="{{ x.url }}">{{ x.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p></section>{% endif %}
+{% elif e.label == 'thread' %}
+    {% if e.routes_to or e.next_sensor %}<div class="log-pair">
+      {% if e.routes_to %}<section><h2>Routes to</h2><ul>{% for x in e.routes_to %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+      {% if e.next_sensor %}<section><h2>Next sensor</h2><p>{{ e.next_sensor }}</p></section>{% endif %}
+    </div>{% endif %}
+    <section><h2>Instances</h2>
+      <p class="log-note">In the order of the readings they came from, each dated by the vote in the Record; added to, never edited.</p>
+      <ol class="timeline">
+{% for i in e.instances %}        <li class="{% if i.retracted %}retracted{% endif %}"><span class="t-when">{% if i.date %}<time datetime="{{ i.date }}">{{ i.date }}</time>{% if i.dated_by == 'read' %}<span class="t-sub">read</span>{% endif %}{% else %}<span class="t-sub">undated</span>{% endif %}</span><div class="t-what"><p class="t-src">{% if i.record_url %}{{ src(i) }}{% else %}{{ i.title|esc }}{% if i.entry %} <span class="entry">{{ i.entry|esc }}</span>{% endif %}{% endif %}{% if i.token %} <span class="verdict v-{{ i.token|lower|esc }}">{{ i.token|esc }}</span>{% endif %}{% if i.outcome %} <span class="t-sub">action {{ i.outcome|lower|esc }}</span>{% elif i.no_record %} <span class="t-sub">no vote; no outcome</span>{% endif %}</p><p class="t-note">{{ i.note }}</p>{% if i.retracted %}<p class="t-sub">Retracted: {{ i.retracted_reason }}</p>{% endif %}</div></li>
+{% endfor %}      </ol>
+    </section>
+{% else %}
+    {% if e.test %}<section class="panel"><h3>What would show it wrong</h3><p>{{ e.test }}</p></section>{% endif %}
+    {% if e.sources %}<section><h2>Sources</h2><ul>{% for s in e.sources %}<li><a href="{{ s.url|esc }}">{{ s.url|esc }}</a>{% if s.note %}: {{ s.note }}{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+    {% if e.cases %}<section><h2>Cases</h2><div class="table-wrap"><table class="log-cases"><thead><tr>{% for c in e.cols %}<th>{{ c|replace('_', ' ')|esc }}</th>{% endfor %}</tr></thead><tbody>{% for row in e.cases %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>{% endif %}
+    <section><h2>Readings</h2>{% if e.readings %}<ol class="timeline">{% for x in e.readings %}<li><span class="t-when">{{ x.date or '' }}<span class="t-sub">{{ x.review }}</span></span><div class="t-what"><p>{{ x.reading or 'Not yet written.' }}</p></div></li>{% endfor %}</ol>{% else %}<p class="log-note">Not yet read. Calibration items are read at seam reviews.</p>{% endif %}</section>
+{% endif %}
+    {% if e.history %}<section><h2>History</h2><ol class="log-history">{% for h in e.history %}<li><time>{{ h.date }}</time> {{ h.change }}{% if h.reason %} <span class="t-sub">Reason: {{ h.reason }}</span>{% endif %}</li>{% endfor %}</ol></section>{% endif %}
+  </div>
+</div>{% endblock %}

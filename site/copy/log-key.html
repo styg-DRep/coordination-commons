@@ -1,0 +1,12 @@
+{#- The "Reading the Log" panel. Draft wording (the log section is marked provisional in
+    site/sections.yml). -#}
+<section class="panel rec-key">
+    <h3>Reading the Log</h3>
+    <p>Four kinds of entry, each kept by its own rule. A <b>standing position</b> holds on one action or
+    arrangement and carries a review date; when the date passes without a review it is shown as
+    <i>suspended</i>. A <b>thread</b> runs across actions; its instances are only ever added, each dated
+    by the vote it came from in the <a href="{{ r }}record/">Record</a>. The <b>reflexive register</b>
+    holds what the practice owes about itself; its entries are never closed. A <b>calibration</b> item
+    concerns an instrument and is read at seam reviews. {% if drafts %}{{ drafts }} of {{ total }} entries
+    are drafts, consolidated by an agent and not yet reviewed; each is marked, and none is for citation.{% endif %}</p>
+  </section>

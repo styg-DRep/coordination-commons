@@ -148,8 +148,23 @@ checks on every pull request.
 The trajectory log lives in `content/log/`: standing positions (`postures/ER-*.md`), threads
 (`threads/TL-*.md`), the reflexive register (`reflexive.md`), calibration items
 (`calibration/CAL-*.md`), the candidate pipeline (`pipeline.yml`), entities (`entities.yml`) and the
-source keys entries cite (`sources.yml`: OZ, GE, …, each mapped to its Record row). It is not on
-the site yet; the pages arrive in Phase 3b.
+source keys entries cite (`sources.yml`: OZ, GE, …, each mapped to its Record row).
+
+**On the site**, the Log section (`log/`) lists every entry, and each has a page at an address
+built from its id: `log/er-01/`, `log/tl-04/`, `log/cal-08/`, and `log/reflexive/#rx-05` for the
+register. A title can change without moving the page. A thread's instances are shown as a
+timeline, each dated by the vote in the Record (or by `read` in `sources.yml` where there was no
+vote), with the action's outcome beside it. The pipeline and entities are not shown yet.
+
+A draft entry's page carries a draft banner saying it is not for citation, and is kept out of
+search engines and the sitemap. Its address is not in `site/urls.lock`, so it could still change.
+**When you review an entry and want it citable**, add its address to `site/urls.lock` in the same
+pull request (for a reflexive entry, `log/reflexive/` once the last draft in the register is
+reviewed, and `log/reflexive/#rx-NN` to `site/anchors.lock`). Add `log/` itself whenever you are
+happy with that address. The Log's own wording (its blurb, lede, the "Reading the Log" panel and
+the draft banner, in `site/sections.yml` and `site/copy/log-*.html`) is draft wording;
+`provisional: true` marks it. The section has `home: false`, so it has no door on the home page;
+remove that line when you want one, and the home page's "Five ways in" will need your words.
 
 **Drafts.** Every entry was seeded from the consolidated draft and carries `draft: true`. That
 means Claude consolidated the wording from your rationales and you have not reviewed it. A draft
@@ -197,7 +212,8 @@ the comparison rules locally).
 ## Sections
 
 `site/sections.yml` lists the sections in order. A section whose wording is still a draft carries
-`provisional: true`, and its page says so; remove the line once the wording is yours. A retired
+`provisional: true`, and its page says so; remove the line once the wording is yours. A section
+with `home: false` is in the navigation but has no door on the home page. A retired
 section's copy is kept verbatim in `site/retired-sections.yml`.
 
 ## Moving a page

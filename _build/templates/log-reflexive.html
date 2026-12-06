@@ -1,0 +1,21 @@
+{#- The reflexive register: one section per entry, anchored #rx-nn. Built by commons/log.py. -#}
+{% extends "base.html" %}
+{%- set title = "Reflexive register" %}{% set description = "What the practice owes about itself. Entries are carried, never closed." %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span><a href="{{ r }}{{ section.slug }}/">{{ section.name|esc }}</a><span class="sep">›</span>Reflexive register</p>
+      <h1>Reflexive register</h1>
+      {% if section.get('provisional') %}<p class="provisional">Draft wording, pending the author’s revision.</p>{% endif %}
+    </div>
+  </div>
+  <div class="log-doc">
+{% for x in entries %}    <section class="rx" id="{{ x.anchor }}">
+      <h2><a class="anchor" href="#{{ x.anchor }}" aria-label="Link to {{ x.id }}">#</a><span class="lid-head">{{ x.id }}</span> {{ x.title|esc }}</h2>
+      <ul class="metastrip"><li><b>Opened</b> {{ x.opened|esc }}</li><li><b>Status</b> {{ x.status|esc }}</li></ul>
+      {% if x.draft %}{% include "copy/log-draft.html" %}{% endif %}
+      <div class="body log-body">{{ x.body }}</div>
+      {% if x.annotations %}<h3>Annotations</h3><ol class="log-history">{% for a in x.annotations %}<li>{{ a }}</li>{% endfor %}</ol>{% endif %}
+    </section>
+{% endfor %}  </div>
+</div>{% endblock %}

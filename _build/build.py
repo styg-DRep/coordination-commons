@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from commons import pages, render  # noqa: E402
+from commons import log, pages, render  # noqa: E402
 from commons.config import (ALIASES, FUNNELS, MANIFEST, REDIRECTS, ROOT, SITE, SRC,  # noqa: E402,F401
                             FUNNEL_BY_SLUG, MANIFEST_BY_SLUG)
 from commons.markdown_doc import split_frontmatter  # noqa: E402
@@ -56,9 +56,13 @@ def main():
                 t = t[0]
             n["title"] = (t or n["slug"].replace("-", " ").title()).strip("\"'")
 
+    log_built = set()
     for f in FUNNELS:
         if f.get("kind") == "record":
             pages.build_record(f)
+            continue
+        if f.get("kind") == "log":
+            log_built |= log.build_log(f)
             continue
         nodes = [n for n in MANIFEST if n["funnel"] == f["slug"]]
         for i, n in enumerate(nodes):
@@ -69,12 +73,12 @@ def main():
     pages.build_index_of_work()
     pages.build_about()
     pages.build_extras()
-    built = {f"{n['path']}/" for n in MANIFEST} | {f"{f['slug']}/" for f in FUNNELS} | {"index-of-work/", "about/"}
+    built = {f"{n['path']}/" for n in MANIFEST} | {f"{f['slug']}/" for f in FUNNELS} | {"index-of-work/", "about/"} | log_built
     pages.build_redirects(built)
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
-    print(f"Built {len(MANIFEST)} node pages, {len(FUNNELS)} sections, 3 top-level pages and "
-          f"{len(REDIRECTS)} redirects into {out}.")
+    print(f"Built {len(MANIFEST)} node pages, {len(FUNNELS)} sections, {len(log_built)} log pages, "
+          f"3 top-level pages and {len(REDIRECTS)} redirects into {out}.")
 
 
 if __name__ == "__main__":
