@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""
+Checks the trajectory log's rules (_build/trajectory.py) against small fixtures. No network.
+
+    python3 _build/test_trajectory.py
+
+Each case builds a base checkout and a changed checkout in a temporary directory and asserts that
+the rule fires (or does not). Draft entries are exempt from the base-branch rules; reviewed
+entries are not.
+"""
+
+import copy
+import datetime as dt
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import trajectory as T  # noqa: E402
+
+TODAY = dt.date(2026, 12, 6)
+
+
+def posture(**kw):
+    p = {"id": "ER-01", "kind": "posture", "title": "T", "posture": "P", "source": {"key": "OZ", "entry": "T-1"},
+         "derivation": "D", "lift": ["x"], "harden": [], "review_by": "2027-01-15", "review_events": [],
+         "status": "live", "threads": ["TL-01"], "history": [{"date": "2026-12-03", "change": "opened"}]}
+    p.update(kw)
+    return p
+
+
+def thread(**kw):
+    t = {"id": "TL-01", "kind": "thread", "title": "T", "state": "accumulating",
+         "instances": [{"source": "OZ", "entry": "T-2", "note": "first"}],
+         "reading_history": [{"date": "2026-12-03", "change": "opened"}]}
+    t.update(kw)
+    return t
+
+
+def calib(**kw):
+    c = {"id": "CAL-01", "kind": "calibration", "title": "T", "opened": "2026-12-03", "test": "X would show it wrong",
+         "readings": [{"review": "SR-2027-01", "date": "2027-01-15", "reading": "held"}]}
+    c.update(kw)
+    return c
+
+
+RX = {"id": "RX-01", "title": "Priors", "opened": "2026-10-08", "status": "carried", "draft": False,
+      "body": "Text.", "annotations": ["**2026-12-04** — first note."]}
+
+
+ENTITY = {"id": "e1", "name": "E", "kind": "institution",
+          "in_scope_because": [{"claim": "c", "read_in": ["OZ"], "evidence": [{"gaid": "gov_action1x"}]}]}
+
+
+def write(root, postures=(), threads=(), calibs=(), rx=(RX,), body="Reading.", entities=(ENTITY,)):
+    log = Path(root) / "content" / "log"
+    for d in ("postures", "threads", "calibration"):
+        (log / d).mkdir(parents=True, exist_ok=True)
+    (log / "sources.yml").write_text(yaml.safe_dump([{"key": "OZ", "title": "OZ", "record": ["r1"]}]))
+    (log / "record.yml").write_text(yaml.safe_dump([{"id": "r1", "act": "vote"}]))
+    (log / "entities.yml").write_text(yaml.safe_dump(list(entities)))
+    for kind, items in (("postures", postures), ("threads", threads), ("calibration", calibs)):
+        for i in items:
+            (log / kind / f"{i['id']}-x.md").write_text("---\n" + yaml.safe_dump(i, sort_keys=False) + "---\n\n" + body + "\n")
+    text = "---\nkind: reflexive-register\n---\n"
+    for r in rx:
+        text += (f"\n## {r['id']} · {r['title']}\nopened: {r['opened']}\nstatus: {r['status']}\n"
+                 + ("draft: true\n" if r.get("draft") else "") + f"\n{r['body']}\n")
+        if r["annotations"]:
+            text += "\n### Annotations\n" + "".join(f"- {a}\n" for a in r["annotations"])
+    (log / "reflexive.md").write_text(text)
+
+
+def run(base_kw, head_kw, head_body="Reading."):
+    with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
+        write(b, **base_kw)
+        write(h, body=head_body, **head_kw)
+        return T.problems(Path(h), Path(b), today=TODAY)
+
+
+def fires(result, text):
+    errors, warnings = result
+    return any(text in m for m in errors + warnings)
+
+
+def main():
+    ok = {"postures": [posture()], "threads": [thread()], "calibs": [calib()]}
+    assert run(ok, ok) == ([], []), run(ok, ok)
+
+    # postures
+    assert fires(run(ok, {**ok, "postures": [posture(review_by=None)]}), "has no `review_by`")
+    assert not fires(run(ok, {**ok, "postures": [posture(review_by=None, draft=True)]}), "has no `review_by`")
+    assert fires(run(ok, {**ok, "postures": [posture(status="suspended")]}), "is not set by hand")
+    assert fires(run(ok, {**ok, "postures": [posture(review_by="2026-11-01")]}), "is suspended")
+    later = posture(review_by="2027-02-15", history=posture()["history"] + [{"date": "2027-01-15", "change": "deferred"}])
+    assert fires(run(ok, {**ok, "postures": [later]}), "without a new history entry giving a `reason`")
+    later["history"][-1]["reason"] = "awaiting the resubmission"
+    assert not fires(run(ok, {**ok, "postures": [later]}), "without a new history entry")
+    draft_base = {**ok, "postures": [posture(draft=True)]}
+    assert not fires(run(draft_base, {**ok, "postures": [posture(review_by="2027-03-01")]}), "without a new history")
+    assert fires(run(ok, {**ok, "postures": [posture(history=[])]}), "history entries were removed")
+    assert fires(run(ok, {**ok, "postures": [posture(source={"key": "ZZ", "entry": "T-1"})]}), 'source "ZZ"')
+    assert fires(run(ok, {**ok, "postures": [posture(threads=["TL-09"])]}), "names thread TL-09")
+
+    # threads
+    removed = thread(instances=[{"source": "OZ", "entry": "T-3", "note": "other"}])
+    assert fires(run(ok, {**ok, "threads": [removed]}), "was removed or edited")
+    retracted = thread(instances=[{"source": "OZ", "entry": "T-2", "note": "first", "retracted": True,
+                                   "retracted_reason": "misread"}])
+    assert not fires(run(ok, {**ok, "threads": [retracted]}), "was removed or edited")
+    no_reason = thread(instances=[{"source": "OZ", "entry": "T-2", "note": "first", "retracted": True}])
+    assert fires(run(ok, {**ok, "threads": [no_reason]}), "without a `retracted_reason`")
+    appended = thread(instances=thread()["instances"] + [{"source": "OZ", "entry": "T-9", "note": "new"}])
+    assert run(ok, {**ok, "threads": [appended]}) == ([], [])
+    assert fires(run(ok, ok, head_body="A new reading."), "without a new `reading_history` entry")
+    rh = thread(reading_history=thread()["reading_history"] + [{"date": "2026-12-06", "change": "re-read"}])
+    assert not fires(run(ok, {**ok, "threads": [rh]}, head_body="A new reading."), "reading_history")
+    draft_t = {**ok, "threads": [thread(draft=True)]}
+    assert not fires(run(draft_t, {**ok, "threads": [removed]}), "was removed or edited")
+
+    # reflexive register
+    resolved = dict(RX, status="resolved")
+    assert fires(run(ok, {**ok, "rx": (resolved,)}), "never closed, resolved or discharged")
+    edited = dict(RX, annotations=["**2026-12-04** — changed."])
+    assert fires(run(ok, {**ok, "rx": (edited,)}), "annotations were removed or edited")
+    added = dict(RX, annotations=RX["annotations"] + ["**2026-12-06** — second note."])
+    assert run(ok, {**ok, "rx": (added,)}) == ([], [])
+    assert fires(run(ok, {**ok, "rx": ()}), "was removed. The register only grows")
+
+    # calibration
+    changed = calib(readings=[{"review": "SR-2027-01", "date": "2027-01-15", "reading": "rewritten"}])
+    assert fires(run(ok, {**ok, "calibs": [changed]}), "was edited or removed")
+
+    # reviewed entries stay reviewed, and stay
+    assert fires(run(ok, {**ok, "postures": []}), "Posture ER-01 was removed")
+    assert fires(run(ok, {**ok, "threads": []}), "Thread TL-01 was removed")
+    assert fires(run(ok, {**ok, "calibs": []}), "Calibration item CAL-01 was removed")
+    assert fires(run(ok, {**ok, "postures": [posture(draft=True)]}), "marked draft again")
+    assert fires(run(ok, {**ok, "rx": (dict(RX, draft=True),)}), "marked draft again")
+    assert not fires(run(draft_base, {**ok, "postures": []}), "was removed")
+
+    # read_with names something real
+    assert fires(run(ok, {**ok, "threads": [thread(read_with=["RX-09"])]}), "read_with names RX-09")
+    assert not fires(run(ok, {**ok, "threads": [thread(read_with=["RX-01"])]}), "read_with")
+
+    # a reviewed calibration item says what would show it wrong; sources are outside urls
+    assert fires(run(ok, {**ok, "calibs": [calib(test=None)]}), "has no `test`")
+    assert not fires(run(ok, {**ok, "calibs": [calib(test=None, draft=True)]}), "has no `test`")
+    assert fires(run(ok, {**ok, "calibs": [calib(sources=[{"url": "content/log/x.md"}])]}), "outside primary source")
+
+    # a reviewed entity claim carries evidence
+    bare = dict(ENTITY, in_scope_because=[{"claim": "c", "read_in": ["OZ"]}])
+    assert fires(run(ok, {**ok, "entities": (bare,)}), "has no `evidence`")
+    assert not fires(run(ok, {**ok, "entities": (dict(bare, draft=True),)}), "has no `evidence`")
+
+    # the real log, as seeded
+    errors, _ = T.problems(T.ROOT, None, today=TODAY)
+    assert errors == [], errors
+    print("trajectory log rules: OK")
+
+
+if __name__ == "__main__":
+    main()
