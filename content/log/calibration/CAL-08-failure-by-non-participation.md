@@ -5,6 +5,13 @@ draft: true
 title: Failure by non-participation
 instrument: the ballot
 opened: '2026-12-04'
+sources:
+- url: https://cips.cardano.org/cip/CIP-1694
+  note: registered DRep stake that does not vote counts as No; Abstain is excluded from the active voting
+    stake; an action not ratified by its deadline expires
+test: Shown wrong if, across actions that expire in the watch period, the stake against them is carried
+  mostly by explicit No votes rather than by registered stake that did not vote. Countable per action
+  from Koios proposal_voting_summary; no count has been made yet.
 readings: []
 ---
 

@@ -3,28 +3,61 @@
 # Data only for now: entity pages render after the maintainer has reviewed the entries that would
 # populate them. Each entity's instances are gathered by the build from the log; nothing is
 # scored or aggregated. `draft: true` marks an entry not yet reviewed.
+#
+# Each claim cites `evidence` from outside this repository: a GAID (the action's own anchored record)
+# or a url to a primary source. A reviewed claim with no evidence fails Validate. Where the primary
+# source is not yet found, `evidence` is left empty and the claim stays in draft.
 
 - id: cardano-foundation
   name: Cardano Foundation
   kind: institution
   draft: true
   in_scope_because:
-  - claim: Administers treasury withdrawals and co-drafts 2027 objectives and allocations
-    read_in: [PFMS, SNCL]
-
+  - claim: Named administrator of a treasury withdrawal it co-authored (PFMS)
+    read_in:
+    - PFMS
+    evidence:
+    - gaid: gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc
+      note: the action's anchored metadata names the Foundation as administrator and author
+  - claim: Self-administered recipient of a treasury withdrawal (Cardano Global Events 2027)
+    read_in:
+    - GE
+    evidence:
+    - gaid: gov_action18q2lm853dj8aavxlme2ksc85vq9amxqlzxnkkzlmdvcwm7d9a9rsq0uj9yz
+      note: recipient credential and administration stated in the anchored metadata
+  - claim: Proposed steward of spending domains in the 2027 Cardano Ecosystem Budget Process
+    read_in:
+    - SNCL
+    - GE
+    evidence: []
 - id: intersect
   name: Intersect
   kind: institution
   draft: true
   in_scope_because:
-  - claim: Administers withdrawals; hosts the committees drafting objectives; proposes domain allocations
-    read_in: [OZ, SNCL]
-
+  - claim: Administrator of treasury withdrawals (OpenZeppelin Stack, Mithril Q1 2027, Republic Integration)
+    read_in:
+    - OZ
+    - MITH
+    - REP
+    evidence:
+    - gaid: gov_action1gxxltxr02p28a398p8c6t08xhpg82wkkv9xgwvuxkly48lhgf20sqlkl2l8
+    - gaid: gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr
+    - gaid: gov_action1kqzhzfzw6fmmxm9p3fdehllmslsf36qrvqx3n8483pw0crgl0umsq4zkrnt
+  - claim: Publisher of the proposed 2027 Cardano Ecosystem Budget Process, and proposed steward of domains
+      in it
+    read_in:
+    - SNCL
+    - GE
+    evidence: []
 - id: styg-drep
   name: This practice (DRep @styg50)
   kind: drep
   draft: true
   in_scope_because:
   - claim: Publishes readings, a trajectory log and instruments that others may cite as the reading
-    read_in: [reflexive-register]
-  # Same template, same rules: the reflexive register's entries are this entity's instances.
+    read_in:
+    - reflexive-register
+    evidence:
+    - url: https://styg-DRep.github.io/coordination-commons/record/
+      note: the Record of every act this practice has signed on chain

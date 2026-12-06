@@ -177,9 +177,19 @@ you like, adding a line to `reading_history` each time.
 `carried`. Add an annotation by appending a line under `### Annotations`; never edit or remove one.
 
 **Calibration.** Readings are written at seam reviews, one per review, and are not edited after.
+A reviewed item states `test`: the observation that would show the reading wrong. Claims about the
+chain or a standard cite `sources` with outside urls.
+
+**Reading entries together.** `read_with: [RX-01]` on a posture, thread or calibration item puts
+another entry beside it, for a reader who meets one without the other.
 
 **Entities** are data only for now: their pages appear after you have reviewed the entries that
-would populate them.
+would populate them. Each claim about an entity cites `evidence` from outside this repository, a
+GAID or a url; a reviewed claim without it fails Validate.
+
+**Only you take an entry out of draft.** Validate fails if a commit by an agent (author Claude, or
+a `Co-Authored-By: Claude` trailer) removes a `draft: true` line, and a reviewed entry can never be
+marked draft again or removed.
 
 To check the log by itself: `python3 _build/trajectory.py` (add `--base <checkout of main>` to apply
 the comparison rules locally).

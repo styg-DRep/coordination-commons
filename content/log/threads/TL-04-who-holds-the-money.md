@@ -10,6 +10,8 @@ routes_to:
   the endorsement-waiver rule asked for (REP T-4)'
 next_sensor: custody form and administrator identity on every withdrawal; whether REP T-4's waiver rule
   is published
+read_with:
+- RX-01
 instances:
 - source: PFMS
   entry: T-6
@@ -17,11 +19,12 @@ instances:
     terms
 - source: PFMS
   entry: T-7
-  note: key-hash custody where script custody was used before
+  note: key-hash custody where script custody was used before; multi-signature asserted off chain — to
+    be confirmed with the administrator
 - source: GE
   entry: T-2
-  note: trend across CF-associated withdrawals toward less external control as the role grows; PFMS T-7
-    answered in GE's text
+  note: trend across CF-associated withdrawals toward less external control as the role grows, with disclosure
+    improving at each step; PFMS T-7 answered in GE's text
 - source: CU
   entry: A.3
   note: recipient as its own administrator
@@ -30,7 +33,8 @@ instances:
   note: administrators named but not engaged; scarcity as the gap through which self-administration normalises
 - source: AUR
   entry: T-8
-  note: custodian independence asserted narrowly; correlated signers
+  note: custodian independence asserted narrowly; correlated signer affiliations; the advisory link to
+    the recipient unconfirmed at reading
 - source: AUR
   entry: T-9
   note: volunteer custody
@@ -42,7 +46,8 @@ instances:
   note: signers are payees
 - source: REP
   entry: T-4
-  note: endorsement standing in for a requirement that binds others
+  note: endorsement standing in for a requirement that binds others; the rule behind the waiver unknown
+    at reading, and may be published and sound
 - source: OZ
   entry: T-9
   note: accountability addressed to a foundation; payment from the commons

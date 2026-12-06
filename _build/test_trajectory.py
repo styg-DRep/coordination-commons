@@ -40,7 +40,7 @@ def thread(**kw):
 
 
 def calib(**kw):
-    c = {"id": "CAL-01", "kind": "calibration", "title": "T", "opened": "2026-12-03",
+    c = {"id": "CAL-01", "kind": "calibration", "title": "T", "opened": "2026-12-03", "test": "X would show it wrong",
          "readings": [{"review": "SR-2027-01", "date": "2027-01-15", "reading": "held"}]}
     c.update(kw)
     return c
@@ -50,12 +50,17 @@ RX = {"id": "RX-01", "title": "Priors", "opened": "2026-10-08", "status": "carri
       "body": "Text.", "annotations": ["**2026-12-04** — first note."]}
 
 
-def write(root, postures=(), threads=(), calibs=(), rx=(RX,), body="Reading."):
+ENTITY = {"id": "e1", "name": "E", "kind": "institution",
+          "in_scope_because": [{"claim": "c", "read_in": ["OZ"], "evidence": [{"gaid": "gov_action1x"}]}]}
+
+
+def write(root, postures=(), threads=(), calibs=(), rx=(RX,), body="Reading.", entities=(ENTITY,)):
     log = Path(root) / "content" / "log"
     for d in ("postures", "threads", "calibration"):
         (log / d).mkdir(parents=True, exist_ok=True)
     (log / "sources.yml").write_text(yaml.safe_dump([{"key": "OZ", "title": "OZ", "record": ["r1"]}]))
     (log / "record.yml").write_text(yaml.safe_dump([{"id": "r1", "act": "vote"}]))
+    (log / "entities.yml").write_text(yaml.safe_dump(list(entities)))
     for kind, items in (("postures", postures), ("threads", threads), ("calibration", calibs)):
         for i in items:
             (log / kind / f"{i['id']}-x.md").write_text("---\n" + yaml.safe_dump(i, sort_keys=False) + "---\n\n" + body + "\n")
@@ -127,6 +132,28 @@ def main():
     # calibration
     changed = calib(readings=[{"review": "SR-2027-01", "date": "2027-01-15", "reading": "rewritten"}])
     assert fires(run(ok, {**ok, "calibs": [changed]}), "was edited or removed")
+
+    # reviewed entries stay reviewed, and stay
+    assert fires(run(ok, {**ok, "postures": []}), "Posture ER-01 was removed")
+    assert fires(run(ok, {**ok, "threads": []}), "Thread TL-01 was removed")
+    assert fires(run(ok, {**ok, "calibs": []}), "Calibration item CAL-01 was removed")
+    assert fires(run(ok, {**ok, "postures": [posture(draft=True)]}), "marked draft again")
+    assert fires(run(ok, {**ok, "rx": (dict(RX, draft=True),)}), "marked draft again")
+    assert not fires(run(draft_base, {**ok, "postures": []}), "was removed")
+
+    # read_with names something real
+    assert fires(run(ok, {**ok, "threads": [thread(read_with=["RX-09"])]}), "read_with names RX-09")
+    assert not fires(run(ok, {**ok, "threads": [thread(read_with=["RX-01"])]}), "read_with")
+
+    # a reviewed calibration item says what would show it wrong; sources are outside urls
+    assert fires(run(ok, {**ok, "calibs": [calib(test=None)]}), "has no `test`")
+    assert not fires(run(ok, {**ok, "calibs": [calib(test=None, draft=True)]}), "has no `test`")
+    assert fires(run(ok, {**ok, "calibs": [calib(sources=[{"url": "content/log/x.md"}])]}), "outside primary source")
+
+    # a reviewed entity claim carries evidence
+    bare = dict(ENTITY, in_scope_because=[{"claim": "c", "read_in": ["OZ"]}])
+    assert fires(run(ok, {**ok, "entities": (bare,)}), "has no `evidence`")
+    assert not fires(run(ok, {**ok, "entities": (dict(bare, draft=True),)}), "has no `evidence`")
 
     # the real log, as seeded
     errors, _ = T.problems(T.ROOT, None, today=TODAY)

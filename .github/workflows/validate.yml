@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # full history: the draft-authorship check reads the PR's commits
 
       - uses: actions/setup-python@v5
         with:
@@ -32,11 +34,14 @@ jobs:
         # Validate compares the log with the base branch (append-only instances, recorded
         # deferrals), and the comparison step below builds it.
         run: |
-          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
-          git worktree add -q /tmp/base-src FETCH_HEAD
+          git fetch -q origin "$GITHUB_BASE_REF"
+          git worktree add -q /tmp/base-src "origin/$GITHUB_BASE_REF"
 
       - name: Check the trajectory log's rules
         run: python _build/test_trajectory.py
+
+      - name: Only the maintainer takes log entries out of draft
+        run: python _build/check_draft_authorship.py "origin/$GITHUB_BASE_REF"
 
       - name: Validate
         run: python _build/validate.py --site _site --base /tmp/base-src

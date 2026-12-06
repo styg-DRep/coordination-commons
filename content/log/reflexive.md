@@ -44,7 +44,7 @@ draft: true
 GE T-11(iii): the claim that published readings improve outcomes is, so far, an account this practice gives of itself. The log is where an outside could come from, and it currently records no outcomes.
 
 ### Annotations
-- **2026-12-05** — The Record now carries chain outcomes for the actions behind ER-02 to ER-12; the postures link to them.
+- **2026-12-05** — The Record now carries the chain outcomes of the actions behind ER-02 to ER-12, and the postures link to them. These are the actions' results, not evidence that the readings changed anything; the gap this entry names is unchanged.
 
 ## RX-06 · Tools turned inward
 opened: 2026-10-18

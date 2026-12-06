@@ -20,7 +20,11 @@ apply, and the ones that compare against the base branch protect it from then on
     removed or edited; rewriting the reading adds a `reading_history` entry;
   - a reflexive entry's status is never closed, resolved or discharged; its annotations are
     appended, never edited or removed;
-  - a calibration reading, once written, is not edited or removed.
+  - a calibration reading, once written, is not edited or removed; a reviewed item states the
+    observation that would show it wrong (`test`), and any `sources` are outside urls;
+  - a reviewed entity claim cites `evidence` from outside this repository (a GAID or a url);
+  - a reviewed entry is never removed, and never marked draft again. Who may remove `draft` at all
+    (the maintainer) is checked from commit authorship by _build/check_draft_authorship.py.
 
     python3 _build/trajectory.py [--base DIR]    # print problems; DIR is a checkout of the base branch
 """
@@ -157,6 +161,22 @@ def problems(root=ROOT, base_root=None, today=None):
     check_ids(data["calibration"], "CAL", "calibration")
     check_ids(data["reflexive"], "RX", "reflexive.md")
 
+    # ---- reviewed entries stay reviewed, and stay
+    if base:
+        for kind, label in (("postures", "Posture"), ("threads", "Thread"), ("calibration", "Calibration item"),
+                            ("reflexive", "Reflexive entry")):
+            now = _by_id(data[kind])
+            for iid, old in _by_id(base[kind]).items():
+                if old.get("draft"):
+                    continue
+                if iid not in now:
+                    if kind != "reflexive":   # the register reports its own removals below
+                        errors.append(f"{label} {iid} was removed. A reviewed entry is never removed; mark it "
+                                      f"closed, retracted or dormant instead, as its kind allows.")
+                elif now[iid].get("draft"):
+                    errors.append(f"{label} {iid} was reviewed and has been marked draft again. Only the "
+                                  f"maintainer takes an entry out of draft, and a reviewed entry does not go back.")
+
     # ---- postures
     base_p = _by_id(base["postures"]) if base else {}
     for p in data["postures"]:
@@ -172,7 +192,7 @@ def problems(root=ROOT, base_root=None, today=None):
         src = p.get("source") or {}
         if isinstance(src, dict) and src.get("key") not in keys:
             errors.append(f'{where} cites source "{src.get("key")}", which is not in content/log/sources.yml.')
-        for t in p.get("threads") or []:
+        for t in (p.get("threads") or []):
             if t not in thread_ids:
                 errors.append(f"{where} names thread {t}, which does not exist.")
         rb = _date(p.get("review_by"))
@@ -234,6 +254,12 @@ def problems(root=ROOT, base_root=None, today=None):
             if (t.get("reading_history") or [])[:len(old.get("reading_history") or [])] != (old.get("reading_history") or []):
                 errors.append(f"{where}: reading_history entries were removed or edited.")
 
+    rx_ids = {r.get("id") for r in data["reflexive"]}
+    for item in data["postures"] + data["threads"] + data["calibration"]:
+        for ref in item.get("read_with") or []:
+            if ref not in rx_ids | thread_ids | {p.get("id") for p in data["postures"]} | {c.get("id") for c in data["calibration"]}:
+                errors.append(f'{item.get("id")}: read_with names {ref}, which does not exist.')
+
     # ---- reflexive register
     base_r = _by_id(base["reflexive"]) if base else {}
     for r in data["reflexive"]:
@@ -263,6 +289,12 @@ def problems(root=ROOT, base_root=None, today=None):
         for k in ("title", "opened"):
             if not c.get(k):
                 errors.append(f"{where} has no `{k}`.")
+        if not c.get("draft") and not c.get("test"):
+            errors.append(f"{where} has no `test`: say what observation would show the reading wrong. A "
+                          f"calibration item that nothing could contradict calibrates nothing.")
+        for src in c.get("sources") or []:
+            if not isinstance(src, dict) or not str(src.get("url", "")).startswith("http"):
+                errors.append(f"{where}: each entry in `sources` needs a `url` (an outside primary source).")
         old = base_c.get(c.get("id"))
         if old and not old.get("draft"):
             done = [x for x in old.get("readings") or [] if isinstance(x, dict) and x.get("reading")]
@@ -277,6 +309,14 @@ def problems(root=ROOT, base_root=None, today=None):
             errors.append(f'Entity "{e.get("id")}" is listed twice.')
         seen.add(e.get("id"))
         for why in e.get("in_scope_because") or []:
+            ev = why.get("evidence") or []
+            if not e.get("draft") and not ev:
+                errors.append(f'Entity "{e.get("id")}": the claim "{why.get("claim")}" has no `evidence`. A '
+                              f"reviewed claim about an entity cites a source outside this repository: a GAID, "
+                              f"or a url.")
+            for x in ev:
+                if not isinstance(x, dict) or not (x.get("gaid") or str(x.get("url", "")).startswith("http")):
+                    errors.append(f'Entity "{e.get("id")}": each `evidence` item needs a `gaid` or a `url`.')
             for k in why.get("read_in") or []:
                 if k not in keys and k != "reflexive-register":
                     errors.append(f'Entity "{e.get("id")}" is read in "{k}", which is not a source key.')
