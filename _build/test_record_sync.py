@@ -103,6 +103,8 @@ def main():
         assert absent["act"] is None and absent["tx"] is None and absent.get("token") is None
         assert absent.get("date") is None                      # no act, so no act date
         assert absent["title"] == "Title of ga_absent" and absent["proposed"] == "2024-12-24"
+        assert absent["checked"] == rs.TODAY()                # read, and no act found
+        assert "checked" not in rows_by("id", "constitution-v1")[0]
         assert rows_by("id", "survey-dev")[0]["note"] == "by hand"
         assert rows_by("action", "ga_withdrawal")[0]["outcome"] == "live"
         assert rows_by("action", "ga_withdrawal")[0]["anchor"] is None   # chain shows no anchor

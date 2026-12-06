@@ -526,7 +526,11 @@ def record_act(row):
         return f'<span class="verdict {vc}">{esc(token)}</span>'
     act = row.get("act")
     if not act:
-        return '<span class="rec-novote">No vote cast</span>'
+        # Say "no vote" only once the sync has read the chain for this action and found none.
+        if not row.get("checked"):
+            return '<span class="rec-novote">Not yet read from the chain</span>'
+        label = "No vote yet" if row.get("outcome") == "live" else "No vote cast"
+        return f'<span class="rec-novote" title="Read from the chain on {esc(row["checked"])}">{label}</span>'
     if act in CREDENTIAL_ACTS:
         return ""
     return f'<span class="rec-kind">{esc(ACTS.get(act, act.capitalize()))}</span>'
@@ -539,7 +543,7 @@ def record_row(row, credentials):
                                  else CREDENTIAL_ACTS.get(act) or ACTS.get(act) or "Act")
     meta = [ACTION_TYPES.get(row.get("action_type"), row.get("action_type"))]
     if row.get("outcome"):
-        meta.append(OUTCOMES.get(row["outcome"], row["outcome"]))
+        meta.append(f"action {OUTCOMES.get(row['outcome'], row['outcome']).lower()}")
     if row.get("proposed"):
         meta.append(f"proposed {row['proposed']}")
     meta_html = " · ".join(esc(m) for m in meta if m)
@@ -592,11 +596,15 @@ def build_record(funnel):
   <section class="panel rec-key">
     <h3>Reading the Record</h3>
     <p>{len(rows)} rows, newest first. Each row's address (<code>record/#row-id</code>) is permanent and
-    can be cited. The outcome is the action's state on chain: <b>Enacted</b> or <b>Ratified</b>;
-    <b>Expired</b>, when its window closed without ratification (Info actions always end this way,
-    whatever their tally); <b>Dropped</b>, when it was removed because an action it depended on
-    expired; or <b>Open for voting</b>. A rationale written for an action without a vote appears with
-    <i>No vote cast</i>.</p>
+    can be cited. The token, date and transaction are this DRep's act. The outcome is the
+    <em>action's</em> state on chain, whatever this DRep did: <b>enacted</b> or <b>ratified</b>;
+    <b>expired</b>, not ratified before its deadline (Info actions cannot be ratified or enacted, so
+    they always end this way, whatever their tally; <a href="https://cips.cardano.org/cip/CIP-1694">CIP-1694</a>);
+    <b>dropped</b>, removed because an action it depended on expired
+    (<a href="https://github.com/IntersectMBO/cardano-db-sync/blob/master/doc/schema.md">db-sync schema</a>,
+    <code>gov_action_proposal</code>); or <b>open for voting</b>. Chain data is read from
+    <a href="https://koios.rest">Koios</a>. A row for an action with no vote from this DRep says
+    <i>No vote cast</i> only after the chain has been read for it.</p>
   </section>
   <ol class="record">
 {items}

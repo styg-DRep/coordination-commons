@@ -34,8 +34,7 @@
   blurb: Every act signed on chain with this DRep's credentials, newest first, with what the chain
     shows and a note where there is one. Rows that had a rationale link to it in the repository.
   lede: Every vote, registration and update signed with this DRep's credentials. What was signed is
-    read from the chain; notes and links are the DRep's own. A row without a rationale or a note is
-    complete as it stands.
+    read from the chain; notes and links are the DRep's own.
 - slug: notes
   name: Notes
   kicker: Working diagnostics

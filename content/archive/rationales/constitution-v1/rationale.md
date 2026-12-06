@@ -4,6 +4,31 @@
 archive:
   record: constitution-v1
   action: gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf
+  # How this rationale was published on the site until Phase 2b (5 December 2026), kept
+  # verbatim. Historical: the Record row carries what the chain shows.
+  published:
+    section: rationales
+    slug: constitution-v1
+    order: 10
+    title: Cardano Constitution to Replace the Interim Constitution
+    subtitle: 'Establishing the evaluative framework: a Hippocratic floor, four mid-range criteria, and
+      a commitment to judge trajectories rather than snapshots'
+    kicker: Voting rationale · Update to Constitution
+    strip_contents: true
+    strip_meta_table: true
+    demote: true
+    vote:
+      verdict: 'YES'
+      gaid: gov_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf
+      ga_type: Update to Constitution
+      submitted: 30 January 2025 (Epoch 537)
+      expires: 5 March 2025 (Epoch 544)
+    card: The rationale that set the framework everything since has been measured against — including the
+      commitment to evaluate over time that obliged the v2.4 review below.
+    edges_extra:
+    - rel: establishes
+      label: the Hippocratic floor and the four mid-range criteria
+      target: null
 ---
 # Gov\_action133jnaewfsq8x6v08ndd87l2yqryp63r30t2dkceacxx5cply5n7sqzlcyqf \- Cardano Constitution Update
 

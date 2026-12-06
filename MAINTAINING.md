@@ -96,7 +96,9 @@ The site renders it at `record/`, newest first; each row's address is `record/#<
 **How it fills.** Every Monday, and whenever you run it (Actions → Record sync → Run workflow), the
 sync reads Koios for each credential in `site/site.yml` and opens or updates one pull request,
 "Record: sync from chain". It writes only what the chain shows: `act`, `credential`, `action`,
-`title`, `action_type`, `proposed`, `date`, `tx`, `token`, `anchor`, `outcome`. If Koios has nothing new, no
+`title`, `action_type`, `proposed`, `date`, `tx`, `token`, `anchor`, `outcome`, and `checked` (the day
+it first read the chain for an action you did not vote on and found no vote; until then the page
+says "Not yet read from the chain", not "No vote cast"). If Koios has nothing new, no
 pull request appears. The description lists what was added or changed and the validator's result;
 to run Validate and the content review on it too, close the pull request and reopen it.
 

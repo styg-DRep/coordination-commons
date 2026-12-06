@@ -39,7 +39,9 @@ Rows written by hand:
     than once on the action, the latest vote claims the row and earlier votes get rows of their
     own. If the chain shows no vote, the row stays unmatched: `act`, `tx`, `date` and `token` stay
     empty, and only what the chain says about the action (title, action_type, proposed, outcome)
-    is filled. That is how a rationale written without a vote appears in the Record.
+    is filled, with `checked`: the day the sync first read the chain and found no act. Until a row
+    has `checked`, the site says it has not been read yet, not that no vote was cast. That is how
+    a rationale written without a vote appears in the Record.
 """
 
 import json
@@ -59,11 +61,17 @@ RECORD = ROOT / "content" / "log" / "record.yml"
 SITE = ROOT / "site" / "site.yml"
 KOIOS = "https://api.koios.rest/api/v1"
 PAGE = 500
+TODAY = lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 IDENTITY_FIELDS = ("credential", "tx", "action")
 CHAIN_FIELDS = ("act", "credential", "action", "title", "action_type", "proposed", "date", "tx",
                 "token", "anchor", "outcome")
 ACTION_FIELDS = ("title", "action_type", "proposed", "outcome")   # facts about the action, not the act
+# What each outcome means comes from outside this repository:
+#   CIP-1694 (https://cips.cardano.org/cip/CIP-1694): Info actions cannot be ratified or enacted;
+#     an action not ratified by its deadline has expired.
+#   db-sync schema (https://github.com/IntersectMBO/cardano-db-sync/blob/master/doc/schema.md,
+#     gov_action_proposal.dropped_epoch): dropped on expiry, on enactment, or when a dependency expires.
 MAINTAINER_FIELDS = ("framework", "note", "rationale", "postures", "moments")
 HEADER = """\
 # The Record: every act signed on chain with this DRep's credentials.
@@ -189,6 +197,8 @@ def refresh_unvoted(rows, cache):
             info = proposal_info(row["action"], cache)
             diff = {k: (row.get(k), info[k]) for k in ACTION_FIELDS
                     if info[k] is not None and row.get(k) != info[k]}
+            if not row.get("checked"):
+                diff["checked"] = (None, TODAY())
             if diff:
                 row.update({k: new for k, (_, new) in diff.items()})
                 changed.append((row.get("id"), diff))
@@ -240,6 +250,7 @@ def merge(existing, fresh):
                 changed.append((row["id"], diff))
         elif f["act"] == "vote" and f["action"] in waiting:
             row = waiting.pop(f["action"])
+            row.pop("checked", None)            # a vote has now been read; the no-act check no longer applies
             diff = {k: (row.get(k), f[k]) for k in CHAIN_FIELDS if row.get(k) != f[k] and f[k] is not None}
             row.update({k: new for k, (_, new) in diff.items()})
             by_key[key] = row
