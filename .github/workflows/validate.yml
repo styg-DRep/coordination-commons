@@ -28,16 +28,24 @@ jobs:
       - name: Build
         run: python _build/build.py --out _site
 
+      - name: Check out the base branch
+        # Validate compares the log with the base branch (append-only instances, recorded
+        # deferrals), and the comparison step below builds it.
+        run: |
+          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
+          git worktree add -q /tmp/base-src FETCH_HEAD
+
+      - name: Check the trajectory log's rules
+        run: python _build/test_trajectory.py
+
       - name: Validate
-        run: python _build/validate.py --site _site
+        run: python _build/validate.py --site _site --base /tmp/base-src
 
       - name: Compare with base
         # Builds the base branch too and reports every difference in the built site, so a
         # reviewer can see what a change does to the published pages without trusting a summary.
         # Reports only; differences are expected in most pull requests.
         run: |
-          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
-          git worktree add -q /tmp/base-src FETCH_HEAD
           if python /tmp/base-src/_build/build.py --out /tmp/base-site > /dev/null 2> /tmp/base-err.txt; then
             diff -ru /tmp/base-site _site > site-diff.txt || true
             files=$(diff -rq /tmp/base-site _site | wc -l)
