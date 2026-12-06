@@ -1,0 +1,8 @@
+{#- The citation block at the foot of each page. `node_title` and `url` are the page's. -#}
+<section class="cite panel" id="cite">
+  <h3>Cite this page</h3>
+  <p>This URL is stable. Link it directly from a voting rationale, a forum post, or a proposal comment.</p>
+  <p class="perma"><span>{{ url|esc }}</span>
+     <button class="copy" type="button" data-copy="{{ url|esc }}">Copy link</button></p>
+  <p style="margin-bottom:0"><small>{{ site.author|esc }}, “{{ node_title|esc }},” <em>{{ site.title|esc }}</em>. </small></p>
+</section>

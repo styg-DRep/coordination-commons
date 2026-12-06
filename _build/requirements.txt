@@ -1,2 +1,5 @@
-markdown
-pyyaml
+# Exact versions, so the same source always builds the same site. To upgrade, change a version in
+# a pull request: Validate's "Compare with base" step shows exactly what the upgrade changes.
+markdown==3.11
+pyyaml==6.0.3
+jinja2==3.1.6

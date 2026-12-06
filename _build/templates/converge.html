@@ -1,0 +1,11 @@
+{#- The home page diagram: every section but the seam, converging on the seam. -#}
+<div class="converge" aria-hidden="false">
+<svg viewBox="0 0 810 205" role="img" aria-label="Diagram: the four funnels all converge on the seam">
+  {% for f in sections if not f.get('seam') %}{% set x = 90 + 210 * loop.index0 %}<path class="cx-line to-seam" d="M {{ x }} 46 C {{ x }} 110, 405 110, 405 148"/>{% endfor %}
+  {% for f in sections if not f.get('seam') %}{% set x = 90 + 210 * loop.index0 %}<a href="{{ f.slug }}/"><rect class="cx-node" x="{{ x - 78 }}" y="14" width="156" height="32" rx="16"/><text class="cx-label" x="{{ x }}" y="35" text-anchor="middle">{{ f.name }}</text></a>{% endfor %}
+  <a href="seam/">
+    <rect class="cx-node" x="309" y="148" width="192" height="38" rx="19" style="stroke:var(--seam);stroke-width:1.5"/>
+    <text class="cx-seam" x="405" y="172" text-anchor="middle">THE SEAM</text>
+  </a>
+</svg>
+</div>
