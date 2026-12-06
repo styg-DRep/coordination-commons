@@ -4,8 +4,7 @@ id: ER-04
 kind: posture
 title: "Mithril Q1 2027"
 posture: "Fund Mithril's continuity; write the boundary down."
-source: { rationale: 2026-12-01-mithril-q1-2027, entry: T-9 }
-action: gov_action1pkdqx3znue3fhmys936p23ftm4j5yhglkvcedk76r5nt9zl6092sqvsveqr
+source: { key: MITH, entry: T-9 }   # key from content/log/sources.yml; the outcome comes from its Record row
 derivation: >
   The request continues a live contract (CTW-26-0013) whose maintenance and hosting
   milestones are defined in the same words over windows that may overlap, and the
@@ -17,16 +16,13 @@ lift:
   - Cost basis per line, and acceptance criteria for hosting
 harden:
   - A longer-term plan that repeats unreconciled continuation
-review_by: 2027-01-08          # required — the build refuses a posture without it
+review_by: 2027-01-08          # required once reviewed — Validate refuses a reviewed posture without it
 review_events:
   - resubmission
   - PSSC funding, if enacted
   - predecessor second milestone set unlocks (2027-01-30)
   - longer-term plan (expected April 2027)
-status: live                   # live | suspended (derived when review_by passes) | lifted | hardened | closed
-outcome:                       # filled after the voting window closes
-  result: null                 # enacted | expired | ratified-not-enacted | withdrawn
-  recorded: null
+status: live                   # live | lifted | hardened | closed  (suspended is derived when review_by passes)
 threads: [TL-02, TL-03]
 history:
   - { date: 2026-12-01, change: "opened" }

@@ -1,0 +1,67 @@
+# The readings the log cites, by the short keys its entries use (OZ, GE, …).
+# A source with a Record row takes its date from the vote; one without (an institution
+# assessment, a trajectory map) carries `read`. `doc` names the document where the full reading
+# lives, for the maintainer; the site links the Record row and its anchor.
+
+- key: GIF
+  title: Governance Incentives Framework 2026
+  record: [vote-06f49296b0-67pvcp]
+  doc: Governance_Incentives_Framework_Voting_Rationale.md
+- key: OZ
+  title: OpenZeppelin Stack
+  record: [vote-d00c104987-lkl2l8]
+  doc: OpenZeppelin_Stack_Voting_Rationale.md
+- key: CU
+  title: Cardano Strategic Copper Reserve
+  record: [vote-4f967afaac-dlv55z]
+  doc: Cardano_Strategic_Copper_Reserve_Voting_Rationale.md
+- key: AUR
+  title: AURORA
+  record: [vote-efdb2cad9e-jnuq3n]
+  doc: AURORA_Voting_Rationale.md
+- key: PFMS
+  title: PFMS / Trivolve
+  record: [vote-54571e8287-z0wzfc, vote-69c0c0e5bf-z0wzfc]   # revision 2 (latest), revision 1
+  doc: PFMS_Trivolve_Voting_Rationale.md
+- key: GE
+  title: Cardano Global Events 2027
+  record: [vote-55e25cd6db-0uj9yz]
+  doc: Cardano_Global_Events_2027_Voting_Rationale.md
+- key: MESH
+  title: Mesh SDK Maintenance 2026
+  record: [vote-8bd30259d9-7exfux]
+  doc: Mesh_SDK_Maintenance_2026_Voting_Rationale.md
+- key: MITH
+  title: Mithril Q1 2027
+  record: [vote-b49be8653b-vsveqr]
+  doc: Mithril_Q1_2027_Voting_Rationale.md
+- key: REP
+  title: Republic Integration
+  record: [vote-796f219d2a-4zkrnt]
+  doc: Republic_Integration_Voting_Rationale.md
+- key: SNCL
+  title: 2027 Strategic NCL — institution assessment
+  record: []
+  read: 2026-11-30
+  doc: Strategic_NCL_2027_Institution_Assessment.md
+- key: DAE
+  title: Se7en Labs / Daedalus Wallet Maintenance 2026–2027
+  record: [vote-d572fd54b9-4yjd6j, vote-5226da357f-4yjd6j]
+  doc: Se7en_Labs_Daedalus_Wallet_Maintenance_2026-2027_Voting_Rationale.md
+- key: SCAL
+  title: Scalus 2026
+  record: [scalus-2026]
+  doc: content/archive/rationales/scalus-2026/rationale.md
+- key: NCL5
+  title: Net Change Limit increase, 350M → 500M
+  record: [ncl-500m-increase]
+  doc: content/archive/rationales/ncl-500m-increase/rationale.md
+- key: PRIME
+  title: Cardano PRIME
+  record: [cardano-prime]
+  doc: content/archive/rationales/cardano-prime/rationale.md
+- key: CCMAP
+  title: "From Judge to Predicate: CC trajectory map"
+  record: []
+  read: null
+  doc: From_Judge_to_Predicate__CC_Trajectory_Map.md

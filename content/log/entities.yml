@@ -1,0 +1,30 @@
+# Entities the log names that carry, or try to carry, macro-level validity for the ecosystem
+# (PLAN §5.6). Size, sector and reputation are not the test; the claim to speak for the whole is.
+# Data only for now: entity pages render after the maintainer has reviewed the entries that would
+# populate them. Each entity's instances are gathered by the build from the log; nothing is
+# scored or aggregated. `draft: true` marks an entry not yet reviewed.
+
+- id: cardano-foundation
+  name: Cardano Foundation
+  kind: institution
+  draft: true
+  in_scope_because:
+  - claim: Administers treasury withdrawals and co-drafts 2027 objectives and allocations
+    read_in: [PFMS, SNCL]
+
+- id: intersect
+  name: Intersect
+  kind: institution
+  draft: true
+  in_scope_because:
+  - claim: Administers withdrawals; hosts the committees drafting objectives; proposes domain allocations
+    read_in: [OZ, SNCL]
+
+- id: styg-drep
+  name: This practice (DRep @styg50)
+  kind: drep
+  draft: true
+  in_scope_because:
+  - claim: Publishes readings, a trajectory log and instruments that others may cite as the reading
+    read_in: [reflexive-register]
+  # Same template, same rules: the reflexive register's entries are this entity's instances.

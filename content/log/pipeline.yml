@@ -1,0 +1,132 @@
+# Candidates for a future proposal, gathered from the rationales' closing nominations
+# (consolidated draft §3). `disposition` is the maintainer's: where a candidate went, or why it
+# did not. Eight would naturally land in a proposal standard; the DRep Council's standard is not
+# that venue (see RX-03), so they have no destination yet. `thread` is the thread that carries it.
+
+- candidate: Maintenance and continuation instrument (recurring service; predecessor accounting; re-competition;
+    outside distribution check)
+  sources: OZ T-1, MESH T-1/T-5, MITH T-1, AUR T-1, DAE
+  instances: 6
+  destination: Standalone proposal or Intersect process change
+  thread: TL-03
+  disposition: null
+  draft: true
+- candidate: Overlap account as a standard requirement
+  sources: OZ T-5, AUR T-7
+  instances: 2
+  destination: Proposal standard
+  thread: null
+  disposition: null
+  draft: true
+- candidate: Stewardship clause for treasury-funded specifications
+  sources: AUR T-3/T-4
+  instances: 1–2
+  destination: Proposal standard
+  thread: TL-08
+  disposition: null
+  draft: true
+- candidate: Signer relationship disclosure; signer/payee separation
+  sources: AUR T-8, MESH
+  instances: 2
+  destination: Proposal standard
+  thread: TL-04
+  disposition: null
+  draft: true
+- candidate: Submission standard (immutable anchor, engaged administrator, decision-addressed document)
+  sources: CU T-3, AUR §2.4
+  instances: 2
+  destination: Proposal standard
+  thread: TL-12
+  disposition: null
+  draft: true
+- candidate: Reference-rate convention
+  sources: GE, MITH T-7, REP T-2
+  instances: 3
+  destination: Proposal standard / administrator process
+  thread: TL-02
+  disposition: null
+  draft: true
+- candidate: Integration-purchase standard (commitment ledger)
+  sources: REP T-1
+  instances: 1
+  destination: Proposal standard
+  thread: TL-09
+  disposition: null
+  draft: true
+- candidate: Counts report coverage; outcome follow-up for funded programmes
+  sources: PFMS T-4, GE T-6
+  instances: 2
+  destination: Proposal standard
+  thread: TL-06
+  disposition: null
+  draft: true
+- candidate: Denominator declaration for incentive proposals
+  sources: GIF T-9
+  instances: 1
+  destination: Proposal standard
+  thread: TL-07
+  disposition: null
+  draft: true
+- candidate: Cost-reduction category in the incentives landscape
+  sources: GIF T-6
+  instances: 1
+  destination: Working-group input
+  thread: null
+  disposition: null
+  draft: true
+- candidate: DRep wind-down norm (delegate to Always Abstain or deregister)
+  sources: PFMS T-13
+  instances: 1
+  destination: DRep Council practice norm
+  thread: TL-07
+  disposition: null
+  draft: true
+- candidate: Independent evaluation function for marketing/events spend
+  sources: GE T-1
+  instances: 1
+  destination: Institution (budget process)
+  thread: TL-05
+  disposition: null
+  draft: true
+- candidate: Steward recusal; no pre-domain spends by candidates
+  sources: GE T-4
+  instances: 1
+  destination: Budget process
+  thread: TL-10
+  disposition: null
+  draft: true
+- candidate: Treasury investment policy / return-of-capital standard
+  sources: CU T-1
+  instances: 1
+  destination: Standalone proposal
+  thread: TL-09
+  disposition: null
+  draft: true
+- candidate: Co-funding norms for government deployments
+  sources: PFMS T-3
+  instances: 1
+  destination: Standalone proposal
+  thread: TL-09
+  disposition: null
+  draft: true
+- candidate: Same-period NCL supersession constraint
+  sources: NCL5
+  instances: 1
+  destination: Fiscal CIS
+  thread: TL-01
+  disposition: null
+  draft: true
+- candidate: Second independent full-node wallet
+  sources: DAE
+  instances: 1 (with fiduciary convergence)
+  destination: Standalone proposal
+  thread: TL-08
+  disposition: null
+  draft: true
+- candidate: Shared AI-knowledge layer across SDKs
+  sources: MESH T-6
+  instances: 1
+  destination: Standalone proposal
+  thread: TL-08
+  disposition: null
+  draft: true

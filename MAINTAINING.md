@@ -143,6 +143,47 @@ transaction can carry votes on several actions, and each is its own row.
 appears twice, or a row links a rationale written for a different action. Validate runs the same
 checks on every pull request.
 
+## The log
+
+The trajectory log lives in `content/log/`: standing positions (`postures/ER-*.md`), threads
+(`threads/TL-*.md`), the reflexive register (`reflexive.md`), calibration items
+(`calibration/CAL-*.md`), the candidate pipeline (`pipeline.yml`), entities (`entities.yml`) and the
+source keys entries cite (`sources.yml`: OZ, GE, …, each mapped to its Record row). It is not on
+the site yet; the pages arrive in Phase 3b.
+
+**Drafts.** Every entry was seeded from the consolidated draft and carries `draft: true`. That
+means Claude consolidated the wording from your rationales and you have not reviewed it. A draft
+is checked for shape only. **To review an entry**, edit it as you like, give a posture its
+`review_by` date (and its `derivation` if you want one), and delete the `draft: true` line. From
+then on the rules below protect it, checked against `main` on every pull request.
+
+**Postures.** `review_by` is required once reviewed: a date, not a feeling. When it passes, the
+posture is shown as suspended and Validate warns, until you review it or defer it. To defer, move
+`review_by` and add a `history` entry with a `reason`:
+
+```yaml
+- { date: 2027-01-15, change: "review deferred to 2027-02-12", reason: "awaiting the resubmission" }
+```
+
+Deferral is allowed and is always visible. Never type `suspended` as a status: it is derived. A
+posture's outcome is not typed either; it comes from the Record row of its source.
+
+**Threads.** Add an instance by appending to `instances` (`source`, `entry`, `note`; the date comes
+from the source's Record row). Instances are never removed or edited; mark a mistaken one
+`retracted: true` with a `retracted_reason`. Rewrite the reading below the frontmatter as often as
+you like, adding a line to `reading_history` each time.
+
+**Reflexive register.** Entries are never closed, resolved or discharged; their status is
+`carried`. Add an annotation by appending a line under `### Annotations`; never edit or remove one.
+
+**Calibration.** Readings are written at seam reviews, one per review, and are not edited after.
+
+**Entities** are data only for now: their pages appear after you have reviewed the entries that
+would populate them.
+
+To check the log by itself: `python3 _build/trajectory.py` (add `--base <checkout of main>` to apply
+the comparison rules locally).
+
 ## Sections
 
 `site/sections.yml` lists the sections in order. A section whose wording is still a draft carries
