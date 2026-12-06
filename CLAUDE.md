@@ -23,8 +23,7 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   `record` section (`kind: record`) is generated from the Record, not from documents.
 - `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
 - `site/copy/` — the site's own prose outside the corpus: home, About, footer, notes and panels.
-  It is the maintainer's prose (invariant 7). Draft wording placed there for review is marked
-  as a draft on the page it appears on.
+  Its words are the maintainer's prose; its markup and template code are structure (invariant 7).
 - `_build/content.py` — reads the above. `_build/build.py` — generates the site into `_site/`,
   using `_build/commons/` (the generator) and `_build/templates/` (page structure, Jinja; values
   are escaped with the `esc` filter, and undefined variables are errors).
@@ -56,7 +55,11 @@ python3 _build/test_record_sync.py   # when touching the Record sync
    final line in the PR description.
 7. Do not write or rewrite the corpus's arguments, the maintainer's prose, or Moments. Structure,
    metadata, links, checks and drafts for review are in scope. If asked to edit prose, keep the
-   maintainer's register and change only what was asked.
+   maintainer's register and change only what was asked. In `site/copy/`, the line falls inside
+   each file: HTML markup, `{{ }}` / `{% %}` template code and `{# #}` comments are structure; the
+   words a reader sees are prose. Wording an agent drafts there must be marked as a draft on the
+   page that shows it (as `provisional: true` does for a section), and the pull request must say
+   so; the content review checks both.
 8. Never move a review date, close a reflexive entry, or remove a thread instance (Phase 3
    onward). These are the maintainer's decisions; draft them for review with the reason left blank.
 9. Record what the chain shows. Do not infer a vote, a token or an outcome; leave the field empty
