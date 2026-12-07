@@ -1,5 +1,11 @@
 name: Claude Code
 
+# Answers @claude in issues and pull requests. The maintainer's verbs (archive, note, sweep) are
+# defined in .claude/skills/commons-maintainer/SKILL.md; anything else is done as CLAUDE.md says.
+# Only the repository's owner can start it: the action's own gate is write access, and the `if`
+# below narrows that to the owner, so a future collaborator or bot cannot steer it. To let a
+# collaborator use it, add their login there.
+
 on:
   issue_comment:
     types: [created]
@@ -13,22 +19,30 @@ on:
 jobs:
   claude:
     if: |
+      github.event.sender.login == github.repository_owner && (
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))))
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      pull-requests: read
-      issues: read
+      contents: write       # branches for verbs that change files
+      pull-requests: write
+      issues: write         # replies, and `@claude sweep`
       id-token: write
       actions: read # Required for Claude to read CI results on PRs
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0      # full history: check_draft_authorship.py compares with origin/main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependency
+        run: pip install -r _build/requirements.txt
 
       - name: Run Claude Code
         id: claude
@@ -43,8 +57,12 @@ jobs:
           # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
           # prompt: 'Update the pull request description to include a summary of changes.'
 
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-          # claude_args: '--allowed-tools Bash(gh pr:*)'
+          # The tools a verb needs, and no more: files; the build and checks; git to commit and push
+          # the branch the action checked out (`git push origin HEAD` exactly: no other ref, no
+          # force); gh to open a PR and comment, not to merge; and fetch_attachment.py, which takes
+          # only GitHub attachment addresses, in place of curl.
+          # See .claude/skills/commons-maintainer/SKILL.md.
+          claude_args: |
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python3 _build/build.py:*),Bash(python3 _build/validate.py:*),Bash(python3 _build/sweep.py:*),Bash(python3 _build/test_trajectory.py:*),Bash(python3 _build/test_record_sync.py:*),Bash(python3 _build/test_sweep.py:*),Bash(python3 _build/trajectory.py:*),Bash(python3 _build/check_draft_authorship.py:*),Bash(python3 _build/test_check_draft_authorship.py:*),Bash(python3 _build/fetch_attachment.py:*),Bash(python3 _build/test_fetch_attachment.py:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git fetch origin main),Bash(git push origin HEAD),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
+            --append-system-prompt "Before acting on archive, note or sweep, read .claude/skills/commons-maintainer/SKILL.md and follow it. For anything else, follow CLAUDE.md and MAINTAINING.md."
 

@@ -90,7 +90,7 @@ assets/                 site.css, site.js (unchanged)
   claude-code-review.yml (exists) automatic review on every PR — reconfigured in §10
   pr.yml                validate + build preview on every pull request
   deploy.yml            build + publish to Pages on merge to main
-  sweep.yml             weekly: runs the sweep verb through the Claude action
+  sweep.yml             weekly: runs _build/sweep.py and updates one tracking issue (no agent)
 .claude/skills/commons-maintainer/SKILL.md   the verbs, shared by local sessions and the Actions
 REVIEW.md               the adversarial review brief
 CLAUDE.md
@@ -201,7 +201,7 @@ The three current rationale pages redirect to their rows on the Record page. Whe
 
 The build stays in Python with the `markdown` package, and adds `PyYAML` for structured frontmatter (the hand-written frontmatter parser cannot carry nested fields such as instance lists). `build.py` is split into a small package so that loading, validating and rendering can be read and changed separately. Page templates move out of Python f-strings into Jinja templates, and the site's own prose into `site/copy/`. Jinja runs without autoescaping (values are escaped explicitly, as before) and with undefined variables as errors, so a typo in a copy file fails the build and names the file and line. The command surface below is still the plan; for now `_build/build.py` remains the entry point.
 
-GitHub Actions take over building and publishing. On every pull request, `pr.yml` runs validation and a full build and uploads the built site as a downloadable preview. On merge to `main`, `deploy.yml` builds and publishes with the standard Pages actions. Weekly, `sweep.yml` runs the sweep verb through the Claude action (§10): positions past `review_by`, the seam review if overdue, closed actions with no outcome recorded, and chain acts missing from the Record, kept in one tracking issue with draft edits attached.
+GitHub Actions take over building and publishing. On every pull request, `pr.yml` runs validation and a full build and uploads the built site as a downloadable preview. On merge to `main`, `deploy.yml` builds and publishes with the standard Pages actions. Weekly, `sweep.yml` runs `_build/sweep.py` (§10; decided 6 December 2026: a tested script, not the Claude action, so that what counts as due is never an agent's judgement): positions past or near `review_by`, rows not yet read from the chain, actions still open, unlocked archives, drafts, entity claims without evidence and unread calibration items, kept in one tracking issue. Outcomes are recorded by the Record sync.
 
 One manual step: the repository's Pages source setting must be switched from "Deploy from a branch" to "GitHub Actions." After that, the generated HTML is removed from `main`.
 
@@ -234,7 +234,7 @@ The repository already has two Claude workflows: `claude.yml`, which answers `@c
 | **Build changes, refactors, phases** | Local sessions | Pull requests |
 | **Adversarial review** | Every pull request, automatically | Review comments (§10.2) |
 
-Two technical notes. An issue opened by a workflow using the default `GITHUB_TOKEN` does not trigger other workflows, so the sweep cannot hand off to `@claude` by opening an issue. `sweep.yml` therefore runs the Claude action directly with the sweep verb as its prompt. And both existing workflows grant only read permissions to the workflow token; whether the Claude app's own token covers pushing branches and commenting is checked in Phase 1 before any verb depends on it.
+Two technical notes. An issue opened by a workflow using the default `GITHUB_TOKEN` does not trigger other workflows, so the sweep cannot hand off to `@claude` by opening an issue. `sweep.yml` therefore runs the Claude action directly with the sweep verb as its prompt. (Superseded 6 December 2026: the sweep is a script with no hand-off; `@claude sweep` runs the same script on request.) And both existing workflows grant only read permissions to the workflow token; whether the Claude app's own token covers pushing branches and commenting is checked in Phase 1 before any verb depends on it.
 
 ### 10.2 Adversarial review
 
@@ -277,7 +277,7 @@ Each phase is one pull request and leaves the site working.
 | **2c · Build split** | `build.py` split into a package (`_build/commons/`); page structure in Jinja templates (`_build/templates/`); every piece of site prose in `site/copy/`; output byte-identical | Templates and copy editable without touching code. Done 6 December 2026 | Medium |
 | **3a · Log data and checks** | Positions, threads, reflexive register, calibration, pipeline and entities seeded from the consolidated draft, every entry `draft: true`; sources mapped to Record rows (outcomes derived, not typed); the rules of §5.1–5.4 in `_build/trajectory.py`, compared with the base branch in Validate | The log exists as data the rules protect | Medium |
 | **3b · Log pages** | Log section; posture and thread pages; instance timelines; drafts marked on the page (decided 6 December: render, marked draft). Entity pages wait for the maintainer's review of the entries that populate them. Done 6 December 2026: pages addressed by id (`log/er-01/`), drafts noindexed and unlocked, the pipeline not yet shown | A visible log | Medium |
-| **3c · Sweep and verbs** | Weekly sweep through the Claude action; `@claude` verbs live | A current log | Small |
+| **3c · Sweep and verbs** | Weekly sweep through the Claude action; `@claude` verbs live. Done 6 December 2026, changed: the sweep is a tested script (`_build/sweep.py`) in its own workflow, not an agent, so what counts as due is decided in code; verbs live: archive, note, sweep | A current log | Small |
 | **4 · Moments** | Moment pages, recall directive and backlinks, freezing; seam-review type | The dated analysis stream | Medium |
 | **5 · Intake** | Log digest; proposed change to the rationale skill so intake reads threads and positions | Each new reading tags into existing threads | Small, and separate |
 
