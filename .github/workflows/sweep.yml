@@ -3,7 +3,9 @@ name: Sweep
 # What is due, once a week: review dates, the Record, the archive, drafts, evidence, calibration.
 # The list is worked out by _build/sweep.py from the files on main, with no agent involved, and
 # kept in one tracking issue (label: sweep). The issue's body is replaced each week; a comment is
-# added only when what is due has changed, so a notification means something moved.
+# added only when what is due has changed, so a notification means something moved. Actions still
+# open for voting are listed after the due list, for information, and left out of that comparison:
+# they are never due (CLAUDE.md invariant 10). It only ever runs main's script.
 #
 # Runs on Mondays after the Record sync, and on demand (Actions → Sweep → Run workflow).
 # `@claude sweep` in any issue runs the same script and replies there.
@@ -24,6 +26,7 @@ concurrency:
 
 jobs:
   sweep:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,11 +45,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python _build/sweep.py > sweep.md
           pr=$(gh pr list --head record-sync --state open --json url -q '.[0].url')
-          if [ -n "$pr" ]; then
-            printf '\n### Waiting for you\n\n- The Record sync has a pull request open: %s\n' "$pr" >> sweep.md
-          fi
+          python _build/sweep.py --record-sync-pr "$pr" > sweep.md
           printf '\n---\n*Updated by the Sweep workflow. The rules are in `_build/sweep.py`; edit them there, not here.*\n' >> sweep.md
           cat sweep.md
 
@@ -61,8 +61,10 @@ jobs:
             exit 0
           fi
           gh issue view "$num" --json body -q .body > before.md
-          # Compare without the first line (the date) and without day counts, which move every week.
-          norm() { tail -n +2 "$1" | sed -E 's/\r$//; s/[0-9]+ days/N days/g' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
+          # Compare only the due list: not the first line (the date), not day counts, which move every
+          # week, and nothing from "For information" on, which is never due.
+          norm() { tail -n +2 "$1" | sed -E 's/\r$//' | sed '/^### For information/,$d; /^---$/,$d' \
+                   | sed -E 's/[0-9]+ days/N days/g' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'; }
           if [ "$(norm before.md)" = "$(norm sweep.md)" ]; then
             gh issue edit "$num" --body-file sweep.md
             echo "Nothing due has changed."

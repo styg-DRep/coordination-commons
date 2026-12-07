@@ -21,8 +21,10 @@ def base(**kw):
     return d
 
 
-def text(data=None, rows=(), archived=(), locked=()):
-    return S.render(S.compute(data or base(), list(rows), list(archived), list(locked), TODAY), TODAY)
+def text(data=None, rows=(), archived=(), locked=(), pr=None, asof="2026-12-05"):
+    data = data or base()
+    return S.render(S.compute(data, list(rows), list(archived), list(locked), TODAY, pr), TODAY,
+                    S.information(data, list(rows), asof))
 
 
 def main():
@@ -41,18 +43,24 @@ def main():
     assert "1 draft positions have no review date yet (ER-05)" in t
     assert t.index("ER-01") < t.index("ER-02")
 
-    # the Record: unread rows, open actions named neutrally, titles from sources.yml
+    # the Record: unread rows; open actions only after the due list, under For information
     rows = [{"id": "r1", "action": "gov_action1x"},
-            {"id": "r2", "action": "gov_action1y", "outcome": "live", "proposed": "2026-11-30"},
+            {"id": "r2", "action": "gov_action1y", "outcome": "live", "proposed": "2026-11-30", "checked": "2026-12-01"},
             {"id": "r3", "action": "gov_action1z", "outcome": "live", "token": "NO", "checked": None},
             {"id": "r4", "act": "registration"}]
     t = text(base(sources=[{"key": "Y", "title": "Why", "record": ["r2"]}]), rows=rows)
     assert "`r1` (gov_action1x) has not been read" in t
-    assert "Open for voting: Why (proposed 2026-11-30; no vote recorded)" in t
-    assert "vote recorded: NO" in t
+    due, info = t.split(S.INFO)
+    assert "Why" not in due and "gov_action1z" not in due          # invariant 10: never among what is due
+    assert "- Why (proposed 2026-11-30; no vote on chain)" in info
+    assert "vote on chain: NO" in info
+    assert "(2026-12-05)" in info and S.CIP1694 in info             # as of when; outside source for "open"
     assert "r4" not in t
-    for word in ("gap", "missing", "should vote", "overdue"):
-        assert word not in t.split("### The Record")[1].split("###")[0], word   # invariant 10
+    for word in ("gap", "missing", "should vote", "overdue", "due"):
+        assert word not in info.split("\n", 2)[2], word
+    assert S.INFO not in text()                                     # no section when nothing is open
+    assert "Nothing is due." in text(rows=[rows[1]])               # open actions alone are not due
+    assert "pull request open: https://x/pr/9" in text(pr="https://x/pr/9")
 
     # archive locks
     t = text(archived=["a", "b"], locked=["a"])
