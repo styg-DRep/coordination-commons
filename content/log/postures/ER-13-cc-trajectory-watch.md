@@ -21,7 +21,8 @@ history:
 - date: '2026-12-03'
   change: consolidated from the rationales' A.6 sections (draft)
 - date: '2026-12-07'
-  reason: moved review date to 1st quarter 2027 to collect more information
+  reason: more time is required to collect information about CC capacity
+  change: moved review date to 1st quarter 2027 
 ---
 
 Parent document: the CIP-0182 Optimistic Constitutionality institution assessment, not in project knowledge.
