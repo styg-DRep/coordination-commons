@@ -40,6 +40,15 @@ jobs:
       - name: Check the trajectory log's rules
         run: python _build/test_trajectory.py
 
+      - name: Check the sweep's rules
+        run: python _build/test_sweep.py
+
+      - name: Check the authorship tripwire and the attachment fetcher
+        run: |
+          git config --global user.name "ci" && git config --global user.email "ci@example"
+          python _build/test_check_draft_authorship.py
+          python _build/test_fetch_attachment.py
+
       - name: Only the maintainer takes log entries out of draft
         run: python _build/check_draft_authorship.py "origin/$GITHUB_BASE_REF"
 

@@ -250,8 +250,31 @@ or `section` of a published page.
 **On GitHub.** Mention `@claude` in an issue or a pull-request comment with what you want done.
 It reads `CLAUDE.md` and works on a branch, and changes come back as a pull request.
 
+**Verbs.** Three requests have a fixed recipe (`.claude/skills/commons-maintainer/SKILL.md`):
+
+| Write | What happens |
+| :-- | :-- |
+| `@claude archive <GAID>`, with the rationale attached as a `.md` file or pasted | It checks the GAID in the text matches, archives the text as you gave it, links the Record row (or adds a waiting row if no vote has been synced), adds a source key, and drafts what the rationale's A.6 adds to the log: new entries with `draft: true`; for an entry you have already reviewed, proposals in the pull request description only. It does not lock the archive or set review dates. |
+| `@claude note <row id or GAID> — <your note>` | Your words, exactly as written, go on the Record row's `note`. If the row already has a note, it asks first; write `replace` to overwrite, and the old note is quoted in the pull request. |
+| `@claude sweep` | A reply with what is due, from the same script as the weekly sweep. |
+
+Only you can start it: the workflow runs for the repository's owner and no one else. It can
+commit and push the branch it works on, open a pull request and comment; it cannot merge or push
+another branch. An agent's commit that removes a `draft: true` line or changes an entry you have
+reviewed fails Validate: it proposes such changes in the pull request description, and you make
+them.
+
+**The sweep.** Every Monday, after the Record sync, the Sweep workflow runs `_build/sweep.py` and
+updates one issue labelled `sweep`: passed and nearing review dates, rows not yet read from the
+chain, an open Record-sync pull request, archived rationales not yet locked, drafts outstanding,
+entity claims without evidence, calibration items not yet read. A script decides what is due, not
+an agent; to change what counts, change the script. The issue gets a comment only when the due
+list has changed. Below it, **for information** and never as due, are the actions still open at
+the Record's last change, with your vote if one is on chain; a new action there sends no
+notification.
+
 **In a session** (claude.ai, Claude Code, or a linked desktop): ask it to work in a clone of this
-repository. It follows the same `CLAUDE.md`.
+repository. It follows the same `CLAUDE.md`, and the same verbs.
 
 Either way, Claude does not write the corpus's arguments or the Moments; it handles structure,
 metadata, checks and drafts for your review.
@@ -264,6 +287,8 @@ metadata, checks and drafts for your review.
 | Claude's credential | Settings → Secrets → Actions | `CLAUDE_CODE_OAUTH_TOKEN` (installed with the Claude GitHub app) |
 | Deployment environment | Settings → Environments → `github-pages` | Created by the first deploy; deploys only from `main` |
 | Record sync pull requests | Settings → Actions → General → Workflow permissions | Tick **Allow GitHub Actions to create and approve pull requests** |
+| Sweep issue | Created by the first Sweep run, with the `sweep` label | Close it to stop the comments; the next run opens a new one |
+| Protect `main` | Settings → Rules → Rulesets → New branch ruleset, target `main` | **Require a pull request before merging**, **Block force pushes**, **Restrict deletions**; no bypass for apps. This is what actually stops a push to `main`; the rest is instruction and narrowed tools. |
 
 ## What changes in later phases
 
