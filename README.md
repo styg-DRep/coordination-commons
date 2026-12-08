@@ -15,7 +15,13 @@ permanent address that a rationale can cite.
 /                  the Space: five ways in, all converging on the seam
 /foundations/      the derivation: ontology → primer → rights → consent
 /seam/             the single place where description becomes prescription, marked and held open
-/instruments/      intake and sort, the constitutional rights audit, the diagnostic, abstention spines
+/instruments/      intake and sort, the constitutional rights audit, the diagnostic, abstention spines,
+                   the sensor coverage map
+/log/              the trajectory log: standing positions with review dates, threads across actions,
+                   the reflexive register, calibration items (entries still in draft are marked so,
+                   and are not for citation)
+/moments/          dated pieces, frozen when published, that later ones can recall (the section
+                   appears with the first published moment)
 /record/           every act signed on chain with this DRep's credentials, with notes and links
                    (the old /rationales/ addresses lead here)
 /notes/            working diagnostics, evidence anchors, trajectory maps
@@ -23,10 +29,7 @@ permanent address that a rationale can cite.
 /about/            how to cite, how the corpus re-versions, the terms on which it could be shown wrong
 ```
 
-Two more sections are planned: a **Log** that keeps the practice's standing positions,
-cross-proposal threads, reflexive obligations and calibration readings visible and current, and
-**Moments**, dated pieces of analysis that are frozen when published and can be recalled into later
-ones. See [`docs/restructure/PLAN.md`](docs/restructure/PLAN.md).
+How these were designed, and why, is in [`docs/restructure/PLAN.md`](docs/restructure/PLAN.md).
 
 ## Citing
 
@@ -57,16 +60,23 @@ merge to `main`. No generated HTML is stored in the repository, and nobody build
 content/corpus/              the corpus, one markdown file per page, by section
 content/archive/rationales/  the rationales, as written, with their appendices (kept here, not rendered)
 content/log/record.yml       the Record, filled from the chain by a weekly sync
-content/log/                 the trajectory log: postures, threads, reflexive register, calibration
-_build/                      build.py (generates the site), validate.py (checks it), content.py (reads content/);
-                             commons/ (the generator) and templates/ (page structure)
-assets/                      the stylesheet and the one small script
+content/log/                 the trajectory log: postures, threads, reflexive register, calibration,
+                             and the data they draw on (sources, entities, pipeline)
+content/moments/             moments, one markdown file each, frozen once published
+_build/                      the generator and its checks: build.py (generates the site), validate.py
+                             (checks it), content.py (reads content/), commons/ and templates/ (page
+                             code and structure), the rules for the log, the Record and moments, the
+                             weekly sweep, and a test for each
+assets/                      the stylesheet, the one small script, and the fonts (served from the site)
 site/copy/                   the site's own prose: home, About, footer, notes and panels
 site/                        site.yml and sections.yml (site-wide settings), redirects.yml (old
-                             addresses and where they lead), and urls.lock and anchors.lock
-                             (every address the site has published)
+                             addresses and where they lead), urls.lock and anchors.lock (every
+                             address the site has published), archive.lock and moments.lock (the
+                             fingerprints that keep archived rationales and published moments unchanged)
 docs/                        design records, including the restructure plan
-.github/                     the workflows that validate, review and publish
+.github/                     the workflows that validate, review, publish, sync the Record and sweep
+.claude/                     the recipes for the maintainer's @claude verbs
+REUSE.toml, LICENSES/        every file's licence, by path, and the licence texts
 ```
 
 Each document says how it is published in a `site:` block at the end of its frontmatter: its
@@ -75,9 +85,11 @@ of the frontmatter and all of the prose are the author's.
 
 | File | For |
 | :-- | :-- |
-| [`MAINTAINING.md`](MAINTAINING.md) | How to make changes: everyday edits, adding pages, what to do when a check fails |
+| [`MAINTAINING.md`](MAINTAINING.md) | How to make changes: everyday edits, the Record, the log, moments, what to do when a check fails |
 | [`CLAUDE.md`](CLAUDE.md) | The rules an agent working in this repository follows |
 | [`REVIEW.md`](REVIEW.md) | The brief for the adversarial review run on every content change |
+| [`LICENSE.md`](LICENSE.md) | What each licence covers, and how to credit the work |
+| [`docs/restructure/PLAN.md`](docs/restructure/PLAN.md) | The design of the site and the repository, and the reasons for it |
 
 ## Commitments
 

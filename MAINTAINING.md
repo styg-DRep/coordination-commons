@@ -3,34 +3,57 @@
 How to make changes, written as recipes. The rules behind them are in [`CLAUDE.md`](CLAUDE.md);
 the reasons are in [`docs/restructure/PLAN.md`](docs/restructure/PLAN.md).
 
+**At a glance**
+
+| To | See |
+| :-- | :-- |
+| Fix a typo, revise a page, add a page | [Everyday edits](#everyday-edits) |
+| Archive a rationale, add a note to a vote | [Everyday edits](#everyday-edits), [The Record](#the-record), or `@claude archive` / `@claude note` ([Working with Claude](#working-with-claude)) |
+| Review a log entry and take it out of draft | [The log](#the-log) |
+| Defer a review date | [The log](#the-log), under Postures |
+| Write, publish or correct a moment; run a seam review | [Moments](#moments) |
+| Make an address permanent | Add it to `site/urls.lock` (see [Moving a page](#moving-a-page) for the rules) |
+| See what is due | The issue labelled `sweep`, or `@claude sweep` |
+| Understand a red check | [When Validate fails](#when-validate-fails) |
+
 ## How a change gets published
 
 Every change goes through a pull request. Nothing is published until it is merged.
 
 1. Edit markdown on a branch: in GitHub's web editor ("Edit this file" → "Create a new branch"),
    in a local clone, or by asking Claude (below).
-2. Open a pull request. Three things run on it:
+2. Open a pull request. Up to three checks run on it:
    - **Validate** builds the site and checks it. A red check means something would break if
      merged; the log of the failed step says what, in plain language.
-   - **Claude Content Review** (for corpus and documentation changes) argues against the change
-     according to [`REVIEW.md`](REVIEW.md). Read it as an antagonist's case, not a verdict.
-   - **Claude Code Review** (for changes to `_build/`, `.github/` or `assets/`).
-3. To see the built site before merging: open the Validate run → "Artifacts" → download
-   `site-preview`, unzip, open `index.html`.
-4. Merge. **Deploy** builds the site again and publishes it, usually within two minutes. If
-   validation fails at that point, nothing is published and the live site stays as it was.
+   - **Claude Content Review** (when the change touches `content/`, `site/`, `docs/`, README,
+     MAINTAINING or CLAUDE.md) argues against the change according to [`REVIEW.md`](REVIEW.md).
+     Read it as an antagonist's case, not a verdict.
+   - **Claude Code Review** (when the change touches `_build/`, `.github/` or `assets/`).
+3. To see what changed on the site: open the Validate run. Its summary lists every page the change
+   adds, removes or alters, and two downloads sit under "Artifacts": `site-diff` (the changes) and
+   `site-preview` (the whole built site: unzip it and open `index.html`).
+4. Merge. `main` accepts a merge only through a pull request whose required checks have passed
+   (see [Settings](#settings-that-live-outside-the-files)). **Deploy** then builds the site again
+   and publishes it, usually within two minutes. If validation fails at that point, nothing is
+   published and the live site stays as it was.
 
-You never need to run Python or touch HTML.
+You never need to run Python. The only HTML you edit is the site's own text in `site/copy/`.
 
 ## Everyday edits
 
 **Edit the home page, About, the footer or other site text.** Each is a file in `site/copy/`:
 `home.html`, `about.html`, `footer.html`, `404.html`, `cite.html` (the citation block),
-`seam-note.html`, `ends-at-seam.html`, `section-note.html` (under the cards on a section page) and
-`record-key.html` (the Record's reading panel). Edit the text as HTML. Leave `{{ … }}` and `{% … %}`
+`seam-note.html`, `ends-at-seam.html`, `section-note.html` (under the cards on a section page),
+`record-key.html` (the Record's reading panel), `log-key.html` (the Log's reading panel) and
+`log-draft.html` (the banner on a draft log entry). Edit the text as HTML. Leave `{{ … }}` and `{% … %}`
 as they are: they fill in links, names and lists. `{# … #}` is a comment and is not published. A
 page's title and search description are the `{% set title = … %}` and `{% set description = … %}`
 lines at the top. If an edit breaks the template, Validate fails and names the file and line.
+
+Wording an agent drafted for these pages is marked on the page as "Draft wording, pending the
+author's revision": by `provisional: true` on a section in `site/sections.yml`, or by a span with
+class `provisional` in the file (as on the footer's licence line). Remove the marker once the wording
+is yours.
 
 Page structure (the shell, the masthead, the page layouts) is in `_build/templates/`; change it there
 only when the layout itself should change.
@@ -57,7 +80,7 @@ type: note
 # … your own fields …
 # Site metadata: how this document is published. The prose above and below is the author's.
 site:
-  section: notes                 # foundations | seam | instruments | rationales | notes
+  section: notes                 # foundations | seam | instruments | notes
   slug: the-good-is-not-its-measure   # the permanent URL; lowercase words and hyphens
   order: 25                      # reading order within the section; existing pages use 10, 20, 30…
   kicker: Note · Measure         # the small label above the title
@@ -98,11 +121,13 @@ Add `verdict: YES|NO|ABSTAIN` to the block if you want the Record to show what a
 concludes when no vote was cast (it is never shown beside a vote). Then add its Record row (see
 "Link a rationale before its vote is read" below). Validate checks that the two agree.
 
+A rationale is archived the same way whether or not you voted: one for an action you did not vote
+on appears on the Record as "No vote cast", with what it concludes if you gave a `verdict`.
+
 **Archived rationales are frozen.** Once a rationale is final, add the line Validate's warning gives
 you to `site/archive.lock`. After that its text cannot change: a correction goes at the end, under
 an `## Addendum — <date>` heading. The text anchored on chain stays the authoritative version; the
-lock only keeps the repository copy from drifting silently. This works the same whether or not you voted: a rationale for an action you
-did not vote on appears on the Record as "No vote cast".
+lock only keeps the repository copy from drifting silently.
 
 ## The Record
 
@@ -116,8 +141,9 @@ sync reads Koios for each credential in `site/site.yml` and opens or updates one
 `title`, `action_type`, `proposed`, `date`, `tx`, `token`, `anchor`, `outcome`, and `checked` (the day
 it first read the chain for an action you did not vote on and found no vote; until then the page
 says "Not yet read from the chain", not "No vote cast"). If Koios has nothing new, no
-pull request appears. The description lists what was added or changed and the validator's result;
-to run Validate and the content review on it too, close the pull request and reopen it.
+pull request appears. The description lists what was added or changed and the validator's result.
+GitHub does not run checks on a pull request a workflow opened, and `main` requires them, so
+**close the pull request and reopen it** before merging: that runs Validate and the content review.
 
 **What is yours.** `framework`, `note`, `rationale`, `postures` and `moments`. New rows arrive with
 them empty. Fill them on the sync's branch before merging, or later in any pull request, or leave
@@ -166,9 +192,9 @@ the draft banner, in `site/sections.yml` and `site/copy/log-*.html`) is draft wo
 `provisional: true` marks it. The section has `home: false`, so it has no door on the home page;
 remove that line when you want one, and the home page's "Five ways in" will need your words.
 
-**Drafts.** Every entry was seeded from the consolidated draft and carries `draft: true`. That
-means Claude consolidated the wording from your rationales and you have not reviewed it. A draft
-is checked for shape only. **To review an entry**, edit it as you like, give a posture its
+**Drafts.** The entries were seeded from the consolidated draft with `draft: true`, which means
+Claude consolidated the wording from your rationales and you have not yet reviewed it. A draft is
+checked for shape only; the sweep counts how many remain. **To review an entry**, edit it as you like, give a posture its
 `review_by` date (and its `derivation` if you want one), and delete the `draft: true` line. From
 then on the rules below protect it, checked against `main` on every pull request.
 
@@ -202,9 +228,11 @@ another entry beside it, for a reader who meets one without the other.
 would populate them. Each claim about an entity cites `evidence` from outside this repository, a
 GAID or a url; a reviewed claim without it fails Validate.
 
-**Only you take an entry out of draft.** Validate fails if a commit by an agent (author Claude, or
-a `Co-Authored-By: Claude` trailer) removes a `draft: true` line, and a reviewed entry can never be
-marked draft again or removed.
+**Only you take an entry out of draft, and only you change a reviewed one.** Validate fails if a
+commit by an agent (author Claude, or a `Co-Authored-By: Claude` trailer) removes a `draft: true`
+line, or changes or removes an entry you have reviewed; an agent proposes such a change in the pull
+request description instead. Whoever commits, a reviewed entry can never be marked draft again or
+removed.
 
 To check the log by itself: `python3 _build/trajectory.py` (add `--base <checkout of main>` to apply
 the comparison rules locally).
@@ -255,8 +283,10 @@ authorship check fails such a commit. Ask for a correction and it is drafted in 
 description, for you to commit.
 
 **Seam reviews** are moments with `type: seam-review`. SR-2027-01 is seeded for 15 January 2027
-with the nine calibration items to read. Before publishing, set `next_review`: Validate fails a
-published seam review without one. Each calibration item you read gets a reading in its own file
+with the nine calibration items to read. Its `period.from` is empty: no seam review has been held
+yet (the pipeline coherence pass of 2026-09-09 said it was not one), so the start of the period is
+yours to set. Before publishing, set `next_review`: Validate fails a published seam review without
+one. Each calibration item you read gets a reading in its own file
 (`readings`, with `review: SR-2027-01`, the date and the reading); Validate checks the review
 exists. A reading may carry `sources` (outside urls); the review's page marks each item read as
 resting on an outside source or on the Record and the framework only. The sweep shows the review
@@ -273,8 +303,10 @@ Record later gains a row for the period, they change.
 
 `site/sections.yml` lists the sections in order. A section whose wording is still a draft carries
 `provisional: true`, and its page says so; remove the line once the wording is yours. A section
-with `home: false` is in the navigation but has no door on the home page. A retired
-section's copy is kept verbatim in `site/retired-sections.yml`.
+with `home: false` is in the navigation but has no door on the home page. Three sections are built
+from data rather than documents: the Log (`kind: log`), Moments (`kind: moments`, hidden until a
+moment is published) and the Record (`kind: record`). A retired section's copy is kept verbatim in
+`site/retired-sections.yml`.
 
 ## Moving a page
 
@@ -308,6 +340,12 @@ or `section` of a published page.
 | `Moment … has changed since it was published` | A published body was edited | Undo the edit; put the correction under `## Addendum — YYYY-MM-DD` at the end |
 | `Moment … recalls …` | A recall names a moment or section that does not exist, or a published moment recalls a draft | Fix the id or `#anchor` (the heading's address), or publish the earlier moment first |
 | `Moment … is a published seam review with no next_review` | The next review has no date | Set `next_review` |
+| `Posture … has no review_by` | A reviewed position has no review date | Give it one |
+| `… review_by moved from … to … without a new history entry` | A review date was deferred without a reason | Add a `history` entry with `date`, `change` and `reason` |
+| `warning: Posture … is suspended` | Its review date has passed | Review it, or defer the date with a reason |
+| `… was removed` / `… was edited or removed` / `… has been marked draft again` | A reviewed entry, instance, annotation or reading was changed in a way the log only grows by | Undo it; retract an instance or add an annotation instead |
+| `Commit … (an agent's) …` | An agent's commit took an entry out of draft, changed a reviewed entry or a published moment, or published one | Make that change yourself, from the proposal in the pull request description |
+| `Every file has a licence (REUSE)` step fails | A new file matches no rule in `REUSE.toml` | Add or extend an annotation (see [Licensing](#licensing)) |
 
 ## Working with Claude
 
@@ -324,14 +362,16 @@ It reads `CLAUDE.md` and works on a branch, and changes come back as a pull requ
 
 Only you can start it: the workflow runs for the repository's owner and no one else. It can
 commit and push the branch it works on, open a pull request and comment; it cannot merge or push
-another branch. An agent's commit that removes a `draft: true` line or changes an entry you have
-reviewed fails Validate: it proposes such changes in the pull request description, and you make
-them.
+another branch. An agent's commit that takes an entry out of draft, changes an entry you have
+reviewed, or publishes or changes a moment fails Validate: it proposes such changes in the pull
+request description, and you make them. Replies can take a few minutes to appear when Actions is
+busy.
 
 **The sweep.** Every Monday, after the Record sync, the Sweep workflow runs `_build/sweep.py` and
 updates one issue labelled `sweep`: passed and nearing review dates, rows not yet read from the
 chain, an open Record-sync pull request, archived rationales not yet locked, drafts outstanding,
-entity claims without evidence, calibration items not yet read. A script decides what is due, not
+entity claims without evidence, a seam review whose date is near or past, and calibration items
+not yet read (with the review that will read them). A script decides what is due, not
 an agent; to change what counts, change the script. The issue gets a comment only when the due
 list has changed. Below it, **for information** and never as due, are the actions still open at
 the Record's last change, with your vote if one is on chain; a new action there sends no
@@ -366,9 +406,12 @@ annotation with its author and licence.
 | Deployment environment | Settings → Environments → `github-pages` | Created by the first deploy; deploys only from `main` |
 | Record sync pull requests | Settings → Actions → General → Workflow permissions | Tick **Allow GitHub Actions to create and approve pull requests** |
 | Sweep issue | Created by the first Sweep run, with the `sweep` label | Close it to stop the comments; the next run opens a new one |
-| Protect `main` | Settings → Rules → Rulesets → New branch ruleset, target `main` | **Require a pull request before merging**, **Block force pushes**, **Restrict deletions**; no bypass for apps. This is what actually stops a push to `main`; the rest is instruction and narrowed tools. |
+| Protect `main` | Settings → Rules → Rulesets → "main Protection" | Target: the **default branch** only (a ruleset on all branches blocks every branch push, the Claude action's included). Rules: **Require a pull request**, **Require status checks**: `build-and-validate` and `content-review`, **Block force pushes**, **Restrict deletions**; no bypass. This is what actually stops a push to `main`; the rest is instruction and narrowed tools. |
 
-## What changes in later phases
+## What comes next
 
-The restructure plan (`docs/restructure/PLAN.md`, §12) next archives the rationales behind the
-Record of every on-chain act, then adds the Log and Moments, each with its own recipes here. This file is updated in the same pull request as each phase.
+Phases 0 to 4 of the restructure plan (`docs/restructure/PLAN.md`, §12) are done: the content
+model, the Record, the Log, the sweep and verbs, and Moments. Phase 5, intake reading the log
+before a new rationale is written, waits until enough entries are reviewed and the first seam
+review is published, so that drafts do not become priors. This file is updated in the same pull
+request as any change it describes.
