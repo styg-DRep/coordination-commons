@@ -586,3 +586,8 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus{ opacity:1; }
 .tag-inside{ color:var(--muted); border:1px dashed var(--rule); }
 .discussed{ margin-top:2rem; }
 .rec-moments{ font-size:.85rem; color:var(--muted); margin:.2rem 0; }
+
+/* ---------- Licence line in the footer ---------- */
+
+.site-foot .fine.licence{ margin-top:.9rem; padding-top:0; border-top:0; }
+.site-foot .fine.licence .provisional{ margin:0 0 0 .3rem; font-size:.72rem; padding:0 .4rem; }

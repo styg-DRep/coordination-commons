@@ -343,6 +343,20 @@ repository. It follows the same `CLAUDE.md`, and the same verbs.
 Either way, Claude does not write the corpus's arguments or the Moments; it handles structure,
 metadata, checks and drafts for your review.
 
+## Licensing
+
+Every file's licence is set by path in `REUSE.toml` (see `LICENSE.md`): writing CC BY-SA 4.0,
+code MIT, the Record and the lock files CC0, the fonts OFL. A new file is covered automatically
+by the rule for its place: a new corpus page, rationale or moment is CC BY-SA, a new file under
+`_build/` is MIT. If you add a file somewhere the rules do not fit (new code outside `_build/`, a
+data file meant to be CC0, anything by someone else), add or extend an annotation in
+`REUSE.toml`; the last matching annotation wins. Validate runs `reuse lint` and fails if any file
+is uncovered.
+
+Quoting someone else's work inside your writing needs nothing here: the quotation keeps its own
+terms, and `LICENSE.md` says so. A whole file of someone else's (a copy of a CIP, say) needs its own
+annotation with its author and licence.
+
 ## Settings that live outside the files
 
 | Setting | Where | Value |
