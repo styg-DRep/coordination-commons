@@ -21,7 +21,8 @@ apply, and the ones that compare against the base branch protect it from then on
   - a reflexive entry's status is never closed, resolved or discharged; its annotations are
     appended, never edited or removed;
   - a calibration reading, once written, is not edited or removed; a reviewed item states the
-    observation that would show it wrong (`test`), and any `sources` are outside urls;
+    observation that would show it wrong (`test`), and any `sources`, on the item or on a reading,
+    are outside urls;
   - a reviewed entity claim cites `evidence` from outside this repository (a GAID or a url);
   - a reviewed entry is never removed, and never marked draft again. Who may remove `draft` at all
     (the maintainer) is checked from commit authorship by _build/check_draft_authorship.py.
@@ -295,6 +296,11 @@ def problems(root=ROOT, base_root=None, today=None):
         for src in c.get("sources") or []:
             if not isinstance(src, dict) or not str(src.get("url", "")).startswith("http"):
                 errors.append(f"{where}: each entry in `sources` needs a `url` (an outside primary source).")
+        for x in c.get("readings") or []:
+            for src in (x.get("sources") or []) if isinstance(x, dict) else []:
+                if not isinstance(src, dict) or not str(src.get("url", "")).startswith("http"):
+                    errors.append(f"{where}: a reading's `sources` need a `url` each (an outside source); the "
+                                  f"seam review shows which readings rest on one.")
         old = base_c.get(c.get("id"))
         if old and not old.get("draft"):
             done = [x for x in old.get("readings") or [] if isinstance(x, dict) and x.get("reading")]

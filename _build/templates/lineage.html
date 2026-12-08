@@ -1,7 +1,7 @@
 {#- The derivation lineage panel. `edges` is a list of (relation, label, target or none);
     labels arrive escaped. -#}
 {% if edges %}<section class="panel" id="lineage">
-  <h3>Derivation lineage</h3>
+  <h3>{{ lineage_title if lineage_title is defined else "Derivation lineage" }}</h3>
   <ul class="lineage">{% for relname, label, target in edges %}<li><span class="rel">{{ relname|esc }}</span><span>{% if target is none %}{{ label }}{% else %}<a href="{{ target }}">{{ label }}</a>{% endif %}</span></li>{% endfor %}</ul>
 </section>
 {% endif %}

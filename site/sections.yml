@@ -38,6 +38,17 @@
   lede: A rationale reads one action. The log carries what the readings leave standing — positions that
     expire unless reviewed, threads that gain instances as actions pass, a register of what the practice
     owes about itself that is never closed, and questions about the instruments, read at seam reviews.
+- slug: moments
+  kind: moments    # generated from content/moments/: published moments only; hidden until the first is published
+  provisional: true   # the wording below is a draft; remove once it is yours
+  home: false      # no door on the home page; remove to add one
+  name: Moments
+  kicker: Dated, and kept as they were
+  blurb: Pieces written for the time they were made and frozen when published. Corrections come as
+    dated addenda; a later piece can recall an earlier one, quoted as it was then.
+  lede: The corpus is rewritten to show current understanding. Moments are not. Each is dated, kept as
+    published, and corrected only by addenda, so that read in order they show the path the corpus
+    leaves out.
 - slug: record
   kind: record     # generated from content/log/record.yml, not from documents
   provisional: true   # the wording below is a draft; remove this line once it is yours
