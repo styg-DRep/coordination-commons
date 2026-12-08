@@ -47,6 +47,10 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
 - `_build/validate.py` — checks a built site against the locks.
 - `site/urls.lock`, `site/anchors.lock` — every published path and section anchor.
 - `assets/` — the stylesheet and script.
+- `REUSE.toml`, `LICENSES/`, `LICENSE.md` — every file's licence, by path: writing CC BY-SA 4.0,
+  code MIT, the Record and the lock files CC0, the fonts OFL. A new file is covered by the rule for
+  its place; one that fits none needs an annotation (the last matching one wins). Quotations from
+  other works keep their own terms; never relicense someone else's file.
 - `.github/workflows/` — validate (PRs), deploy (main), claude, claude-code-review (code),
   claude-content-review (content, against `REVIEW.md`).
 
@@ -63,6 +67,7 @@ python3 _build/test_moments.py       # when touching the rules for moments (_bui
 python3 _build/test_check_draft_authorship.py   # when touching the authorship check
 python3 _build/test_fetch_attachment.py         # when touching the attachment fetcher
 python3 _build/check_draft_authorship.py origin/main   # before pushing log changes
+reuse lint                           # every file has a licence (pip install reuse==6.3.0)
 ```
 
 ## Invariants
