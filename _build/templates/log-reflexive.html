@@ -16,6 +16,7 @@
       {% if x.draft %}{% include "copy/log-draft.html" %}{% endif %}
       <div class="body log-body">{{ x.body }}</div>
       {% if x.annotations %}<h3>Annotations</h3><ol class="log-history">{% for a in x.annotations %}<li>{{ a }}</li>{% endfor %}</ol>{% endif %}
+      {%- with discussed = x.discussed %}{% include "discussed.html" %}{% endwith %}
     </section>
 {% endfor %}  </div>
 </div>{% endblock %}
