@@ -562,3 +562,5 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus{ opacity:1; }
 .log-cases{ border-collapse:collapse; font-size:.84rem; width:100%; }
 .log-cases th, .log-cases td{ text-align:left; vertical-align:top; padding:.4rem .6rem; border-bottom:1px solid var(--rule-soft); }
 .log-cases th{ font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:650; }
+.site-foot .fine.licence{ margin-top:.9rem; padding-top:0; border-top:0; }
+.site-foot .fine.licence .provisional{ margin:0 0 0 .3rem; font-size:.72rem; padding:0 .4rem; }
