@@ -209,6 +209,44 @@ marked draft again or removed.
 To check the log by itself: `python3 _build/trajectory.py` (add `--base <checkout of main>` to apply
 the comparison rules locally).
 
+## Moments
+
+A moment is a dated piece written for its time and frozen once published: one file in
+`content/moments/`, named `<date>-<slug>.md`, with the frontmatter of
+`docs/restructure/templates/moment.md` (or `seam-review.md`) and your prose as the body. Agents
+can seed the frontmatter; the body is always yours, and only you publish.
+
+**Writing one.** Keep `status: draft` while you write. A draft is not on the site (that arrives in
+Phase 4b, for published moments only), but Validate still checks it:
+- `about` names what it is about, each with a `rel` (your word: revisits, cites, answers…) and a
+  `ref`: `log/ER-01`, `archive/<slug>`, `corpus/<section>/<slug>`, `record/<row id>`, or another
+  moment's id;
+- `{{ recall M-2026-01-30-constitution-v1 #rights-protection }}` on its own line pulls an earlier
+  moment's section forward: the moment and the section must exist. The page will show that
+  section's first paragraph, dated and linked, and the earlier moment will list this one under
+  "Recalled by".
+
+**Publishing.** Set `status: published`. Validate then fails with a line beginning `Moment … is
+published but not in site/moments.lock`, ending with the exact line to add: add it to
+`site/moments.lock` in the same pull request. From then on the body is frozen.
+
+**Correcting a published moment.** Never edit the body. Add at the end:
+
+```
+## Addendum — 2027-03-01
+
+What changed, and why.
+```
+
+Addenda are dated, in order, and only ever added to.
+
+**Seam reviews** are moments with `type: seam-review`. SR-2027-01 is seeded for 15 January 2027
+with the nine calibration items to read. Before publishing, set `next_review`: Validate fails a
+published seam review without one. Each calibration item you read gets a reading in its own file
+(`readings`, with `review: SR-2027-01`, the date and the reading); Validate checks the review
+exists. The sweep shows the review when its date is near, and the next one once the date it names
+approaches.
+
 ## Sections
 
 `site/sections.yml` lists the sections in order. A section whose wording is still a draft carries
@@ -244,6 +282,10 @@ or `section` of a published page.
 | `Record row "…" links rationale "…", which is about …` | A row and its rationale are about different actions | Put the rationale on the row for the action it was written for; never move a row's `action` |
 | `Record id "…" is used twice` / `… are the same act` | A duplicated row | Remove the duplicate you added; ids already published stay |
 | `Archived rationale "…" has no Record row` | A rationale was archived without its row | Add a row with its `id`, `action`, `rationale` and `framework: true` |
+| `Moment … is published but not in site/moments.lock` | You published a moment | Add the line the message ends with to `site/moments.lock` |
+| `Moment … has changed since it was published` | A published body was edited | Undo the edit; put the correction under `## Addendum — YYYY-MM-DD` at the end |
+| `Moment … recalls …` | A recall names a moment or section that does not exist, or a published moment recalls a draft | Fix the id or `#anchor` (the heading's address), or publish the earlier moment first |
+| `Moment … is a published seam review with no next_review` | The next review has no date | Set `next_review` |
 
 ## Working with Claude
 

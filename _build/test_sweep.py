@@ -73,7 +73,24 @@ def main():
                   calibration=[{"id": "CAL-01", "readings": []}, {"id": "CAL-02", "readings": [{"review": "SR"}]}]))
     assert "threads: 1 of 2 in draft" in t
     assert 'E: "c" has no outside evidence' in t and '"d"' not in t
-    assert "1 items not yet read (CAL-01)" in t
+    assert "1 calibration items not yet read (CAL-01). They are read at a seam review; none has a date yet" in t
+
+    # seam reviews
+    def sweep_with(ms, cal=True):
+        data = base(calibration=[{"id": "CAL-01", "readings": []}] if cal else [])
+        return S.render(S.compute(data, [], [], [], TODAY, None, ms), TODAY)
+    sr = {"id": "SR-2027-01", "type": "seam-review", "title": "Seam review", "status": "draft"}
+    far = sweep_with([dict(sr, date="2027-01-15")])
+    assert "SR-2027-01 (Seam review) is dated" not in far                    # 40 days: not yet near
+    assert "read at the next seam review (SR-2027-01, 2027-01-15)" in far
+    assert "is dated 2026-12-20, in 14 days" in sweep_with([dict(sr, date="2026-12-20")])
+    assert "has passed (5 days), and is not published" in sweep_with([dict(sr, date="2026-12-01")])
+    done = dict(sr, status="published", date="2026-09-09")
+    assert "named by SR-2027-01 for 2026-12-01, has passed (5 days) and none is drafted" in sweep_with(
+        [dict(done, next_review="2026-12-01")])
+    assert "none is drafted" not in sweep_with([dict(done, next_review="2026-12-01"),
+                                                dict(sr, id="SR-2027-02", date="2027-03-01")])
+    assert "is in 9 days and none is drafted" in sweep_with([dict(done, next_review="2026-12-15")], cal=False)
 
     print("sweep rules: OK")
 

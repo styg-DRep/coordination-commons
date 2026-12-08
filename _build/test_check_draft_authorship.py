@@ -42,6 +42,38 @@ def scenario(start, change, author=(), message="change"):
         return r.returncode, r.stdout
 
 
+MOMENT = ("---\nid: M-2027-02-01-a\nkind: moment\ntype: note\ntitle: A\ndate: 2027-02-01\n"
+          "status: {status}\n---\n\nThe body.\n")
+
+
+def with_moment(status):
+    """A starting TL-01 (reviewed) plus a moment with the given status, in the base commit."""
+    def setup(repo):
+        d = repo / "content/moments"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "2027-02-01-a.md").write_text(MOMENT.format(status=status))
+    return setup
+
+
+def moment_scenario(start_status, change, author=()):
+    with tempfile.TemporaryDirectory() as repo:
+        git(repo, "init", "-q")
+        git(repo, "config", "user.name", "styg")
+        git(repo, "config", "user.email", "styg@example")
+        Path(repo, "content/log/threads").mkdir(parents=True)
+        Path(repo, "content/log/threads/TL-01-t.md").write_text(REVIEWED)
+        if start_status:
+            with_moment(start_status)(Path(repo))
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "base")
+        git(repo, "branch", "base")
+        change(Path(repo))
+        git(repo, "add", "-A")
+        git(repo, *author, "commit", "-qm", "change")
+        r = subprocess.run([sys.executable, str(SCRIPT), "base"], cwd=repo, capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+
 def edit_body(repo):
     p = repo / "content/log/threads/TL-01-t.md"
     p.write_text(p.read_text().replace("Reading.", "Reading, edited."))
@@ -74,6 +106,24 @@ def main():
     # drafts and new entries stay open to agents
     assert scenario(DRAFTED, edit_body, AGENT)[0] == 0
     assert scenario(REVIEWED, add_entry, AGENT)[0] == 0
+    # 3. moments: an agent may draft one, never publish or change a published one
+    publish = with_moment("published")
+    assert moment_scenario(None, with_moment("draft"), AGENT)[0] == 0
+    code, out = moment_scenario("draft", publish, AGENT)
+    assert code == 1 and "publishes the moment M-2027-02-01-a" in out, out
+    assert moment_scenario(None, publish, AGENT)[0] == 1           # created already published
+    assert moment_scenario("draft", publish)[0] == 0               # the maintainer publishes
+
+    def addendum(repo):
+        p = repo / "content/moments/2027-02-01-a.md"
+        p.write_text(p.read_text() + "\n## Addendum — 2027-03-01\n\nA correction.\n")
+    code, out = moment_scenario("published", addendum, AGENT)
+    assert code == 1 and "changes the published moment" in out, out
+    assert moment_scenario("published", addendum)[0] == 0
+
+    def drop(repo):
+        (repo / "content/moments/2027-02-01-a.md").unlink()
+    assert "removes the published moment" in moment_scenario("published", drop, AGENT)[1]
     print("draft authorship: OK")
 
 
