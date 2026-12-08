@@ -112,6 +112,13 @@ def main():
     code, out = moment_scenario("draft", publish, AGENT)
     assert code == 1 and "publishes the moment M-2027-02-01-a" in out, out
     assert moment_scenario(None, publish, AGENT)[0] == 1           # created already published
+
+    def publish_with_lock(repo):                                    # and with its lock line, in one commit
+        publish(repo)
+        (repo / "site").mkdir(exist_ok=True)
+        (repo / "site/moments.lock").write_text("M-2027-02-01-a sha256:abc\n")
+    code, out = moment_scenario(None, publish_with_lock, AGENT)
+    assert code == 1 and "publishes the moment M-2027-02-01-a" in out, out
     assert moment_scenario("draft", publish)[0] == 0               # the maintainer publishes
 
     def addendum(repo):

@@ -129,6 +129,12 @@ def main():
     assert ok(run(more, lock=lock_of(p), base=base_add))
     assert ok(run(moment(), base={"items": [moment()]})), "drafts change freely"
 
+    # the lock itself is append-only: re-hashing an edited body in the same commit fails
+    assert fires(run(edited, lock=lock_of(edited), base=base), "the line for M-2026-01-10-a was changed")
+    assert fires(run(p, lock={}, base=base), "the line for M-2026-01-10-a was removed")
+    q = moment("M-2026-02-01-q", date="2026-02-01", status="published")
+    assert ok(run(p, q, lock={**lock_of(p), **lock_of(q)}, base=base)), "adding a line is fine"
+
     # seam reviews
     sr = dict(type="seam-review", date="2027-01-15", calibration_read=["CAL-01"])
     assert ok(run(moment("SR-2027-01", **sr), cals=[("CAL-01", [])]))

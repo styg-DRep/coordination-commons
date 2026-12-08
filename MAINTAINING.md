@@ -238,7 +238,12 @@ published but not in site/moments.lock`, ending with the exact line to add: add 
 What changed, and why.
 ```
 
-Addenda are dated, in order, and only ever added to.
+Addenda are dated, in order, and only ever added to. A line in `site/moments.lock` is never
+changed or removed, so a published body cannot be re-hashed after an edit, by anyone.
+
+Agents do not edit a published moment at all, addenda included, even to fix a typo: the
+authorship check fails such a commit. Ask for a correction and it is drafted in the pull request
+description, for you to commit.
 
 **Seam reviews** are moments with `type: seam-review`. SR-2027-01 is seeded for 15 January 2027
 with the nine calibration items to read. Before publishing, set `next_review`: Validate fails a

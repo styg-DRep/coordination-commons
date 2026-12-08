@@ -18,8 +18,9 @@ never an agent's (CLAUDE.md invariant 7). The rules (PLAN §5.4, §6):
     the section must exist, and a published moment recalls only published moments;
   - **frozen on publish**: a published moment's body (everything before its first
     `## Addendum — YYYY-MM-DD` heading) must match its line in site/moments.lock; addenda come
-    after the body, dated, in order; compared with the base branch, a published moment is never
-    removed or returned to draft, and its addenda are only ever added to;
+    after the body, dated, in order; compared with the base branch, a lock line is never changed or
+    removed (so a body cannot be edited by re-hashing it in the same commit, whoever commits), a
+    published moment is never removed or returned to draft, and its addenda are only ever added to;
   - a published seam review names `next_review`, a date after its own, and the calibration items
     it read exist; a calibration reading's `review` names an existing seam review.
 """
@@ -220,6 +221,13 @@ def problems(root=ROOT, base_root=None):
                           f'edited: put a correction under a "## Addendum — YYYY-MM-DD" heading at the end.')
 
     if base_root:
+        base_lock = read_lock(base_root)
+        for mid, line in base_lock.items():
+            if mid not in lock:
+                errors.append(f"{LOCK}: the line for {mid} was removed. Lines in the lock are never removed.")
+            elif lock[mid].strip() != line.strip():
+                errors.append(f"{LOCK}: the line for {mid} was changed. A published moment's hash is set once, "
+                              f"so its body cannot be edited by changing the lock in the same commit.")
         base = {m.get("id"): m for m in load(base_root)}
         now = {m.get("id"): m for m in ms}
         for mid, old in base.items():
