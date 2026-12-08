@@ -3,18 +3,15 @@ name: Claude Content Review
 # The standing antagonist. Reviews changes to the corpus, the log and the repository's own
 # documentation against REVIEW.md: it argues against the change rather than polishing it.
 # Code changes are reviewed separately by claude-code-review.yml.
+#
+# `content-review` is a required check on main, so this job runs on every pull request and always
+# reports. The first step decides from the PR's changed files whether the review applies; when no
+# file matches, the review is skipped and the job still finishes green. (A `paths:` filter on the
+# trigger would leave a code-only PR waiting for a check that never runs.)
 
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    paths:
-      - "content/**"
-      - "site/**"
-      - "docs/**"
-      - "README.md"
-      - "MAINTAINING.md"
-      - "CLAUDE.md"
-      - "REVIEW.md"
 
 jobs:
   content-review:
@@ -24,12 +21,38 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
+      - name: Does the change touch content or documentation?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # The paths the review covers. Edit this list, not the trigger.
+          # Fetched first, so that if the list cannot be read the job fails visibly instead of
+          # skipping the review.
+          files=$(gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only)
+          relevant=false
+          while IFS= read -r f; do
+            case "$f" in
+              content/*|site/*|docs/*|README.md|MAINTAINING.md|CLAUDE.md|REVIEW.md) relevant=true ;;
+            esac
+          done <<< "$files"
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+          if [ "$relevant" = true ]; then
+            echo "Content or documentation changed: running the review."
+          else
+            echo "No content or documentation changed: nothing to review, so this check passes without a review." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Checkout repository
+        if: steps.scope.outputs.relevant == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
       - name: Run adversarial content review
+        if: steps.scope.outputs.relevant == 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
