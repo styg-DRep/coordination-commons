@@ -64,6 +64,7 @@ python3 _build/test_record_sync.py   # when touching the Record sync
 python3 _build/test_trajectory.py    # when touching the log's rules
 python3 _build/test_sweep.py         # when touching the sweep (_build/sweep.py)
 python3 _build/test_moments.py       # when touching the rules for moments (_build/moments.py)
+python3 _build/test_moment_pages.py  # when touching moment pages (builds a scratch copy with moments published)
 python3 _build/test_check_draft_authorship.py   # when touching the authorship check
 python3 _build/test_fetch_attachment.py         # when touching the attachment fetcher
 python3 _build/check_draft_authorship.py origin/main   # before pushing log changes

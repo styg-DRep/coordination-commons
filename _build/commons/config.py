@@ -16,6 +16,11 @@ try:
     REDIRECTS = content.load_redirects()
 except content.ContentError as e:
     sys.exit(f"error:   {e}")
+# The Moments section appears once a moment is published; drafts are never built.
+sys.path.insert(0, str(ROOT / "_build"))
+import moments as _moments  # noqa: E402
+if not _moments.published(ROOT):
+    FUNNELS = [f for f in FUNNELS if f.get("kind") != "moments"]
 FUNNEL_BY_SLUG = {f["slug"]: f for f in FUNNELS}
 
 MANIFEST_BY_SLUG = {}

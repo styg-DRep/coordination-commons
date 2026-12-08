@@ -40,11 +40,19 @@ jobs:
       - name: Check the trajectory log's rules
         run: python _build/test_trajectory.py
 
+      - name: Every file has a licence (REUSE)
+        run: |
+          pip install reuse==6.3.0
+          reuse lint
+
       - name: Check the sweep's rules
         run: python _build/test_sweep.py
 
       - name: Check the rules for moments
         run: python _build/test_moments.py
+
+      - name: Build moment pages from a scratch copy with moments published
+        run: python _build/test_moment_pages.py
 
       - name: Check the authorship tripwire and the attachment fetcher
         run: |

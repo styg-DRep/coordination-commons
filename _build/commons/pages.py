@@ -9,6 +9,7 @@ import yaml
 
 from . import render as R
 from .config import FUNNEL_BY_SLUG, FUNNELS, MANIFEST, REDIRECTS, ROOT, SITE, SRC
+from . import moments_pages as MP
 from .edges import parse_edges
 from .markdown_doc import anchor_headings, clean_markdown, render_markdown, split_frontmatter
 from .render import esc, page, rel, render, write
@@ -57,6 +58,7 @@ def build_node(node, prev_node, next_node):
         title=title, description=desc, subtitle=subtitle,
         meta=[(k, v) for k, v in meta.items() if v], section=FUNNEL_BY_SLUG[node["funnel"]], node=node,
         toc=toc, body_html=body_html, seam_html=seam_html, tail=tail, edges=edges,
+        discussed=MP.discussed_in(f"corpus/{node['path']}", r),
         url=f"{SITE['base'].rstrip('/')}/{node['path']}/", prev=prev_node, next=next_node))
 
 
@@ -118,6 +120,7 @@ def record_view(row, credentials):
                           f"{row['rationale']}/rationale.md") if row.get("rationale") else None,
         "anchor": anchor, "anchor_url": anchor if anchor and re.match(r"^https?://", anchor) else None,
         "tx": row.get("tx"),
+        "moments": MP.discussed_in(f"record/{row['id']}", "../"),
     }
 
 

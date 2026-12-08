@@ -40,6 +40,14 @@ https://styg-DRep.github.io/coordination-commons/foundations/rights/#the-right-t
 Published URLs and section anchors do not change. The repository enforces this: a change that would
 stop serving a published page cannot be published, and a vanished anchor is flagged.
 
+## Licensing
+
+The writing is [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt): credit it to *Styg (DRep @styg50), The
+Coordination Commons*, with the page's address. The build code is [MIT](LICENSES/MIT.txt), the
+Record's chain data [CC0](LICENSES/CC0-1.0.txt), and the fonts keep their own
+[OFL](LICENSES/OFL-1.1.txt). Quotations from other works keep their own terms. Every file's licence
+is set by path in [`REUSE.toml`](REUSE.toml); [`LICENSE.md`](LICENSE.md) has the details.
+
 ## How the repository works
 
 The pages are written in markdown and the site is generated from them by GitHub Actions on every
