@@ -15,7 +15,9 @@ What it reports:
   - the archive: archived rationales not yet locked in site/archive.lock;
   - drafts awaiting review, by kind;
   - entity claims without outside evidence;
-  - calibration items not yet read.
+  - seam reviews: a draft review whose date is near or has passed, and the next review named by
+    the latest published one, once it is near or has passed;
+  - calibration items not yet read, and the seam review that will read them.
 
 Then, after the due list and apart from it, **for information**: the actions in the Record that
 were still open at its last change. They are not due: a vote is the maintainer's to cast or not
@@ -32,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_build"))
+import moments as moments_mod  # noqa: E402
 import record_sync  # noqa: E402
 import trajectory  # noqa: E402
 
@@ -45,7 +48,36 @@ def _d(v):
     return d if isinstance(d, dt.date) else None
 
 
-def compute(data, rows, archived, locked, today, record_sync_pr=None):
+def seam(moments, today):
+    """(lines, next) for seam reviews: what is due, and the review the calibration items wait for."""
+    srs = [m for m in moments or [] if m.get("type") == "seam-review"]
+    lines, upcoming = [], None
+    drafts = sorted((m for m in srs if m.get("status") != "published" and _d(m.get("date"))),
+                    key=lambda m: _d(m["date"]))
+    for m in drafts:
+        d = _d(m["date"])
+        upcoming = upcoming or (m["id"], d)
+        if d < today:
+            lines.append(f'{m["id"]} ({m.get("title", "")}) is dated {d}, which has passed ({(today - d).days} days), '
+                         f"and is not published.")
+        elif (d - today).days <= NEAR:
+            lines.append(f'{m["id"]} ({m.get("title", "")}) is dated {d}, in {(d - today).days} days. Its '
+                         f"calibration items and counts are ready to read; the body is yours.")
+    pub = sorted((m for m in srs if m.get("status") == "published" and _d(m.get("date"))), key=lambda m: _d(m["date"]))
+    if pub:
+        last, nr = pub[-1], _d(pub[-1].get("next_review"))
+        if nr and not any(_d(m["date"]) and _d(m["date"]) > _d(last["date"]) for m in srs if m is not last):
+            if nr < today:
+                lines.append(f'The next seam review, named by {last["id"]} for {nr}, has passed ({(today - nr).days} '
+                             f"days) and none is drafted.")
+            elif (nr - today).days <= NEAR:
+                lines.append(f'The next seam review, named by {last["id"]} for {nr}, is in {(nr - today).days} days '
+                             f"and none is drafted.")
+            upcoming = upcoming or (None, nr)
+    return lines, upcoming
+
+
+def compute(data, rows, archived, locked, today, record_sync_pr=None, moments=()):
     """Return [(heading, [lines])] for the due sections that have something in them, in a fixed order."""
     out = []
     data = data or {k: [] for k in ("postures", "threads", "reflexive", "calibration", "entities", "pipeline",
@@ -112,11 +144,15 @@ def compute(data, rows, archived, locked, today, record_sync_pr=None):
     if lines:
         out.append(("Entity claims without evidence", lines))
 
-    # ---- calibration
+    # ---- seam reviews and calibration
+    lines, upcoming = seam(moments, today)
     unread = [c["id"] for c in data.get("calibration") or [] if not (c.get("readings") or [])]
     if unread:
-        out.append(("Calibration", [f"{len(unread)} items not yet read ({', '.join(unread)}). They are read at a "
-                                    f"seam review; none is scheduled yet (seam reviews arrive with Moments)."]))
+        when = (f"the next seam review ({upcoming[0] + ', ' if upcoming[0] else ''}{upcoming[1]})" if upcoming
+                else "a seam review; none has a date yet")
+        lines.append(f"{len(unread)} calibration items not yet read ({', '.join(unread)}). They are read at {when}.")
+    if lines:
+        out.append(("Seam review and calibration", lines))
     return out
 
 
@@ -165,7 +201,8 @@ def main():
     lock = ROOT / "site" / "archive.lock"
     locked = [ln.split()[0] for ln in lock.read_text(encoding="utf-8").splitlines()
               if ln.strip() and not ln.startswith("#")] if lock.exists() else []
-    print(render(compute(data, rows, archived, locked, today, pr or None), today, information(data, rows, asof)),
+    ms = moments_mod.load(ROOT)
+    print(render(compute(data, rows, archived, locked, today, pr or None, ms), today, information(data, rows, asof)),
           end="")
 
 

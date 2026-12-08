@@ -43,6 +43,9 @@ jobs:
       - name: Check the sweep's rules
         run: python _build/test_sweep.py
 
+      - name: Check the rules for moments
+        run: python _build/test_moments.py
+
       - name: Check the authorship tripwire and the attachment fetcher
         run: |
           git config --global user.name "ci" && git config --global user.email "ci@example"

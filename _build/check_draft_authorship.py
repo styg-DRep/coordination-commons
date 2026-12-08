@@ -14,7 +14,9 @@ Such a commit fails the check if it:
   2. changes a reviewed entry at all: a posture, thread, calibration item, reflexive entry or
      entity that had no `draft: true` before the commit is not edited, re-drafted or removed by an
      agent. An agent proposes such a change in the pull request description instead; the
-     maintainer makes it.
+     maintainer makes it; or
+  3. publishes a moment (sets `status: published` under content/moments/), or changes a published
+     moment in any way, addenda included. Moments are the maintainer's prose (invariant 7).
 
 This is a tripwire, not a lock: an agent that hid both markers would pass it. It exists so that
 the ordinary path (agents draft, the maintainer reviews) is enforced rather than only described.
@@ -30,6 +32,7 @@ from io import BytesIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import moments  # noqa: E402
 import trajectory  # noqa: E402
 
 DRAFT_REMOVED = re.compile(r"^-\s*(?:-\s*)?draft:\s*(?:true|yes)\s*$", re.I | re.M)
@@ -49,20 +52,23 @@ def agent_commit(sha):
 
 
 def log_at(rev, into):
-    """content/log/ as it stood at `rev`, loaded with the log's own reader (None if absent)."""
-    try:
-        data = git("archive", "--format=tar", rev, "--", "content/log", binary=True)
-    except subprocess.CalledProcessError:
+    """content/log/ and content/moments/ as they stood at `rev`, loaded with their own readers."""
+    have = [p for p in ("content/log", "content/moments")
+            if subprocess.run(["git", "cat-file", "-e", f"{rev}:{p}"], capture_output=True).returncode == 0]
+    if not have:
         return None
+    data = git("archive", "--format=tar", rev, "--", *have, binary=True)
     with tarfile.open(fileobj=BytesIO(data)) as tar:
         tar.extractall(into, filter="data")
-    return trajectory.load(into)
+    out = trajectory.load(into) or {}
+    out["moments"] = moments.load(into)
+    return out
 
 
 def reviewed_changes(before, after, sha):
     found = []
     if not before:
-        return found
+        before = {}
     for kind, label in KINDS:
         now = {e.get("id"): e for e in (after or {}).get(kind) or [] if isinstance(e, dict)}
         for e in before.get(kind) or []:
@@ -74,6 +80,18 @@ def reviewed_changes(before, after, sha):
             elif now[eid] != e:
                 found.append(f"Commit {sha[:10]} (an agent's) changes the reviewed {label.lower()} {eid}. "
                              f"Propose the change in the pull request description; the maintainer makes it.")
+    old = {m.get("id"): m for m in before.get("moments") or []}
+    for m in (after or {}).get("moments") or []:
+        mid, prev = m.get("id"), old.get(m.get("id"))
+        if m.get("status") == "published" and (prev is None or prev.get("status") != "published"):
+            found.append(f"Commit {sha[:10]} (an agent's) publishes the moment {mid}. Only the maintainer "
+                         f"publishes a moment.")
+        elif prev is not None and prev.get("status") == "published" and m != prev:
+            found.append(f"Commit {sha[:10]} (an agent's) changes the published moment {mid}.")
+    now_ids = {m.get("id") for m in (after or {}).get("moments") or []}
+    for mid, prev in old.items():
+        if prev.get("status") == "published" and mid not in now_ids:
+            found.append(f"Commit {sha[:10]} (an agent's) removes the published moment {mid}.")
     return found
 
 
@@ -82,7 +100,7 @@ def problems(base):
     for sha in git("rev-list", "--no-merges", f"{base}..HEAD").split():
         if not agent_commit(sha):
             continue
-        diff = git("show", "--format=", "--unified=0", sha, "--", "content/log")
+        diff = git("show", "--format=", "--unified=0", sha, "--", "content/log", "content/moments")
         if not diff.strip():
             continue
         current = None
@@ -107,7 +125,8 @@ def main():
     found = problems(sys.argv[1])
     for p in found:
         print("error:  ", p)
-    print("OK — no agent commit takes a log entry out of draft or changes a reviewed one." if not found
+    print("OK — no agent commit takes a log entry out of draft, changes a reviewed one, or publishes or "
+          "changes a moment." if not found
           else f"{len(found)} problem(s).")
     sys.exit(1 if found else 0)
 

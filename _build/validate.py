@@ -208,6 +208,14 @@ def check_log(base):
     warnings.extend(warns)
 
 
+def check_moments(base):
+    """Moments (_build/moments.py): references, recalls, freezing on publish, seam reviews."""
+    import moments
+    errs, warns = moments.problems(ROOT, base)
+    errors.extend(errs)
+    warnings.extend(warns)
+
+
 def check_record():
     """The Record's own consistency: ids, duplicates, and rationale links that match their action."""
     import record_sync
@@ -242,6 +250,7 @@ def main():
     check_archive()
     base = Path(sys.argv[sys.argv.index("--base") + 1]).resolve() if "--base" in sys.argv else None
     check_log(base)
+    check_moments(base)
     if base is None:
         print("note:    no --base given, so the log's append-only and deferral rules were not compared "
               "with the base branch.")
@@ -256,7 +265,7 @@ def main():
         if build.REDIRECTS else ""
     unlocked = f", {len(drafts)} draft log pages (not for citation, not locked)" if drafts else ""
     print(f"OK — {len(served)} pages served{moved}{unlocked}, every locked URL present, no broken internal "
-          f"links, Record consistent, log consistent.")
+          f"links, Record consistent, log consistent, moments consistent.")
 
 
 if __name__ == "__main__":
