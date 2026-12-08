@@ -1,5 +1,5 @@
 {#- A corpus page. Built by pages.build_node: title, subtitle, meta (pairs), section, node,
-    toc, body_html (the rendered markdown), seam_html, tail, edges, url, prev, next. -#}
+    toc, body_html (the rendered markdown), seam_html, tail, edges, discussed, url, prev, next. -#}
 {% extends "base.html" %}
 {%- block body %}<div class="shell">
   <div class="page-head">
@@ -17,6 +17,7 @@
       {{ body_html }}
       {{ tail }}
       {% include "lineage.html" %}
+      {%- include "discussed.html" %}
       {% with node_title = title %}{% include "copy/cite.html" %}{% endwith %}
 
       {% include "updown.html" %}

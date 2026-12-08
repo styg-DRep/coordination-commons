@@ -13,6 +13,7 @@ import sys
 
 from .config import ROOT, SITE
 from .markdown_doc import render_markdown
+from . import moments_pages as MP
 from .render import esc, page, write
 
 sys.path.insert(0, str(ROOT / "_build"))
@@ -137,6 +138,7 @@ def build_log(section):
             r, L = common(2)
             v = {"id": e["id"], "label": label, "title": e.get("title", ""), "draft": bool(e.get("draft")),
                  "body": L.md(e.get("_body")), "history": [],
+                 "discussed": MP.discussed_in(f'log/{e["id"]}', r),
                  "read_with": [{"id": x, "url": f"{r}{entry_path(x)}"} for x in _list(e.get("read_with"))]}
             if kind == "postures":
                 src = e.get("source") or {}
@@ -181,7 +183,8 @@ def build_log(section):
     r, L = common(2)
     rx = [{"id": x["id"], "anchor": x["id"].lower(), "title": x.get("title", ""), "opened": x.get("opened"),
            "status": x.get("status"), "draft": x.get("draft"), "body": L.md(x.get("_body")),
-           "annotations": [L.inline(a) for a in x.get("annotations", [])]} for x in data["reflexive"]]
+           "annotations": [L.inline(a) for a in x.get("annotations", [])],
+           "discussed": MP.discussed_in(f'log/{x["id"]}', r)} for x in data["reflexive"]]
     write(["log", "reflexive", "index.html"], page(
         "log-reflexive.html", depth=2, current=section["slug"], canonical="log/reflexive/", section=section,
         entries=rx, noindex=any(x["draft"] for x in rx)))

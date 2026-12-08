@@ -51,6 +51,9 @@ jobs:
       - name: Check the rules for moments
         run: python _build/test_moments.py
 
+      - name: Build moment pages from a scratch copy with moments published
+        run: python _build/test_moment_pages.py
+
       - name: Check the authorship tripwire and the attachment fetcher
         run: |
           git config --global user.name "ci" && git config --global user.email "ci@example"

@@ -562,5 +562,32 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus{ opacity:1; }
 .log-cases{ border-collapse:collapse; font-size:.84rem; width:100%; }
 .log-cases th, .log-cases td{ text-align:left; vertical-align:top; padding:.4rem .6rem; border-bottom:1px solid var(--rule-soft); }
 .log-cases th{ font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:650; }
+
+/* ---------- Moments ---------- */
+
+/* A recalled passage reads as then, not now: set apart on the surface tone, dated above, with the
+   seam colour that elsewhere marks a boundary. */
+.recall{
+  margin:2rem 0; padding:.9rem 1.15rem 1rem; background:var(--surface);
+  border-left:3px solid var(--seam); border-radius:0 6px 6px 0;
+}
+.recall figcaption{ font-size:.8rem; color:var(--muted); margin-bottom:.5rem; }
+.recall .recall-then{
+  font-size:.64rem; text-transform:uppercase; letter-spacing:.14em; color:var(--seam); font-weight:650;
+  margin-right:.35rem;
+}
+.recall blockquote{ margin:0; padding:0; border:0; color:var(--ink-soft); }
+.addendum{ margin-top:2.6rem; padding-top:1.2rem; border-top:1px dashed var(--rule); }
+.addendum h2{ font-size:.92rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }
+.seam-counts p{ font-size:.92rem; }
+.seam-read{ font-size:.9rem; margin-bottom:.6rem; }
+.tag-outside, .tag-inside{ font-size:.74rem; padding:0 .35rem; border-radius:3px; white-space:nowrap; }
+.tag-outside{ color:var(--seam); background:var(--seam-bg); }
+.tag-inside{ color:var(--muted); border:1px dashed var(--rule); }
+.discussed{ margin-top:2rem; }
+.rec-moments{ font-size:.85rem; color:var(--muted); margin:.2rem 0; }
+
+/* ---------- Licence line in the footer ---------- */
+
 .site-foot .fine.licence{ margin-top:.9rem; padding-top:0; border-top:0; }
 .site-foot .fine.licence .provisional{ margin:0 0 0 .3rem; font-size:.72rem; padding:0 .4rem; }

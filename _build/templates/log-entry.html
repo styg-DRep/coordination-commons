@@ -50,6 +50,7 @@
     {% if e.cases %}<section><h2>Cases</h2><div class="table-wrap"><table class="log-cases"><thead><tr>{% for c in e.cols %}<th>{{ c|replace('_', ' ')|esc }}</th>{% endfor %}</tr></thead><tbody>{% for row in e.cases %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>{% endif %}
     <section><h2>Readings</h2>{% if e.readings %}<ol class="timeline">{% for x in e.readings %}<li><span class="t-when">{{ x.date or '' }}<span class="t-sub">{{ x.review }}</span></span><div class="t-what"><p>{{ x.reading or 'Not yet written.' }}</p></div></li>{% endfor %}</ol>{% else %}<p class="log-note">Not yet read. Calibration items are read at seam reviews.</p>{% endif %}</section>
 {% endif %}
+    {%- with discussed = e.discussed %}{% include "discussed.html" %}{% endwith %}
     {% if e.history %}<section><h2>History</h2><ol class="log-history">{% for h in e.history %}<li><time>{{ h.date }}</time> {{ h.change }}{% if h.reason %} <span class="t-sub">Reason: {{ h.reason }}</span>{% endif %}</li>{% endfor %}</ol></section>{% endif %}
   </div>
 </div>{% endblock %}

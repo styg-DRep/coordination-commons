@@ -216,8 +216,8 @@ A moment is a dated piece written for its time and frozen once published: one fi
 `docs/restructure/templates/moment.md` (or `seam-review.md`) and your prose as the body. Agents
 can seed the frontmatter; the body is always yours, and only you publish.
 
-**Writing one.** Keep `status: draft` while you write. A draft is not on the site (that arrives in
-Phase 4b, for published moments only), but Validate still checks it:
+**Writing one.** Keep `status: draft` while you write. A draft is never on the site, but Validate
+still checks it:
 - `about` names what it is about, each with a `rel` (your word: revisits, cites, answers…) and a
   `ref`: `log/ER-01`, `archive/<slug>`, `corpus/<section>/<slug>`, `record/<row id>`, or another
   moment's id;
@@ -229,6 +229,15 @@ Phase 4b, for published moments only), but Validate still checks it:
 **Publishing.** Set `status: published`. Validate then fails with a line beginning `Moment … is
 published but not in site/moments.lock`, ending with the exact line to add: add it to
 `site/moments.lock` in the same pull request. From then on the body is frozen.
+
+**On the site.** A published moment's page is `moments/<id in lower case>/`, for example
+`moments/sr-2027-01/`. The Moments section, its index and its place in the navigation appear with
+the first published moment. Each page shows the body, any addenda, an **About** panel from
+`about`, and two lists generated beside it rather than written into anyone's text:
+**Recalled by** (later moments that recall it) and **Discussed in** (moments whose `about` names
+it). "Discussed in" also appears on log entries, corpus pages and Record rows a moment names; an
+`archive/<slug>` reference reaches the Record row that links that rationale. Like any page, add
+the address to `site/urls.lock` when it should be permanent; Validate warns until you do.
 
 **Correcting a published moment.** Never edit the body. Add at the end:
 
@@ -249,8 +258,16 @@ description, for you to commit.
 with the nine calibration items to read. Before publishing, set `next_review`: Validate fails a
 published seam review without one. Each calibration item you read gets a reading in its own file
 (`readings`, with `review: SR-2027-01`, the date and the reading); Validate checks the review
-exists. The sweep shows the review when its date is near, and the next one once the date it names
-approaches.
+exists. A reading may carry `sources` (outside urls); the review's page marks each item read as
+resting on an outside source or on the Record and the framework only. The sweep shows the review
+when its date is near, and the next one once the date it names approaches.
+
+A published seam review's page opens with **the period**, worked out at build time from the
+Record and the log for `period.from` to `period.to`: votes on chain by token, how many anchored a
+rationale (and how many of those are archived here), threads that gained instances, review dates
+that fell in the period, and the calibration items read. `framework` is counted only where you
+have marked it. These figures are computed from the files, not frozen with the body: if the
+Record later gains a row for the period, they change.
 
 ## Sections
 

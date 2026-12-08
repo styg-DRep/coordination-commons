@@ -1,0 +1,16 @@
+{#- The Moments index: published moments, newest first. -#}
+{% extends "base.html" %}
+{%- set title = section.name %}{% set description = section.blurb %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span>{{ section.kicker|esc }}</p>
+      <h1>{{ section.name|esc }}</h1>
+      <p class="standfirst">{{ section.lede }}</p>
+      {% if section.get('provisional') %}<p class="provisional">Draft wording, pending the author’s revision.</p>{% endif %}
+    </div>
+  </div>
+  <section class="index-group"><ul class="index-list">
+{% for m in moments %}    <li><a href="{{ m.url }}"><span class="k"><time datetime="{{ m.date|esc }}">{{ m.date|esc }}</time></span><span class="t">{{ m.title|esc }}</span><span class="d">{{ m.type|esc }}</span></a></li>
+{% endfor %}  </ul></section>
+</div>{% endblock %}
