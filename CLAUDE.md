@@ -31,6 +31,11 @@ inventing others. The design and its reasons are in `docs/restructure/PLAN.md`.
   Outcomes and instance dates come from the Record. For a source with no Record row
   (`record: []` in `sources.yml`), the date is its `read`, and the outcome stays empty with a
   note saying there is none; do not type one.
+- `content/moments/<date>-<slug>.md` — moments: dated pieces in the maintainer's prose, frozen once
+  `status: published` (bodies hashed in `site/moments.lock`; corrections only under
+  `## Addendum — YYYY-MM-DD`). Rules in `_build/moments.py`. An agent may seed a draft's
+  frontmatter, never write its body, never publish one, and never change a published one;
+  `_build/check_draft_authorship.py` fails a pull request that does.
 - `site/site.yml`, `site/sections.yml` — site-wide settings and the sections, in order. The
   `record` section (`kind: record`) is generated from the Record, not from documents.
 - `site/redirects.yml` — old addresses and where they now lead. Never remove an entry.
@@ -54,6 +59,7 @@ python3 _build/validate.py       # must print OK before a PR is opened
 python3 _build/test_record_sync.py   # when touching the Record sync
 python3 _build/test_trajectory.py    # when touching the log's rules
 python3 _build/test_sweep.py         # when touching the sweep (_build/sweep.py)
+python3 _build/test_moments.py       # when touching the rules for moments (_build/moments.py)
 python3 _build/test_check_draft_authorship.py   # when touching the authorship check
 python3 _build/test_fetch_attachment.py         # when touching the attachment fetcher
 python3 _build/check_draft_authorship.py origin/main   # before pushing log changes
