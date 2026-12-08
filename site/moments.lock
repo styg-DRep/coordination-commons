@@ -1,0 +1,2 @@
+# Published moments, frozen: one line per moment, "<id> sha256:<digest of the body>".
+# The validator prints the line to add when you publish a moment. Never edit or remove a line.
