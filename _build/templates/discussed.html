@@ -1,0 +1,8 @@
+{#- "Discussed in": the published moments whose `about` names this page. `discussed` is a list of
+    {title, date, type, url}; empty means nothing is shown. Generated, so the moments' bodies and
+    this page's own text are never edited to add the link. -#}
+{% if discussed %}<section class="panel discussed" id="discussed-in">
+  <h3>Discussed in</h3>
+  <ul class="lineage">{% for c in discussed %}<li><span class="rel"><time datetime="{{ c.date|esc }}">{{ c.date|esc }}</time></span><span><a href="{{ c.url }}">{{ c.title|esc }}</a> · {{ c.type|esc }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}

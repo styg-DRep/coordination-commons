@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from commons import log, pages, render  # noqa: E402
+from commons import log, moments_pages, pages, render  # noqa: E402
 from commons.config import (ALIASES, FUNNELS, MANIFEST, REDIRECTS, ROOT, SITE, SRC,  # noqa: E402,F401
                             FUNNEL_BY_SLUG, MANIFEST_BY_SLUG)
 from commons.markdown_doc import split_frontmatter  # noqa: E402
@@ -63,6 +63,9 @@ def main():
             continue
         if f.get("kind") == "log":
             log_built |= log.build_log(f)
+            continue
+        if f.get("kind") == "moments":
+            log_built |= moments_pages.build_moments(f)
             continue
         nodes = [n for n in MANIFEST if n["funnel"] == f["slug"]]
         for i, n in enumerate(nodes):

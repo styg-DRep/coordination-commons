@@ -1,6 +1,7 @@
 {#- One row of the Record. `row` fields: id, date, cred (credential label), token, vclass,
     act, act_label, checked, outcome, title, meta (list of labels), framework (bool), action,
-    concludes, note, rationale_url, anchor, anchor_url, tx. -#}
+    concludes, note, rationale_url, anchor, anchor_url, tx, moments (published moments that discuss
+    it: title, date, url). -#}
 <li class="rec" id="{{ row.id|esc }}">
   <div class="rec-when">{% if row.date %}<time datetime="{{ row.date|esc }}">{{ row.date|esc }}</time>{% endif %}{% if row.cred %}<span class="cred">{{ row.cred|esc }}</span>{% endif %}</div>
   <div class="rec-act">{% if row.token %}<span class="verdict {{ row.vclass }}">{{ row.token|esc }}</span>{% elif not row.act %}{% if not row.checked %}<span class="rec-novote">Not yet read from the chain</span>{% else %}<span class="rec-novote">{% if row.outcome == "live" %}No vote yet{% else %}No vote cast{% endif %}</span><span class="rec-checked">per Koios, read {{ row.checked|esc }}</span>{% endif %}{% elif row.act_label %}<span class="rec-kind">{{ row.act_label|esc }}</span>{% endif %}</div>
@@ -8,6 +9,7 @@
     <h3>{{ row.title|esc }}</h3>
     {% if row.meta or row.framework %}<p class="rec-meta">{{ row.meta|map('esc')|join(' · ') }}{% if row.framework %}<span class="rec-tag">Framework</span>{% endif %}</p>{% endif %}
     {% if row.action %}<p class="gaid">{{ row.action|esc }}</p>{% endif %}{% if row.concludes %}<p class="rec-note">The rationale concludes <b>{{ row.concludes|esc }}</b>; no vote was cast on chain to anchor it.</p>{% endif %}{% if row.note %}<p class="rec-note">{{ row.note|esc }}</p>{% endif %}
+    {%- if row.moments %}<p class="rec-moments">Discussed in {% for c in row.moments %}<a href="{{ c.url }}">{{ c.title|esc }}</a> ({{ c.date|esc }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
     <p class="rec-links">{% if row.rationale_url %}<a href="{{ row.rationale_url|esc }}">Rationale, repository copy</a> · {% endif %}{% if row.anchor_url %}<a href="{{ row.anchor_url|esc }}">As anchored on chain</a> · {% elif row.anchor %}As anchored on chain <code>{{ row.anchor|esc }}</code> · {% endif %}{% if row.tx %}<a href="{{ site.explorer.rstrip('/')|esc }}/transaction/{{ row.tx|esc }}">Transaction</a> · {% endif %}<a href="#{{ row.id|esc }}" class="rec-self">#{{ row.id|esc }}</a></p>
   </div>
 </li>

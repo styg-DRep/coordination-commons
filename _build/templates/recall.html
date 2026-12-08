@@ -1,0 +1,6 @@
+{#- A recalled passage: an earlier moment's words, quoted as they were then. `quote` is rendered
+    HTML from the earlier moment's body; id, title, date, type and url describe its source. -#}
+<figure class="recall">
+  <figcaption><span class="recall-then">Then</span> <a href="{{ url }}">{{ title|esc }}</a> · {{ type|esc }}, <time datetime="{{ date|esc }}">{{ date|esc }}</time></figcaption>
+  <blockquote>{{ quote }}</blockquote>
+</figure>

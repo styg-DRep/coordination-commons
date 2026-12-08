@@ -149,6 +149,8 @@ def main():
     assert fires(run(ok, {**ok, "calibs": [calib(test=None)]}), "has no `test`")
     assert not fires(run(ok, {**ok, "calibs": [calib(test=None, draft=True)]}), "has no `test`")
     assert fires(run(ok, {**ok, "calibs": [calib(sources=[{"url": "content/log/x.md"}])]}), "outside primary source")
+    bad_reading = [{"review": "SR-2027-01", "date": "2027-01-15", "reading": "held", "sources": [{"url": "log/er-01"}]}]
+    assert fires(run(ok, {**ok, "calibs": [calib(readings=bad_reading)]}), "a reading's `sources`")
 
     # a reviewed entity claim carries evidence
     bare = dict(ENTITY, in_scope_because=[{"claim": "c", "read_in": ["OZ"]}])

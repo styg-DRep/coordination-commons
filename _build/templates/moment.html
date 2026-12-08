@@ -1,0 +1,32 @@
+{#- One published moment. `m` holds id, title, date, type, next_review; body_html and toc come
+    from its markdown; addenda are dated corrections; edges is the `about` lineage; seam holds the
+    period's counts for a seam review (or none); recalled_by lists later moments that recall it. -#}
+{% extends "base.html" %}
+{%- set title = m.title %}
+{%- block body %}<div class="shell">
+  <div class="page-head">
+    <div class="headwrap">
+      <p class="eyebrow"><a href="{{ r }}">Space</a><span class="sep">›</span><a href="{{ r }}{{ section.slug }}/">{{ section.name|esc }}</a><span class="sep">›</span>{{ m.type|esc }}</p>
+      <h1>{{ m.title|esc }}</h1>
+      <ul class="metastrip"><li><b>Dated</b> <time datetime="{{ m.date|esc }}">{{ m.date|esc }}</time></li><li><b>Frozen</b> as published; corrections appear as dated addenda</li>{% if m.next_review %}<li><b>Next seam review</b> {{ m.next_review|esc }}</li>{% endif %}</ul>
+    </div>
+  </div>
+  <div class="doc">
+    {% include "rail.html" %}
+    <article class="body moment">
+{% if seam %}      <section class="panel seam-counts" id="the-period">
+        <h3>The period, from the Record and the log</h3>
+        <p>{% if seam.from %}{{ seam.from }} to {{ seam.to }}{% else %}Up to {{ seam.to }} (no earlier seam review){% endif %}: {{ seam.votes }} vote{{ '' if seam.votes == 1 else 's' }} on chain (YES {{ seam.tokens.YES }}, NO {{ seam.tokens.NO }}, ABSTAIN {{ seam.tokens.ABSTAIN }}){% if seam.anchored %}; {{ seam.anchored }} anchored a rationale on chain{% if seam.archived %}, {{ seam.archived }} of them archived here{% endif %}{% endif %}{% if seam.marked %}; marked as run through the framework: {{ seam.framework }} of the {{ seam.marked }} so marked{% endif %}.</p>
+        {% if seam.changed %}<p><b>Threads that gained instances:</b> {% for t in seam.changed %}<a class="lid" href="{{ t.url }}">{{ t.id }}</a> ({{ t.n }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+        {% if seam.lapsed %}<p><b>Review dates that fell in the period:</b> {% for p in seam.lapsed %}<a class="lid" href="{{ p.url }}">{{ p.id }}</a> ({{ p.review_by }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+        {% if seam.read %}<p><b>Calibration items read:</b></p><ul class="seam-read">{% for c in seam.read %}<li><a class="lid" href="{{ c.url }}">{{ c.id }}</a> {{ c.title|esc }}: {% if not c.read %}<span class="t-sub">no reading names this review</span>{% elif c.outside %}<span class="tag-outside">rests on an outside source</span>{% else %}<span class="tag-inside">the Record and the framework only</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+        <p class="log-note">Worked out at build time from the Record and the log for the review's period; never typed.</p>
+      </section>
+{% endif %}      <div class="body">{{ body_html }}</div>
+{% for a in addenda %}      <section class="addendum" id="{{ a.id|esc }}"><h2>Addendum, <time datetime="{{ a.date|esc }}">{{ a.date|esc }}</time></h2>{{ a.html }}</section>
+{% endfor %}      {% with lineage_title = "About" %}{% include "lineage.html" %}{% endwith %}
+      {% include "discussed.html" %}
+      {% if recalled_by %}<section class="panel" id="recalled-by"><h3>Recalled by</h3><ul class="lineage">{% for c in recalled_by %}<li><span class="rel">{{ c.date|esc }}</span><span><a href="{{ c.url }}">{{ c.title|esc }}</a> · {{ c.type|esc }}</span></li>{% endfor %}</ul></section>{% endif %}
+    </article>
+  </div>
+</div>{% endblock %}
