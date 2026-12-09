@@ -14,6 +14,7 @@ harden:
 - Watch list T-3, T-5, T-9, T-12, T-14
 review_by: '2027-01-05'
 review_events:
+- ≤ 15 Dec 2026 on draft allocations
 - on submission
 - June 2027
 - before 2028 drafting
