@@ -1,7 +1,6 @@
 ---
 id: ER-01
 kind: posture
-draft: true
 title: 2027 Strategic NCL
 posture: Engaged support for the coordination aim; active contest of the ballot structure and undeclared
   drafting interests
@@ -24,6 +23,9 @@ threads: []
 history:
 - date: '2026-12-03'
   change: consolidated from the rationales' A.6 sections (draft)
+- date: '2026-12-08'
+  change: removed draft status
+  reason: all fields read correctly
 ---
 
 Live. The only dated posture at consolidation.
