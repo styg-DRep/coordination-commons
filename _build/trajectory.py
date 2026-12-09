@@ -14,6 +14,8 @@ Rules (PLAN §5.1–5.4). An entry marked `draft: true` was consolidated by an a
 the maintainer's; it is checked for shape only. Once the maintainer removes `draft`, the full rules
 apply, and the ones that compare against the base branch protect it from then on:
 
+  - postures, reflexive entries and entities may carry `watch`: what could move the entry, in
+    either direction (a thread's `next_sensor` and a calibration item's `test` do this for theirs);
   - a posture needs `review_by`; a live posture whose date has passed is suspended (shown, and
     reported here as a warning); moving `review_by` later needs a new `history` entry with a reason;
     any other change to a reviewed posture (its wording, lift and harden, review events, status,
@@ -101,7 +103,7 @@ def load(root=ROOT):
 
 def load_reflexive(path):
     """Sections of reflexive.md: '## RX-NN · title', then key: value lines, then text, then
-    '### Annotations' and '### History' lists, in either order."""
+    '### Annotations', '### History' and '### Watch' lists, in any order."""
     if not path.exists():
         return []
     text = FM.match(path.read_text(encoding="utf-8"))
@@ -115,14 +117,24 @@ def load_reflexive(path):
         while lines and re.match(r"^(opened|status|draft):", lines[0]):
             k, _, v = lines.pop(0).partition(":")
             entry[k] = v.strip()
-        parts = re.split(r"(?m)^### (Annotations|History)\s*$", "\n".join(lines))
+        parts = re.split(r"(?m)^### (Annotations|History|Watch)\s*$", "\n".join(lines))
         entry["_body"] = parts[0].strip()
         found = dict(zip(parts[1::2], parts[2::2]))
         entry["annotations"] = [a.strip() for a in re.findall(r"(?m)^- (.+)$", found.get("Annotations", ""))]
         entry["history"] = [h.strip() for h in re.findall(r"(?m)^- (.+)$", found.get("History", ""))]
+        entry["watch"] = [w.strip() for w in re.findall(r"(?m)^- (.+)$", found.get("Watch", ""))]
         entry["draft"] = entry.get("draft", "").lower() in ("true", "yes")
         entries.append(entry)
     return entries
+
+
+def _watch(where, item, errors):
+    """`watch`: what could move the entry, in either direction. A list of plain statements."""
+    w = item.get("watch")
+    if w is None:
+        return
+    if not isinstance(w, list) or any(not isinstance(x, str) or not x.strip() for x in w):
+        errors.append(f"{where}: `watch` must be a list of statements, one per thing to watch.")
 
 
 def _yaml_history(where, item, old, errors, exempt=()):
@@ -237,6 +249,7 @@ def problems(root=ROOT, base_root=None, today=None):
                             f"with a reason in `history`.")
         if not p.get("draft") and not p.get("derivation"):
             warnings.append(f"{where} has no `derivation`.")
+        _watch(where, p, errors)
         for h in p.get("history") or []:
             if not isinstance(h, dict) or _date(h.get("date")) in (None, False) or not h.get("change"):
                 errors.append(f"{where}: every history entry needs a `date` and a `change`.")
@@ -323,8 +336,8 @@ def problems(root=ROOT, base_root=None, today=None):
             hist, old_hist = r.get("history") or [], old.get("history") or []
             if hist[:len(old_hist)] != old_hist:
                 errors.append(f"{where}: history lines were removed or edited. History is appended, never rewritten.")
-            changed = [label for k, label in (("title", "the title"), ("status", "the status"), ("_body", "the text"))
-                       if r.get(k) != old.get(k)]
+            changed = [label for k, label in (("title", "the title"), ("status", "the status"), ("_body", "the text"),
+                                              ("watch", "the watch list")) if (r.get(k) or None) != (old.get(k) or None)]
             if changed and len(hist) <= len(old_hist):
                 errors.append(f"{where}: {', '.join(changed)} changed without a new line under `### History`. "
                               f"A new annotation needs none; a change to the entry itself does.")
@@ -368,6 +381,7 @@ def problems(root=ROOT, base_root=None, today=None):
             errors.append(f'Entity "{e.get("id")}" is listed twice.')
         seen.add(e.get("id"))
         _yaml_history(f'Entity "{e.get("id")}"', e, base_e.get(e.get("id")), errors)
+        _watch(f'Entity "{e.get("id")}"', e, errors)
         for why in e.get("in_scope_because") or []:
             ev = why.get("evidence") or []
             if not e.get("draft") and not ev:

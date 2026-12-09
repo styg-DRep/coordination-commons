@@ -31,6 +31,7 @@
       {% if e.lift %}<section><h2>What would lift it</h2><ul>{% for x in e.lift %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
       {% if e.harden %}<section><h2>What would harden it</h2><ul>{% for x in e.harden %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
     </div>{% endif %}
+    {%- if e.watch %}<section><h2>What to watch</h2><ul>{% for x in e.watch %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
     {% if e.review_events %}<section><h2>Review points</h2><ul>{% for x in e.review_events %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
     {% if e.threads %}<section><h2>Threads</h2><p>{% for x in e.threads %}<a class="lid" href="{{ x.url }}">{{ x.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p></section>{% endif %}
 {% elif e.label == 'thread' %}
