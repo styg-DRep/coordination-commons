@@ -16,6 +16,8 @@ apply, and the ones that compare against the base branch protect it from then on
 
   - a posture needs `review_by`; a live posture whose date has passed is suspended (shown, and
     reported here as a warning); moving `review_by` later needs a new `history` entry with a reason;
+    any other change to a reviewed posture (its wording, lift and harden, review events, status,
+    threads, source, derivation or the text below the frontmatter) needs a new `history` entry;
   - a thread's instances are append-only: an instance may be retracted (with a reason), never
     removed or edited; rewriting the reading adds a `reading_history` entry;
   - a reflexive entry's status is never closed, resolved or discharged; its annotations are
@@ -219,6 +221,14 @@ def problems(root=ROOT, base_root=None, today=None):
                                   f"a `reason`. Deferral is allowed, and it is recorded.")
             if old.get("review_by") and not p.get("review_by"):
                 errors.append(f"{where}: review_by was removed.")
+            # Any other change to a reviewed position (its wording, lift and harden, review events,
+            # status, threads, source, derivation, the text below the frontmatter) is recorded too.
+            changed = sorted(k for k in set(p) | set(old)
+                             if k != "history" and not k.startswith("_file") and p.get(k) != old.get(k))
+            if changed and not [h for h in p.get("history") or [] if h not in (old.get("history") or [])]:
+                shown = ", ".join("the text" if k == "_body" else f"`{k}`" for k in changed)
+                errors.append(f"{where}: {shown} changed without a new history entry. A reviewed position "
+                              f"changes in the open: add a `history` entry with the `date` and the `change`.")
             missing = [h for h in old.get("history") or [] if h not in (p.get("history") or [])]
             if missing:
                 errors.append(f"{where}: history entries were removed or edited. History is appended, never rewritten.")
