@@ -12,10 +12,11 @@ kind: moment
 type: seam-review
 title: Seam review, January 2027
 date: 2027-01-15             # proposed in PLAN §11: the week of 11 January 2027
+status: published               # draft | published; once published, the body is frozen (addenda only)
 period:
   # The start is the author's to set. No seam review has been held yet: the pipeline coherence
   # pass (resolved 2026-09-09) says it is "not a seam review" and leaves the seam review owed.
-  from: 2026-09-09
+  from: 2026-07-26
   to: 2027-01-15
 next_review: 2027-04-01            # required before publishing: the validator fails without it
 calibration_read: [CAL-01, CAL-02, CAL-03, CAL-04, CAL-05, CAL-06, CAL-07, CAL-08, CAL-09]
