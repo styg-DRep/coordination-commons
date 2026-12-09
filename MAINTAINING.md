@@ -226,17 +226,30 @@ you like, adding a line to `reading_history` each time.
 
 **Reflexive register.** Entries are never closed, resolved or discharged; their status is
 `carried`. Add an annotation by appending a line under `### Annotations`; never edit or remove one.
+An annotation needs no further record. A change to the entry itself (its title, status or text)
+adds a line under `### History`, opening with its date in bold:
+
+```
+### History
+- **2027-01-20** — text rewritten to name the second sensor, after the seam review
+```
 
 **Calibration.** Readings are written at seam reviews, one per review, and are not edited after.
 A reviewed item states `test`: the observation that would show the reading wrong. Claims about the
-chain or a standard cite `sources` with outside urls.
+chain or a standard cite `sources` with outside urls. A new reading is its own record; any other
+change to a reviewed item (its `test`, question, sources, title or text) needs a new `history`
+entry, written as for postures.
 
 **Reading entries together.** `read_with: [RX-01]` on a posture, thread or calibration item puts
 another entry beside it, for a reader who meets one without the other.
 
 **Entities** are data only for now: their pages appear after you have reviewed the entries that
 would populate them. Each claim about an entity cites `evidence` from outside this repository, a
-GAID or a url; a reviewed claim without it fails Validate.
+GAID or a url; a reviewed claim without it fails Validate. Once an entity is reviewed, any change
+to it needs a new entry in its own `history`, written as for postures, and it is never removed.
+
+Every kind of entry, then, keeps its changes in the open the same way: one history entry per
+decision, appended, never rewritten. The log pages show each entry's history.
 
 **Only you take an entry out of draft, and only you change a reviewed one.** Validate fails if a
 commit by an agent (author Claude, or a `Co-Authored-By: Claude` trailer) removes a `draft: true`

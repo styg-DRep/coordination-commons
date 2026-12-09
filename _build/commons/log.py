@@ -171,7 +171,9 @@ def build_log(section):
                          sources=[{"url": s.get("url"), "note": L.text(s.get("note"))} for s in _list(e.get("sources"))],
                          cols=cols, cases=[[L.text(c.get(k, "")) for k in cols] for c in cases],
                          readings=[{"review": esc(x.get("review", "")), "date": str(x.get("date", "")),
-                                    "reading": L.inline(x.get("reading"))} for x in _list(e.get("readings"))])
+                                    "reading": L.inline(x.get("reading"))} for x in _list(e.get("readings"))],
+                         history=[{"date": str(h.get("date")), "change": L.inline(h.get("change")),
+                                   "reason": L.inline(h.get("reason"))} for h in _list(e.get("history"))])
             path = entry_path(e["id"])
             write(path.strip("/").split("/") + ["index.html"], page(
                 "log-entry.html", depth=2, current=section["slug"], canonical=path, section=section,
@@ -184,6 +186,7 @@ def build_log(section):
     rx = [{"id": x["id"], "anchor": x["id"].lower(), "title": x.get("title", ""), "opened": x.get("opened"),
            "status": x.get("status"), "draft": x.get("draft"), "body": L.md(x.get("_body")),
            "annotations": [L.inline(a) for a in x.get("annotations", [])],
+           "history": [L.inline(h) for h in x.get("history", [])],
            "discussed": MP.discussed_in(f'log/{x["id"]}', r)} for x in data["reflexive"]]
     write(["log", "reflexive", "index.html"], page(
         "log-reflexive.html", depth=2, current=section["slug"], canonical="log/reflexive/", section=section,
