@@ -101,6 +101,19 @@ def main():
     draft_base = {**ok, "postures": [posture(draft=True)]}
     assert not fires(run(draft_base, {**ok, "postures": [posture(review_by="2027-03-01")]}), "without a new history")
     assert fires(run(ok, {**ok, "postures": [posture(history=[])]}), "history entries were removed")
+
+    # any change to a reviewed posture is recorded: one new entry covers several changes
+    reworded = posture(posture="P, narrowed", lift=["x", "y"])
+    t = run(ok, {**ok, "postures": [reworded]})
+    assert fires(t, "`lift`, `posture` changed without a new history entry"), t
+    noted = posture(posture="P, narrowed", lift=["x", "y"],
+                    history=posture()["history"] + [{"date": "2026-12-08", "change": "narrowed after re-reading T-1"}])
+    assert not fires(run(ok, {**ok, "postures": [noted]}), "without a new history entry")
+    assert fires(run(ok, {**ok, "postures": [posture(status="closed")]}), "`status` changed")
+    assert fires(run(ok, ok, head_body="A rewritten note."), "the text changed without a new history entry")
+    assert not fires(run(draft_base, {**ok, "postures": [reworded]}), "without a new history entry"), \
+        "a first review, from draft, needs no entry"
+    assert not fires(run(ok, ok), "without a new history entry"), "nothing changed, nothing to record"
     assert fires(run(ok, {**ok, "postures": [posture(source={"key": "ZZ", "entry": "T-1"})]}), 'source "ZZ"')
     assert fires(run(ok, {**ok, "postures": [posture(threads=["TL-09"])]}), "names thread TL-09")
 

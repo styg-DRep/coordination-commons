@@ -209,6 +209,16 @@ posture is shown as suspended and Validate warns, until you review it or defer i
 Deferral is allowed and is always visible. Never type `suspended` as a status: it is derived. A
 posture's outcome is not typed either; it comes from the Record row of its source.
 
+Any other change to a reviewed posture (its wording, `lift` and `harden`, review events, status,
+threads, source, derivation, or the text below the frontmatter) also needs a new `history` entry,
+or Validate fails. One entry per decision, not per line: several changes made for one reason share
+an entry; changes made for different reasons get one each, so each reason stays readable later.
+Deferring a review date is the exception that always needs its own `reason`.
+
+```yaml
+- { date: 2027-01-20, change: "posture narrowed to the withdrawal ceiling; harden list updated", reason: "re-read after the second revision" }
+```
+
 **Threads.** Add an instance by appending to `instances` (`source`, `entry`, `note`; the date comes
 from the source's Record row). Instances are never removed or edited; mark a mistaken one
 `retracted: true` with a `retracted_reason`. Rewrite the reading below the frontmatter as often as
