@@ -21,11 +21,15 @@ apply, and the ones that compare against the base branch protect it from then on
   - a thread's instances are append-only: an instance may be retracted (with a reason), never
     removed or edited; rewriting the reading adds a `reading_history` entry;
   - a reflexive entry's status is never closed, resolved or discharged; its annotations are
-    appended, never edited or removed;
+    appended, never edited or removed; a change to its title, status or text adds a line under
+    `### History` (a new annotation needs none);
   - a calibration reading, once written, is not edited or removed; a reviewed item states the
     observation that would show it wrong (`test`), and any `sources`, on the item or on a reading,
     are outside urls;
   - a reviewed entity claim cites `evidence` from outside this repository (a GAID or a url);
+  - calibration items and entities keep a `history` too: once reviewed, any change to one (a new
+    calibration reading aside, which is its own record) needs a new entry, and history is only
+    appended to;
   - a reviewed entry is never removed, and never marked draft again. Who may remove `draft` at all
     (the maintainer) is checked from commit authorship by _build/check_draft_authorship.py.
 
@@ -96,7 +100,8 @@ def load(root=ROOT):
 
 
 def load_reflexive(path):
-    """Sections of reflexive.md: '## RX-NN · title', then key: value lines, then text, then annotations."""
+    """Sections of reflexive.md: '## RX-NN · title', then key: value lines, then text, then
+    '### Annotations' and '### History' lists, in either order."""
     if not path.exists():
         return []
     text = FM.match(path.read_text(encoding="utf-8"))
@@ -110,13 +115,37 @@ def load_reflexive(path):
         while lines and re.match(r"^(opened|status|draft):", lines[0]):
             k, _, v = lines.pop(0).partition(":")
             entry[k] = v.strip()
-        body = "\n".join(lines)
-        body, _, ann = body.partition("### Annotations")
-        entry["_body"] = body.strip()
-        entry["annotations"] = [a.strip() for a in re.findall(r"(?m)^- (.+)$", ann)]
+        parts = re.split(r"(?m)^### (Annotations|History)\s*$", "\n".join(lines))
+        entry["_body"] = parts[0].strip()
+        found = dict(zip(parts[1::2], parts[2::2]))
+        entry["annotations"] = [a.strip() for a in re.findall(r"(?m)^- (.+)$", found.get("Annotations", ""))]
+        entry["history"] = [h.strip() for h in re.findall(r"(?m)^- (.+)$", found.get("History", ""))]
         entry["draft"] = entry.get("draft", "").lower() in ("true", "yes")
         entries.append(entry)
     return entries
+
+
+def _yaml_history(where, item, old, errors, exempt=()):
+    """`history` for an entry kept as YAML (calibration items, entities): each entry has a `date` and a
+    `change`; once reviewed, history is only appended to, and any other change to the entry (but the
+    fields in `exempt`) needs a new entry. One entry may cover several changes."""
+    for h in item.get("history") or []:
+        if not isinstance(h, dict) or _date(h.get("date")) in (None, False) or not h.get("change"):
+            errors.append(f"{where}: every history entry needs a `date` and a `change`.")
+    if not old or old.get("draft"):
+        return
+    hist, old_hist = item.get("history") or [], old.get("history") or []
+    if hist[:len(old_hist)] != old_hist:
+        errors.append(f"{where}: history entries were removed or edited. History is appended, never rewritten.")
+    skip = {"history", "_file", *exempt}
+    changed = sorted(k for k in set(item) | set(old) if k not in skip and item.get(k) != old.get(k))
+    if changed and len(hist) <= len(old_hist):
+        shown = ", ".join("the text" if k == "_body" else f"`{k}`" for k in changed)
+        errors.append(f"{where}: {shown} changed without a new history entry. A reviewed entry changes in the "
+                      f"open: add a `history` entry with the `date` and the `change`.")
+
+
+RX_HISTORY_LINE = re.compile(r"^\*\*(\d{4}-\d{2}-\d{2})\*\*\s*[—–-]\s*\S")
 
 
 def _by_id(items):
@@ -283,10 +312,22 @@ def problems(root=ROOT, base_root=None, today=None):
                           f"it is carried and annotated.")
         elif status not in REFLEXIVE_STATUS:
             errors.append(f'{where}: status "{status}" should be one of {", ".join(sorted(REFLEXIVE_STATUS))}.')
+        for line in r.get("history") or []:
+            if not RX_HISTORY_LINE.match(line):
+                errors.append(f'{where}: a history line must open with its date in bold, as '
+                              f'"- **2027-01-20** — what changed, and why" (found "{line[:40]}").')
         old = base_r.get(r.get("id"))
         if old and not old.get("draft"):
             if r.get("annotations", [])[:len(old["annotations"])] != old["annotations"]:
                 errors.append(f"{where}: annotations were removed or edited. They are appended, never rewritten.")
+            hist, old_hist = r.get("history") or [], old.get("history") or []
+            if hist[:len(old_hist)] != old_hist:
+                errors.append(f"{where}: history lines were removed or edited. History is appended, never rewritten.")
+            changed = [label for k, label in (("title", "the title"), ("status", "the status"), ("_body", "the text"))
+                       if r.get(k) != old.get(k)]
+            if changed and len(hist) <= len(old_hist):
+                errors.append(f"{where}: {', '.join(changed)} changed without a new line under `### History`. "
+                              f"A new annotation needs none; a change to the entry itself does.")
     if base:
         gone = set(base_r) - {r.get("id") for r in data["reflexive"]}
         for rid in sorted(gone):
@@ -312,6 +353,7 @@ def problems(root=ROOT, base_root=None, today=None):
                     errors.append(f"{where}: a reading's `sources` need a `url` each (an outside source); the "
                                   f"seam review shows which readings rest on one.")
         old = base_c.get(c.get("id"))
+        _yaml_history(where, c, old, errors, exempt=("readings",))   # a new reading is its own record
         if old and not old.get("draft"):
             done = [x for x in old.get("readings") or [] if isinstance(x, dict) and x.get("reading")]
             for x in done:
@@ -319,11 +361,13 @@ def problems(root=ROOT, base_root=None, today=None):
                     errors.append(f"{where}: the reading for {x.get('review')} was edited or removed.")
 
     # ---- entities and pipeline
+    base_e = _by_id(base["entities"]) if base else {}
     seen = set()
     for e in data["entities"]:
         if e.get("id") in seen:
             errors.append(f'Entity "{e.get("id")}" is listed twice.')
         seen.add(e.get("id"))
+        _yaml_history(f'Entity "{e.get("id")}"', e, base_e.get(e.get("id")), errors)
         for why in e.get("in_scope_because") or []:
             ev = why.get("evidence") or []
             if not e.get("draft") and not ev:
@@ -336,6 +380,9 @@ def problems(root=ROOT, base_root=None, today=None):
             for k in why.get("read_in") or []:
                 if k not in keys and k != "reflexive-register":
                     errors.append(f'Entity "{e.get("id")}" is read in "{k}", which is not a source key.')
+    for eid, old in base_e.items():
+        if not old.get("draft") and eid not in seen:
+            errors.append(f'Entity "{eid}" was removed. A reviewed entry is never removed.')
     for c in data["pipeline"]:
         if c.get("thread") and c["thread"] not in thread_ids:
             errors.append(f'Pipeline candidate "{c.get("candidate")}" names thread {c["thread"]}, which does not exist.')

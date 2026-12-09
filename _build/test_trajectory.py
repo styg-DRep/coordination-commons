@@ -70,6 +70,8 @@ def write(root, postures=(), threads=(), calibs=(), rx=(RX,), body="Reading.", e
                  + ("draft: true\n" if r.get("draft") else "") + f"\n{r['body']}\n")
         if r["annotations"]:
             text += "\n### Annotations\n" + "".join(f"- {a}\n" for a in r["annotations"])
+        if r.get("history"):
+            text += "\n### History\n" + "".join(f"- {h}\n" for h in r["history"])
     (log / "reflexive.md").write_text(text)
 
 
@@ -169,6 +171,35 @@ def main():
     bare = dict(ENTITY, in_scope_because=[{"claim": "c", "read_in": ["OZ"]}])
     assert fires(run(ok, {**ok, "entities": (bare,)}), "has no `evidence`")
     assert not fires(run(ok, {**ok, "entities": (dict(bare, draft=True),)}), "has no `evidence`")
+
+    # history on every kind: calibration items
+    retested = calib(test="Y would show it wrong")
+    assert fires(run(ok, {**ok, "calibs": [retested]}), "Calibration item CAL-01: `test` changed without a new history entry")
+    logged = calib(test="Y would show it wrong", history=[{"date": "2027-01-20", "change": "test sharpened"}])
+    assert not fires(run(ok, {**ok, "calibs": [logged]}), "without a new history entry")
+    more = calib(readings=calib()["readings"] + [{"review": "SR-2027-05", "date": "2027-05-15", "reading": "held again"}])
+    assert not fires(run(ok, {**ok, "calibs": [more]}), "without a new history entry"), "a new reading is its own record"
+    assert fires(run({**ok, "calibs": [logged]}, {**ok, "calibs": [retested]}), "history entries were removed")
+    assert fires(run(ok, {**ok, "calibs": [calib(history=[{"change": "x"}])]}), "needs a `date` and a `change`")
+    assert not fires(run({**ok, "calibs": [calib(draft=True)]}, {**ok, "calibs": [retested]}), "history"), \
+        "a first review needs no entry"
+
+    # reflexive entries
+    rx_edit = dict(RX, body="Text, rewritten.")
+    assert fires(run({**ok, "rx": (RX,)}, {**ok, "rx": (rx_edit,)}), "the text changed without a new line under `### History`")
+    rx_logged = dict(rx_edit, history=["**2027-01-20** — text rewritten after the seam review"])
+    assert not fires(run({**ok, "rx": (RX,)}, {**ok, "rx": (rx_logged,)}), "### History")
+    rx_annot = dict(RX, annotations=RX["annotations"] + ["**2027-01-20** — a second note."])
+    assert not fires(run({**ok, "rx": (RX,)}, {**ok, "rx": (rx_annot,)}), "History"), "an annotation needs no history line"
+    assert fires(run(ok, {**ok, "rx": (dict(RX, history=["rewritten in January"]),)}), "must open with its date in bold")
+    assert fires(run({**ok, "rx": (rx_logged,)}, {**ok, "rx": (rx_edit,)}), "history lines were removed or edited")
+
+    # entities
+    claim_edit = dict(ENTITY, in_scope_because=[dict(ENTITY["in_scope_because"][0], claim="c, narrowed")])
+    assert fires(run(ok, {**ok, "entities": (claim_edit,)}), 'Entity "e1": `in_scope_because` changed without a new history entry')
+    claim_logged = dict(claim_edit, history=[{"date": "2027-01-20", "change": "claim narrowed to its evidence"}])
+    assert not fires(run(ok, {**ok, "entities": (claim_logged,)}), "without a new history entry")
+    assert fires(run(ok, {**ok, "entities": ()}), 'Entity "e1" was removed')
 
     # the real log, as seeded
     errors, _ = T.problems(T.ROOT, None, today=TODAY)
