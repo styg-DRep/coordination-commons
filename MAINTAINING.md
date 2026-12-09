@@ -206,6 +206,14 @@ posture is shown as suspended and Validate warns, until you review it or defer i
 - { date: 2027-01-15, change: "review deferred to 2027-02-12", reason: "awaiting the resubmission" }
 ```
 
+**What to watch.** `lift` and `harden` say what would move a position one way or the other.
+`watch` lists the sensors: things to keep an eye on that could move it either way, and that do not
+yet point in a direction (`watch: [T-12 alignment cited as a reason for NO, the fate of Open
+Contribution]`). The page shows them under "What to watch". A reflexive entry keeps its own under
+`### Watch`, beside `### Annotations` and `### History`; an entity may carry `watch` too. A thread's
+`next_sensor` and a calibration item's `test` already do this for theirs. Once an entry is
+reviewed, a change to its watch list needs a history entry like any other change.
+
 Deferral is allowed and is always visible. Never type `suspended` as a status: it is derived. A
 posture's outcome is not typed either; it comes from the Record row of its source.
 
