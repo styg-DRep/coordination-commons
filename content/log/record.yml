@@ -7,6 +7,23 @@
 #
 # Row ids are permanent: other pages link to record/#<id>. Never change or reuse one.
 
+- id: vote-664a072726-694cc5
+  act: vote
+  credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
+  action: gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5
+  title: null
+  action_type: InfoAction
+  proposed: '2026-12-10'
+  date: '2026-12-11'
+  tx: 664a0727261bf51448a7640b8d5699e692220a995e008efe9f28dadfcce60c19
+  token: 'NO'
+  anchor: https://dreptalk.com/vote-rationale/fcdd6d6529f60996a0032517389d75afe7ad8923c09ce733ac8e8f85b53ad1ab.json
+  outcome: live
+  framework: null
+  note: null
+  rationale: null
+  postures: []
+  moments: []
 - id: vote-796f219d2a-4zkrnt
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -79,7 +96,7 @@
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
   action: gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc
-  title: null
+  title: 'PFMS: Bringing Government Scale Adoption to Cardano by Trivolve Tech'
   action_type: TreasuryWithdrawals
   date: '2026-10-29'
   tx: 54571e82874a6e1990e3d76ed7aac22bd008cff2a981c7668d80e6b41598774e
@@ -113,7 +130,7 @@
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
   action: gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc
-  title: null
+  title: 'PFMS: Bringing Government Scale Adoption to Cardano by Trivolve Tech'
   action_type: TreasuryWithdrawals
   date: '2026-10-23'
   tx: 69c0c0e5bf16022422a087778d28b29c3fb2383b9f113e48a74c7308eae822d7
