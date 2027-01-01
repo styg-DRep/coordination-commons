@@ -301,6 +301,11 @@ What changed, and why.
 Addenda are dated, in order, and only ever added to. A line in `site/moments.lock` is never
 changed or removed, so a published body cannot be re-hashed after an edit, by anyone.
 
+The frontmatter is held the same way. On a published moment, a change to any field (`period`,
+`next_review`, `about`, `title`, `date` and the rest) fails Validate unless the same pull request
+adds an addendum saying what changed and why; an earlier addendum does not cover a new change. A
+moment's `type` never changes once published. Comments in the frontmatter are not compared.
+
 Agents do not edit a published moment at all, addenda included, even to fix a typo: the
 authorship check fails such a commit. Ask for a correction and it is drafted in the pull request
 description, for you to commit.
@@ -360,6 +365,7 @@ or `section` of a published page.
 | `Record id "…" is used twice` / `… are the same act` | A duplicated row | Remove the duplicate you added; ids already published stay |
 | `Archived rationale "…" has no Record row` | A rationale was archived without its row | Add a row with its `id`, `action`, `rationale` and `framework: true` |
 | `Moment … is published but not in site/moments.lock` | You published a moment | Add the line the message ends with to `site/moments.lock` |
+| `Moment … is published and its … changed with no new addendum` | You changed a published moment's frontmatter | Add an addendum at the end saying what changed and why, in the same pull request |
 | `Moment … has changed since it was published` | A published body was edited | Undo the edit; put the correction under `## Addendum — YYYY-MM-DD` at the end |
 | `Moment … recalls …` | A recall names a moment or section that does not exist, or a published moment recalls a draft | Fix the id or `#anchor` (the heading's address), or publish the earlier moment first |
 | `Moment … is a published seam review with no next_review` | The next review has no date | Set `next_review` |
