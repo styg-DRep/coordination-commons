@@ -72,6 +72,8 @@ def write(root, postures=(), threads=(), calibs=(), rx=(RX,), body="Reading.", e
             text += "\n### Annotations\n" + "".join(f"- {a}\n" for a in r["annotations"])
         if r.get("history"):
             text += "\n### History\n" + "".join(f"- {h}\n" for h in r["history"])
+        if r.get("watch"):
+            text += "\n### Watch\n" + "".join(f"- {w}\n" for w in r["watch"])
     (log / "reflexive.md").write_text(text)
 
 
@@ -200,6 +202,22 @@ def main():
     claim_logged = dict(claim_edit, history=[{"date": "2027-01-20", "change": "claim narrowed to its evidence"}])
     assert not fires(run(ok, {**ok, "entities": (claim_logged,)}), "without a new history entry")
     assert fires(run(ok, {**ok, "entities": ()}), 'Entity "e1" was removed')
+
+    # watch: on postures, reflexive entries and entities
+    assert not fires(run(ok, {**ok, "postures": [posture(watch=["T-12: alignment cited as a reason for NO"],
+        history=posture()["history"] + [{"date": "2026-12-08", "change": "watch list added"}])]}), "watch")
+    assert fires(run(ok, {**ok, "postures": [posture(watch="T-12")]}), "`watch` must be a list")
+    assert fires(run(ok, {**ok, "postures": [posture(watch=["T-12"])]}), "`watch` changed without a new history entry")
+    rx_w = dict(RX, watch=["whether readings name the prior they departed from"])
+    assert fires(run({**ok, "rx": (RX,)}, {**ok, "rx": (rx_w,)}), "the watch list changed without a new line")
+    rx_w_logged = dict(rx_w, history=["**2026-12-08** — watch list added"])
+    assert not fires(run({**ok, "rx": (RX,)}, {**ok, "rx": (rx_w_logged,)}), "### History")
+    loaded = []
+    with tempfile.TemporaryDirectory() as d:
+        write(d, **{**ok, "rx": (rx_w_logged,)})
+        loaded = T.load(Path(d))["reflexive"][0]
+    assert loaded["watch"] == rx_w["watch"] and loaded["history"] == rx_w_logged["history"], loaded
+    assert fires(run(ok, {**ok, "entities": (dict(ENTITY, watch=[""]),)}), "`watch` must be a list")
 
     # the real log, as seeded
     errors, _ = T.problems(T.ROOT, None, today=TODAY)

@@ -147,6 +147,7 @@ def build_log(section):
                          source=source_view(src.get("key"), src.get("entry"), sources, rows, r),
                          lift=[L.inline(x) for x in _list(e.get("lift"))],
                          harden=[L.inline(x) for x in _list(e.get("harden"))],
+                         watch=[L.inline(x) for x in _list(e.get("watch"))],
                          review_events=[L.inline(x) for x in _list(e.get("review_events"))],
                          threads=[{"id": x, "url": f"{r}{entry_path(x)}"} for x in _list(e.get("threads"))],
                          history=[{"date": str(h.get("date")), "change": L.inline(h.get("change")),
@@ -187,6 +188,7 @@ def build_log(section):
            "status": x.get("status"), "draft": x.get("draft"), "body": L.md(x.get("_body")),
            "annotations": [L.inline(a) for a in x.get("annotations", [])],
            "history": [L.inline(h) for h in x.get("history", [])],
+           "watch": [L.inline(w) for w in x.get("watch", [])],
            "discussed": MP.discussed_in(f'log/{x["id"]}', r)} for x in data["reflexive"]]
     write(["log", "reflexive", "index.html"], page(
         "log-reflexive.html", depth=2, current=section["slug"], canonical="log/reflexive/", section=section,

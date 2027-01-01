@@ -16,6 +16,8 @@ lift:
   - Cost basis per line, and acceptance criteria for hosting
 harden:
   - A longer-term plan that repeats unreconciled continuation
+watch:                         # what could move it either way: sensors, not conditions
+  - whether the predecessor's second milestone set unlocks on time
 review_by: 2027-01-08          # required once reviewed — Validate refuses a reviewed posture without it
 review_events:
   - resubmission
