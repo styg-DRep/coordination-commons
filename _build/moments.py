@@ -21,6 +21,9 @@ never an agent's (CLAUDE.md invariant 7). The rules (PLAN §5.4, §6):
     after the body, dated, in order; compared with the base branch, a lock line is never changed or
     removed (so a body cannot be edited by re-hashing it in the same commit, whoever commits), a
     published moment is never removed or returned to draft, and its addenda are only ever added to;
+  - a published moment's frontmatter (its period, next review, `about` and the rest) changes only
+    in a change that also adds an addendum saying what changed and why, and its `type` never
+    changes; comments in the frontmatter are not compared;
   - a published seam review names `next_review`, a date after its own, and the calibration items
     it read exist; a calibration reading's `review` names an existing seam review.
 """
@@ -81,6 +84,11 @@ def load(root=ROOT):
         fm.update(_file=p.name, _body=body, _addenda=addenda, _digest=digest(body))
         out.append(fm)
     return out
+
+
+def frontmatter(m):
+    """A moment's frontmatter as written, without the fields load() adds."""
+    return {k: v for k, v in m.items() if not k.startswith("_")}
 
 
 def published(root=ROOT):
@@ -243,6 +251,16 @@ def problems(root=ROOT, base_root=None):
             new_a = [(a["heading"], a["text"]) for a in new["_addenda"]]
             if new_a[:len(old_a)] != old_a:
                 errors.append(f"Moment {mid}: an addendum was edited or removed. Addenda are only added to.")
+            old_fm, new_fm = frontmatter(old), frontmatter(new)
+            if old_fm.get("type") != new_fm.get("type"):
+                errors.append(f"Moment {mid} was published as a {old_fm.get('type')}; its `type` does not change.")
+            changed = sorted(k for k in set(old_fm) | set(new_fm)
+                             if k not in ("type", "status") and old_fm.get(k) != new_fm.get(k))
+            if changed and len(new_a) <= len(old_a):
+                names = ", ".join(f"`{k}`" for k in changed)
+                errors.append(f"Moment {mid} is published and its {names} changed with no new addendum. A "
+                              f'published moment\'s frontmatter changes only with an addendum, under a "## '
+                              f'Addendum — YYYY-MM-DD" heading at the end, saying what changed and why.')
     return errors, warnings
 
 

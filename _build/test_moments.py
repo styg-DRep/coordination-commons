@@ -129,6 +129,31 @@ def main():
     assert ok(run(more, lock=lock_of(p), base=base_add))
     assert ok(run(moment(), base={"items": [moment()]})), "drafts change freely"
 
+    # a published moment's frontmatter changes only with a new addendum
+    sr_pub = dict(type="seam-review", date="2027-01-15", calibration_read=["CAL-01"], next_review="2027-06-15",
+                  period={"from": "2026-07-26", "to": "2027-01-15"})
+    s0 = moment("SR-2027-01", status="published", **sr_pub)
+    sb = {"items": [s0], "lock": lock_of(s0)}
+    cal = [("CAL-01", [])]
+    moved = moment("SR-2027-01", status="published", **dict(sr_pub, next_review="2027-09-15"))
+    assert fires(run(moved, lock=lock_of(s0), base=sb, cals=cal), "its `next_review` changed with no new addendum")
+    widened = moment("SR-2027-01", status="published", **dict(sr_pub, period={"from": None, "to": "2027-01-15"}))
+    assert fires(run(widened, lock=lock_of(s0), base=sb, cals=cal), "its `period` changed")
+    explained = moment("SR-2027-01", status="published", addenda=[("2027-03-01", "Moved the next review.")],
+                       **dict(sr_pub, next_review="2027-09-15"))
+    assert ok(run(explained, lock=lock_of(s0), base=sb, cals=cal)), "a change with an addendum is fine"
+    retyped = moment("SR-2027-01", status="published", addenda=[("2027-03-01", "x")], **dict(sr_pub, type="essay"))
+    assert fires(run(retyped, lock=lock_of(s0), base=sb, cals=cal), "its `type` does not change")
+    commented = ("SR-2027-01", s0[1].replace("status: published", "status: published   # frozen"))
+    assert ok(run(commented, lock=lock_of(s0), base=sb, cals=cal)), "a comment is not a change"
+    s_add = moment("SR-2027-01", status="published", addenda=[("2027-03-01", "One.")], **sr_pub)
+    s_add_moved = moment("SR-2027-01", status="published", addenda=[("2027-03-01", "One.")],
+                         **dict(sr_pub, next_review="2027-09-15"))
+    assert fires(run(s_add_moved, lock=lock_of(s0), base={"items": [s_add], "lock": lock_of(s0)}, cals=cal),
+                 "with no new addendum"), "an earlier addendum does not cover a new change"
+    assert ok(run(moment("SR-2027-01", **dict(sr_pub, next_review="2027-09-15")),
+                  base={"items": [moment("SR-2027-01", **sr_pub)]}, cals=cal)), "a draft's frontmatter changes freely"
+
     # the lock itself is append-only: re-hashing an edited body in the same commit fails
     assert fires(run(edited, lock=lock_of(edited), base=base), "the line for M-2026-01-10-a was changed")
     assert fires(run(p, lock={}, base=base), "the line for M-2026-01-10-a was removed")
