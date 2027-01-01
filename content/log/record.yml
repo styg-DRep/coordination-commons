@@ -7,6 +7,57 @@
 #
 # Row ids are permanent: other pages link to record/#<id>. Never change or reuse one.
 
+- id: vote-2542227f94-eywc8p
+  act: vote
+  credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
+  action: gov_action1x7fdwl580t7elpy9razxtpz289g62ka42q5uhjd5z5rmnyvcdnksqeywc8p
+  title: 'REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.'
+  action_type: TreasuryWithdrawals
+  proposed: '2026-12-23'
+  date: '2026-12-27'
+  tx: 2542227f94fb0690d31a25715f4e6d2a62d564b5768c9781c301a5dc00a0b02d
+  token: 'NO'
+  anchor: https://dreptalk.com/vote-rationale/66cf731053fe0bc2d23c2a4ca266073bbf0e4974e56a34a4e844b83ec271b053.json
+  outcome: live
+  framework: null
+  note: null
+  rationale: null
+  postures: []
+  moments: []
+- id: vote-03baef2c8b-9a46cv
+  act: vote
+  credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
+  action: gov_action1ugpmu8760gh6rzvugdf4kk6ae34ylgtge4esrxac9a0rrxhfze2sq9a46cv
+  title: null
+  action_type: NewConstitution
+  proposed: '2026-12-22'
+  date: '2026-12-24'
+  tx: 03baef2c8b5e1309daeecc0c437d038f59a1fa28f4bfde5fa0087f22792fb5f5
+  token: 'NO'
+  anchor: https://dreptalk.com/vote-rationale/a00ad81792967980571c5ae56507e217d8219c595a902c18cf68783f4fab10b4.json
+  outcome: live
+  framework: null
+  note: null
+  rationale: null
+  postures: []
+  moments: []
+- id: vote-664a072726-694cc5
+  act: vote
+  credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
+  action: gov_action1udcsf62atz6elc3fl0a3gvtdzh62z7ztfkt0387aawg3lq02kyvsq694cc5
+  title: null
+  action_type: InfoAction
+  proposed: '2026-12-10'
+  date: '2026-12-11'
+  tx: 664a0727261bf51448a7640b8d5699e692220a995e008efe9f28dadfcce60c19
+  token: 'NO'
+  anchor: https://dreptalk.com/vote-rationale/fcdd6d6529f60996a0032517389d75afe7ad8923c09ce733ac8e8f85b53ad1ab.json
+  outcome: live
+  framework: null
+  note: null
+  rationale: null
+  postures: []
+  moments: []
 - id: vote-796f219d2a-4zkrnt
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
@@ -51,7 +102,7 @@
   tx: 8bd30259d98f8466ec6fea5ba581249953a7c2dfd65d60369279190ed606bfe1
   token: 'NO'
   anchor: https://dreptalk.com/vote-rationale/7e51f44b3152dfa05e4a96efcddef0bd9a3e0c4675d572900d6eff77807308f6.json
-  outcome: live
+  outcome: expired
   framework: null
   note: null
   rationale: null
@@ -68,7 +119,7 @@
   tx: 55e25cd6db1f6dccbbe35a1bad36f850a031801838431500745ad26a443c38d6
   token: 'NO'
   anchor: https://dreptalk.com/vote-rationale/d4e13299a8e17f9c793e796c4c375f53167f8a3ef37da5ba2e6d8d50d7d24f21.json
-  outcome: live
+  outcome: expired
   framework: null
   note: null
   rationale: null
@@ -79,7 +130,7 @@
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
   action: gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc
-  title: null
+  title: 'PFMS: Bringing Government Scale Adoption to Cardano by Trivolve Tech'
   action_type: TreasuryWithdrawals
   date: '2026-10-29'
   tx: 54571e82874a6e1990e3d76ed7aac22bd008cff2a981c7668d80e6b41598774e
@@ -113,7 +164,7 @@
   act: vote
   credential: drep1yfaq8dsam7nusdccey2x2p684f6ulhr42pv24tslv0terqs3nq50q
   action: gov_action1wfy3vzxurfgq6wrpxg2qdx3t6wm7ng8xwr26h47kxa8xhd20cr5qqz0wzfc
-  title: null
+  title: 'PFMS: Bringing Government Scale Adoption to Cardano by Trivolve Tech'
   action_type: TreasuryWithdrawals
   date: '2026-10-23'
   tx: 69c0c0e5bf16022422a087778d28b29c3fb2383b9f113e48a74c7308eae822d7
